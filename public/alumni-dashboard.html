@@ -148,6 +148,7 @@
   </div>
 </div>
 
+<script src="/js/options.js"></script>
 <script src="/js/ui.js"></script>
 <script>
 let currentProfile = null;
@@ -288,9 +289,9 @@ function renderProfile(p) {
       <div class="form-group"><label for="pf-last">Last name <span class="require">*</span></label><input id="pf-last" name="last_name" required autocomplete="family-name" value="${escapeHtml(p.last_name||'')}"></div>
       <div class="grid-2">
         <div class="form-group"><label for="pf-batch">Batch year</label><input id="pf-batch" name="batch_year" type="number" inputmode="numeric" value="${p.batch_year||''}"></div>
-        <div class="form-group"><label for="pf-college">College</label><input id="pf-college" name="college" value="${escapeHtml(p.college||'')}"></div>
+        <div class="form-group"><label for="pf-college">College</label><select id="pf-college" name="college">${optionsHtml(COLLEGES, p.college, 'Select college')}</select></div>
       </div>
-      <div class="form-group"><label for="pf-program">Program</label><input id="pf-program" name="program" placeholder="e.g. BS Computer Engineering" value="${escapeHtml(p.program||'')}"></div>
+      <div class="form-group"><label for="pf-program">Program</label><select id="pf-program" name="program">${optionsHtml(PROGRAMS, p.program, 'Select program')}</select></div>
       <div class="grid-2">
         <div class="form-group"><label for="pf-email">Email</label><input id="pf-email" name="email" type="email" autocomplete="email" value="${escapeHtml(p.email||'')}"></div>
         <div class="form-group"><label for="pf-contact">Contact number</label><input id="pf-contact" name="contact_number" type="tel" autocomplete="tel" value="${escapeHtml(p.contact_number||'')}"></div>

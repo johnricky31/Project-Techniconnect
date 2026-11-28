@@ -212,9 +212,9 @@
       <div class="form-group"><label for="ed-last">Last name <span class="require">*</span></label><input id="ed-last" name="last_name" required></div>
       <div class="grid-2">
         <div class="form-group"><label for="ed-batch">Batch year</label><input id="ed-batch" name="batch_year" type="number" inputmode="numeric"></div>
-        <div class="form-group"><label for="ed-college">College</label><input id="ed-college" name="college"></div>
+        <div class="form-group"><label for="ed-college">College</label><select id="ed-college" name="college"></select></div>
       </div>
-      <div class="form-group"><label for="ed-program">Program</label><input id="ed-program" name="program"></div>
+            <div class="form-group"><label for="ed-program">Program</label><select id="ed-program" name="program"></select></div>
       <div class="grid-2">
         <div class="form-group"><label for="ed-email">Email</label><input id="ed-email" name="email" type="email"></div>
         <div class="form-group"><label for="ed-contact">Contact number</label><input id="ed-contact" name="contact_number" type="tel"></div>
@@ -473,8 +473,8 @@ function openEdit(id) {
   f.elements['middle_name'].value = r.middle_name || '';
   f.elements['last_name'].value = r.last_name || '';
   f.elements['batch_year'].value = r.batch_year || '';
-  f.elements['college'].value = r.college || '';
-  f.elements['program'].value = r.program || '';
+  document.getElementById('ed-college').innerHTML = optionsHtml(COLLEGES, r.college, 'Select college');
+  document.getElementById('ed-program').innerHTML = optionsHtml(PROGRAMS, r.program, 'Select program');
   f.elements['email'].value = r.email || '';
   f.elements['contact_number'].value = r.contact_number || '';
   f.elements['address'].value = r.address || '';

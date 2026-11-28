@@ -97,7 +97,6 @@ const { email, password, first_name, middle_name, last_name, batch_year, college
       last_name: last_name.trim(),
       batch_year: batch_year ? parseInt(batch_year) : null,
       college: college || null,
-      college: college || null,
       program: program || null,
       email: email,
       contact_number: contact_number || null,
