@@ -142,16 +142,15 @@
         </select>
       </div>
       <div class="audience-box" id="audienceBox">
-        <div class="form-group">
-          <label for="job-colleges">Colleges / departments (comma separated)</label>
-          <input type="text" id="job-colleges" placeholder="e.g. College of Engineering and Architecture">
-        </div>
-        <div class="form-group mb-0">
-          <label for="job-programs">Programs (comma separated)</label>
-          <input type="text" id="job-programs" placeholder="e.g. BS Computer Engineering, BS Information Technology">
-        </div>
-        <p class="hint mt-2">Names must match what alumni enter on their profile (capitalization is ignored). An alumnus who matches any listed college or program can see the offer.</p>
-      </div>
+  <div class="form-group">
+    <label>Colleges / departments</label>
+    <div id="colBoxes"></div>
+  </div>
+  <div class="form-group mb-0">
+    <label>Programs</label>
+    <div id="progBoxes"></div>
+  </div>
+</div>
 
       <button type="submit" class="button primary btn-small" id="jobBtn">Post job offer</button>
     </form>
@@ -229,6 +228,7 @@
   </div>
 </div>
 
+<script src="/js/options.js"></script>
 <script src="/js/ui.js"></script>
 <script>
 const modal = document.getElementById('modal');
@@ -357,6 +357,7 @@ async function handleRequest(id, action) {
     });
     if (!res.ok) throw new Error(await res.text());
     notify(action === 'approve' ? 'Request approved.' : 'Request rejected.');
+
     loadQueue();
   } catch (e) { notify(e.message || 'Action failed. Try again.', 'error'); }
 }
@@ -661,12 +662,11 @@ document.getElementById('jobForm').addEventListener('submit', async (e) => {
     employment_type: v('job-type'),
     salary_range: v('job-salary'),
     application_deadline: v('job-deadline'),
-    target_colleges: restricted ? v('job-colleges') : '',
-    target_programs: restricted ? v('job-programs') : ''
+    target_colleges: restricted ? [...document.querySelectorAll('input[name="tcol"]:checked')].map(x => x.value) : [],
+    target_programs: restricted ? [...document.querySelectorAll('input[name="tprog"]:checked')].map(x => x.value) : []
   };
-  if (restricted && !body.target_colleges && !body.target_programs) {
-    notify('Enter at least one college or program, or choose "All alumni".', 'error');
-    document.getElementById('job-colleges').focus();
+  if (restricted && !body.target_colleges.length && !body.target_programs.length) {
+    notify('Pick at least one college or program, or choose "All alumni".', 'error');
     return;
   }
   btn.disabled = true;
@@ -710,6 +710,17 @@ async function deleteJob(id) {
     loadJobs();
   } catch (err) { notify(err.message || 'Could not delete the job offer.', 'error'); }
 }
+
+function renderAudienceOptions() {
+  const box = (name, v) => `
+    <label style="display:flex;align-items:center;gap:0.6rem;margin:0.35rem 0;font-weight:normal;cursor:pointer;">
+      <input type="checkbox" name="${name}" value="${escapeHtml(v)}" style="width:auto;height:auto;margin:0;flex:none;">
+      <span>${escapeHtml(v)}</span>
+    </label>`;
+  document.getElementById('colBoxes').innerHTML = COLLEGES.map(c => box('tcol', c)).join('');
+  document.getElementById('progBoxes').innerHTML = PROGRAMS.map(p => box('tprog', p)).join('');
+}
+renderAudienceOptions();
 
 // Initial load
 loadQueue();
