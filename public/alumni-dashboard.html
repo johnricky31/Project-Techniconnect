@@ -180,7 +180,7 @@ function switchTab(tab) {
   history.replaceState(null, '', '#' + tab);
 
   if (tab === 'directory') loadDirectory();
-  if (tab === 'jobs') loadJobs();
+  if (tab === 'jobs') { jobsLoaded = false; loadJobs(); }
 }
 
 // Arrow keys move between tabs
