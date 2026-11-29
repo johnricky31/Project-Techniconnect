@@ -112,4 +112,102 @@ describe('TechniConnect API', () => {
       expect(res.body.success).toBe(true);
     });
   });
+
+  describe('Events (staff)', () => {
+    const agent = request.agent(app);
+    beforeAll(async () => {
+      await agent
+        .post('/login')
+        .type('form')
+        .send({ email: 'staff@cit.edu', password: 'admin123', role: 'staff' });
+    });
+
+    it('GET /events/ requires staff auth (unauthenticated redirected)', async () => {
+      const res = await request(app).get('/events/');
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toBe('/login');
+    });
+
+    it('GET /events/ returns events for staff', async () => {
+      const res = await agent.get('/events/');
+      expect(res.status).toBe(200);
+      expect(Array.isArray(res.body)).toBe(true);
+    });
+
+    it('POST /events/ creates an event', async () => {
+      const res = await agent.post('/events/').send({
+        title: 'Test Alumni Reunion',
+        description: 'A test event for alumni.',
+        location: 'Main Auditorium',
+        event_date: new Date(Date.now() + 86400000 * 30).toISOString(),
+        capacity: 50
+      });
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+    });
+
+    it('POST /events/:id updates an event', async () => {
+      const list = await agent.get('/events/');
+      const event = list.body[0];
+      const res = await agent.post(`/events/${event.id}`).send({
+        title: 'Updated Alumni Reunion',
+        capacity: 100
+      });
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+    });
+
+    it('DELETE /events/:id deletes an event', async () => {
+      const list = await agent.get('/events/');
+      const event = list.body.find(e => e.title === 'Updated Alumni Reunion');
+      if (event) {
+        const res = await agent.delete(`/events/${event.id}`);
+        expect(res.status).toBe(200);
+        expect(res.body.success).toBe(true);
+      }
+    });
+
+    it('GET /events/:id/registrations returns registrations', async () => {
+      const list = await agent.get('/events/');
+      const event = list.body[0];
+      if (event) {
+        const res = await agent.get(`/events/${event.id}/registrations`);
+        expect(res.status).toBe(200);
+        expect(Array.isArray(res.body)).toBe(true);
+      }
+    });
+  });
+
+  describe('Events (alumni)', () => {
+    it('GET /events/alumni-list requires authentication', async () => {
+      const res = await request(app).get('/events/alumni-list');
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toBe('/login');
+    });
+
+    it('GET /events/my requires authentication', async () => {
+      const res = await request(app).get('/events/my');
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toBe('/login');
+    });
+  });
+
+  describe('Events HTML pages', () => {
+    it('GET /staff/events serves staff events page', async () => {
+      const agent = request.agent(app);
+      await agent
+        .post('/login')
+        .type('form')
+        .send({ email: 'staff@cit.edu', password: 'admin123', role: 'staff' });
+      const res = await agent.get('/staff/events');
+      expect(res.status).toBe(200);
+      expect(res.text).toContain('Campus Events');
+    });
+
+    it('GET /alumni/events requires authentication', async () => {
+      const res = await request(app).get('/alumni/events');
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toBe('/login');
+    });
+  });
 });

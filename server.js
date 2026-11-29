@@ -55,6 +55,15 @@ app.use(require('./routes/auth'));
 app.use('/register', require('./routes/register'));
 app.use('/alumni', requireAuth, requireAlumni, require('./routes/alumni'));
 app.use('/staff', requireAuth, requireStaff, require('./routes/staff'));
+app.use('/events', requireAuth, require('./routes/events'));
+
+// --- Events HTML pages ---
+app.get('/staff/events', requireAuth, requireStaff, (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'staff-events.html'));
+});
+app.get('/alumni/events', requireAuth, requireAlumni, (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'alumni-events.html'));
+});
 
 // --- New features: gate scanner, chat, support tickets, graduate records, claims ---
 // (aliased because server.js already has its own requireStaff / requireAlumni for pages)

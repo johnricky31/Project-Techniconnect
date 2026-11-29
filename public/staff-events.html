@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7a1219">
+<title>Events &mdash; TechniConnect</title>
+<link rel="icon" type="image/png" href="/img/cit-logo.png">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="navbar">
+  <div class="navbar-brand">
+    <img src="/img/cit-logo.png" alt="" width="44" height="44" onerror="this.remove()">
+    <span class="brand-text">TechniConnect<small>Alumni Affairs</small></span>
+  </div>
+  <div class="navbar-links">
+    <span class="navbar-user">Staff account</span>
+    <a href="/staff/dashboard" class="button ghost btn-small">Dashboard</a>
+    <a href="/logout" class="button ghost btn-small">Log out</a>
+  </div>
+</header>
+
+<main id="main" class="container">
+  <h1 class="page-title">Campus Events</h1>
+
+  <!-- Create event form -->
+  <section class="card" aria-labelledby="createTitle">
+    <h2 class="section-title" id="createTitle">Post a new event</h2>
+    <div class="flash error hidden" id="createError" role="alert"></div>
+    <form id="createForm" class="mb-4">
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="ev-title">Event title <span class="require">*</span></label>
+          <input type="text" id="ev-title" name="title" required placeholder="e.g. Alumni Homecoming 2025">
+        </div>
+        <div class="form-group">
+          <label for="ev-date">Event date &amp; time <span class="require">*</span></label>
+          <input type="datetime-local" id="ev-date" name="event_date" required>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="ev-location">Location</label>
+          <input type="text" id="ev-location" name="location" placeholder="e.g. Main Auditorium">
+        </div>
+        <div class="form-group">
+          <label for="ev-deadline">Registration deadline</label>
+          <input type="datetime-local" id="ev-deadline" name="registration_deadline">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="ev-capacity">Capacity (optional)</label>
+          <input type="number" id="ev-capacity" name="capacity" inputmode="numeric" min="1" placeholder="No limit">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="ev-desc">Description</label>
+        <textarea id="ev-desc" name="description" rows="3" placeholder="Describe the event, what to expect, and anything alumni should bring."></textarea>
+      </div>
+      <button type="submit" class="button primary btn-small" id="createBtn">Create event</button>
+    </form>
+  </section>
+
+  <!-- Events list -->
+  <section class="card" aria-labelledby="eventsTitle">
+    <h2 class="section-title" id="eventsTitle">All events</h2>
+    <div class="filter-row">
+      <input type="search" id="evSearch" class="search-input" aria-label="Filter events" placeholder="Filter by title, location" oninput="renderEvents()">
+      <button class="button ghost btn-small" onclick="loadEvents()">Refresh</button>
+    </div>
+    <div id="eventsList"><div class="empty">Loading events...</div></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+</footer>
+
+<!-- Edit event modal -->
+<div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editTitle" onclick="if(event.target===this)closeEditModal()">
+  <div class="card" style="max-width:560px;">
+    <button type="button" class="modal-close" aria-label="Close" onclick="closeEditModal()">&times;</button>
+    <h2 class="section-title" id="editTitle" style="margin-top:0;">Edit event</h2>
+    <form id="editForm">
+      <input type="hidden" name="id">
+      <div class="form-group"><label for="ed-title">Event title <span class="require">*</span></label><input id="ed-title" name="title" required></div>
+      <div class="grid-2">
+        <div class="form-group"><label for="ed-date">Event date &amp; time <span class="require">*</span></label><input id="ed-date" name="event_date" type="datetime-local" required></div>
+        <div class="form-group"><label for="ed-deadline">Registration deadline</label><input id="ed-deadline" name="registration_deadline" type="datetime-local"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label for="ed-location">Location</label><input id="ed-location" name="location"></div>
+        <div class="form-group"><label for="ed-capacity">Capacity</label><input id="ed-capacity" name="capacity" type="number" inputmode="numeric" min="1"></div>
+      </div>
+      <div class="form-group"><label for="ed-desc">Description</label><textarea id="ed-desc" name="description" rows="3"></textarea></div>
+      <div class="flex-between" style="justify-content:flex-start;">
+        <button type="submit" class="button primary">Save changes</button>
+        <button type="button" class="button danger btn-small" onclick="deleteEvent(editingId)">Delete event</button>
+        <button type="button" class="button ghost" onclick="closeEditModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Registrations modal -->
+<div id="regModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="regTitle" onclick="if(event.target===this)closeRegModal()">
+  <div class="card" style="max-width:640px;">
+    <button type="button" class="modal-close" aria-label="Close" onclick="closeRegModal()">&times;</button>
+    <h2 class="section-title" id="regTitle" style="margin-top:0;">Registrations</h2>
+    <div id="regList"><div class="empty">Loading registrations...</div></div>
+    <button type="button" class="button ghost btn-small" style="margin-top:var(--s3)" onclick="closeRegModal()">Close</button>
+  </div>
+</div>
+
+<script src="/js/ui.js"></script>
+<script>
+let eventsCache = [];
+let editingId = null;
+
+async function loadJson(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+async function fetchJson(path, opts) {
+  const res = await fetch(path, opts);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+// --- Load events ---
+async function loadEvents() {
+  const el = document.getElementById('eventsList');
+  el.innerHTML = '<div class="empty">Loading...</div>';
+  try {
+    eventsCache = await loadJson('/events/');
+    renderEvents();
+  } catch (e) {
+    el.innerHTML = '<div class="empty">Could not load events. Refresh to try again.</div>';
+  }
+}
+
+function renderEvents() {
+  const el = document.getElementById('eventsList');
+  const needle = document.getElementById('evSearch').value.trim().toLowerCase();
+  const rows = eventsCache.filter(e =>
+    !needle || [e.title, e.location, e.description].join(' ').toLowerCase().includes(needle)
+  );
+  if (!rows.length) {
+    el.innerHTML = '<div class="empty">No events found.</div>';
+    return;
+  }
+  el.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Title</th><th scope="col">Date</th><th scope="col">Location</th>
+          <th scope="col">Capacity</th><th scope="col">Registrations</th><th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(e => {
+          const regCount = e._reg_count || 0;
+          const full = e.capacity && regCount >= e.capacity;
+          const past = new Date(e.event_date) < new Date();
+          return `
+            <tr>
+              <td>${escapeHtml(e.title || '')}</td>
+              <td class="small">${new Date(e.event_date).toLocaleString()}${past ? ' <span class="badge rejected">past</span>' : ''}</td>
+              <td>${escapeHtml(e.location || '—')}</td>
+              <td>${e.capacity ? e.capacity : '&#8734;'}</td>
+              <td>${regCount}${full ? ' / full' : ''}</td>
+              <td>
+                <button class="button ghost btn-small" onclick="openEdit(${e.id})">Edit<span class="sr-only"> ${escapeHtml(e.title || '')}</span></button>
+                <button class="button ghost btn-small" onclick="viewRegs(${e.id})">Registrations<span class="sr-only"> for ${escapeHtml(e.title || '')}</span></button>
+              </td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+// --- Create event ---
+document.getElementById('createForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('createBtn');
+  const error = document.getElementById('createError');
+  error.classList.add('hidden');
+  error.textContent = '';
+  btn.disabled = true;
+  btn.textContent = 'Creating...';
+  const body = {
+    title: document.getElementById('ev-title').value.trim(),
+    description: document.getElementById('ev-desc').value.trim(),
+    location: document.getElementById('ev-location').value.trim(),
+    event_date: document.getElementById('ev-date').value,
+    registration_deadline: document.getElementById('ev-deadline').value,
+    capacity: document.getElementById('ev-capacity').value
+  };
+  try {
+    const res = await fetchJson('/events/', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error(await res.text());
+    e.target.reset();
+    notify('Event created.');
+    loadEvents();
+  } catch (err) {
+    error.textContent = err.message || 'Could not create event.';
+    error.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Create event';
+  }
+});
+
+// --- Edit event ---
+function openEdit(id) {
+  const e = eventsCache.find(x => x.id === id);
+  if (!e) return;
+  editingId = id;
+  const f = document.getElementById('editForm');
+  f.elements['id'].value = id;
+  f.elements['title'].value = e.title || '';
+  f.elements['event_date'].value = formatDateTimeLocal(e.event_date);
+  f.elements['registration_deadline'].value = e.registration_deadline ? formatDateTimeLocal(e.registration_deadline) : '';
+  f.elements['location'].value = e.location || '';
+  f.elements['capacity'].value = e.capacity || '';
+  f.elements['description'].value = e.description || '';
+  openModal(document.getElementById('editModal'), f.elements['title']);
+}
+
+function closeEditModal() { closeModalEl(document.getElementById('editModal')); }
+
+document.getElementById('editForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  const body = {
+    title: document.getElementById('ed-title').value.trim(),
+    description: document.getElementById('ed-desc').value.trim(),
+    location: document.getElementById('ed-location').value.trim(),
+    event_date: document.getElementById('ed-date').value,
+    registration_deadline: document.getElementById('ed-deadline').value,
+    capacity: document.getElementById('ed-capacity').value
+  };
+  try {
+    const res = await fetchJson(`/events/${editingId}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error(await res.text());
+    closeEditModal();
+    notify('Event updated.');
+    loadEvents();
+  } catch (err) {
+    notify(err.message || 'Could not update event.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save changes';
+  }
+});
+
+async function deleteEvent(id) {
+  if (!confirm('Delete this event? Registrations will also be removed. This cannot be undone.')) return;
+  try {
+    const res = await fetch(`/events/${id}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error(await res.text());
+    closeEditModal();
+    notify('Event deleted.');
+    loadEvents();
+  } catch (err) {
+    notify(err.message || 'Could not delete event.', 'error');
+  }
+}
+
+// --- View registrations ---
+async function viewRegs(eventId) {
+  const el = document.getElementById('regList');
+  el.innerHTML = '<div class="empty">Loading...</div>';
+  openModal(document.getElementById('regModal'));
+  try {
+    const rows = await loadJson(`/events/${eventId}/registrations`);
+    const title = (eventsCache.find(e => e.id === eventId) || {}).title || 'Event';
+    document.getElementById('regTitle').textContent = 'Registrations &mdash; ' + escapeHtml(title);
+    if (!rows.length) {
+      el.innerHTML = '<div class="empty">No registrations yet.</div>';
+      return;
+    }
+    el.innerHTML = `
+      <table>
+        <thead>
+          <tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Registered</th></tr>
+        </thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr>
+              <td>${escapeHtml(r.users ? (r.users.email || '') : '')}</td>
+              <td>${escapeHtml(r.users ? (r.users.email || '') : '')}</td>
+              <td class="small">${new Date(r.registered_at).toLocaleString()}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  } catch (err) {
+    el.innerHTML = '<div class="empty">Could not load registrations.</div>';
+  }
+}
+
+function closeRegModal() { closeModalEl(document.getElementById('regModal')); }
+
+function formatDateTimeLocal(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+loadEvents();
+</script>
+</body>
+</html>
