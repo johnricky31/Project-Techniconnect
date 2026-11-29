@@ -384,8 +384,16 @@ function toggleDupPanel(id) {
 }
 
 async function handleRequest(id, action) {
-  const notes = action === 'reject' ? prompt('Reason for rejection (optional):') : '';
-  if (action === 'reject' && notes === null) return;
+  let notes = '';
+  if (action === 'reject') {
+    notes = await askText({
+      title: 'Reject this request',
+      label: 'Reason for rejection (optional). It is included in the email to the alumni.',
+      okLabel: 'Reject request',
+      danger: true
+    });
+    if (notes === null) return; // cancelled
+  }
   try {
     const res = await fetch(`/staff/verification-queue/${id}/action`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },

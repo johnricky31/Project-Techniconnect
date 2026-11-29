@@ -83,7 +83,54 @@
     });
   }
 
+  // In-page replacement for prompt(). The browser's prompt() is blocked inside VS Code's built-in
+  // browser and other embedded views (it returns null at once), so buttons that relied on it did nothing.
+  // Usage: const text = await askText({ title, label, okLabel, danger }); text is null when cancelled.
+  function askText(opts) {
+    opts = opts || {};
+    return new Promise(function (resolve) {
+      var wrap = document.createElement('div');
+      wrap.className = 'modal-backdrop hidden';
+      wrap.setAttribute('role', 'dialog');
+      wrap.setAttribute('aria-modal', 'true');
+      wrap.setAttribute('aria-labelledby', 'ask-title');
+      wrap.innerHTML =
+        '<div class="card" style="max-width:480px;">' +
+          '<h2 class="section-title" id="ask-title"></h2>' +
+          '<div class="form-group"><label for="ask-input" id="ask-label"></label><textarea id="ask-input" rows="3" maxlength="500"></textarea></div>' +
+          '<div style="display:flex;gap:0.75rem;justify-content:flex-end;flex-wrap:wrap;">' +
+            '<button type="button" class="button ghost btn-small" data-cancel>Cancel</button>' +
+            '<button type="button" class="button btn-small" data-ok></button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(wrap);
+      wrap.querySelector('#ask-title').textContent = opts.title || 'Enter details';
+      wrap.querySelector('#ask-label').textContent = opts.label || '';
+      var input = wrap.querySelector('#ask-input');
+      input.placeholder = opts.placeholder || '';
+      var ok = wrap.querySelector('[data-ok]');
+      ok.textContent = opts.okLabel || 'OK';
+      ok.classList.add(opts.danger ? 'danger' : 'primary');
+
+      var done = false;
+      function finish(value) {
+        if (done) return; done = true;
+        var back = wrap._returnFocus;
+        wrap.remove();
+        document.body.classList.remove('modal-open');
+        if (back && back.focus) back.focus();
+        resolve(value);
+      }
+      ok.onclick = function () { finish(input.value.trim()); };
+      wrap.querySelector('[data-cancel]').onclick = function () { finish(null); };
+      wrap.addEventListener('click', function (e) { if (e.target === wrap) finish(null); });
+      wrap.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); finish(null); } });
+      openModal(wrap, input);
+    });
+  }
+
   window.escapeHtml = escapeHtml;
+  window.askText = askText;
   window.initials = initials;
   window.notify = notify;
   window.openModal = openModal;

@@ -852,3 +852,155 @@ th.sortable:focus-visible { outline-color: var(--primary); }
   .subnav a { padding: 0.75rem var(--s3); }
   .who-table th, .who-table td { font-size: 0.85rem; }
 }
+
+/* ==========================================================
+   Claim page (public/claim.html) - all rules scoped to .tc-claim
+   ========================================================== */
+.tc-claim { max-width: 760px; margin: var(--s5) auto var(--s6); padding: var(--s6); }
+.tc-claim > .small { max-width: 62ch; }
+
+/* ---------- Progress steps ---------- */
+.tc-steps {
+  display: flex; gap: var(--s2);
+  list-style: none; margin: var(--s5) 0; padding: 0;
+  counter-reset: step;
+}
+.tc-steps li {
+  flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; gap: var(--s2);
+  position: relative; text-align: center;
+  font-size: var(--fs-sm); color: var(--muted); font-weight: 600;
+}
+.tc-steps li::before {
+  counter-increment: step; content: counter(step);
+  display: grid; place-items: center;
+  width: 2rem; height: 2rem; border-radius: 50%;
+  background: var(--bg); color: var(--muted);
+  border: 2px solid var(--border);
+  position: relative; z-index: 1;
+}
+/* connector line between circles */
+.tc-steps li:not(:first-child)::after {
+  content: ""; position: absolute; top: 1rem; right: 50%; width: 100%; height: 2px;
+  background: var(--border);
+}
+.tc-steps li[aria-current="step"] { color: var(--primary); }
+.tc-steps li[aria-current="step"]::before { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: var(--ring); }
+.tc-steps li.done { color: var(--success); }
+.tc-steps li.done::before { content: "\2713"; background: var(--success); border-color: var(--success); color: #fff; }
+.tc-steps li.done::after,
+.tc-steps li[aria-current="step"]::after { background: var(--gold); }
+
+/* ---------- Panels: only the active step is visible ---------- */
+.tc-claim .panel { display: none; }
+.tc-claim .panel.active { display: block; animation: tc-fade 0.2s ease-out; }
+@keyframes tc-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.tc-claim .panel:focus { outline: none; }
+
+/* ---------- Text-style buttons (replaces the grey browser default) ---------- */
+.tc-claim .linkish {
+  display: inline; width: auto; min-height: 0; padding: 0; margin: 0;
+  background: none; border: 0; border-radius: 4px;
+  color: var(--primary); font: inherit; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 2px;
+  cursor: pointer;
+}
+.tc-claim .linkish:hover { color: var(--primary-light); text-decoration-thickness: 2px; }
+.tc-claim .linkish:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* ---------- Layout helpers ---------- */
+.tc-divider { height: 1px; margin: var(--s5) 0 var(--s4); background: var(--border); }
+.tc-subhead { margin: var(--s5) 0 var(--s3); color: var(--primary); font-size: var(--fs-base); }
+.form-group > .small { margin: var(--s1) 0 0; }
+
+/* Search / "or" / link on one line */
+#searchForm > .button,
+#searchForm > .small,
+#searchForm > .tc-claim .linkish { vertical-align: middle; }
+
+/* ---------- Info note above the code form ---------- */
+.tc-claim .step-note {
+  margin-bottom: var(--s4); padding: var(--s3) var(--s4);
+  background: var(--tint); border: 1px solid var(--border); border-left: 4px solid var(--gold);
+  border-radius: var(--radius); font-size: var(--fs-sm); color: var(--text);
+}
+.tc-claim .step-note:empty { display: none; }
+
+/* ---------- 6-digit code box ---------- */
+.tc-code-input {
+  max-width: 14rem;
+  font-size: var(--fs-md); font-weight: 700;
+  letter-spacing: 0.35em; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Privacy checkbox (was stretched to full width) ---------- */
+.tc-claim label.check {
+  display: flex; align-items: flex-start; gap: var(--s3);
+  font-weight: 500; cursor: pointer;
+}
+.tc-claim label.check input[type="checkbox"] {
+  flex: none; width: 1.15rem; height: 1.15rem; min-height: 0;
+  margin: 0.2rem 0 0; accent-color: var(--primary);
+}
+
+/* ---------- Tier 3 search results ---------- */
+.tc-claim .cand {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s4);
+  padding: var(--s3) var(--s4); margin-bottom: var(--s2);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.tc-claim .cand.selected { border-color: var(--gold-dark); background: var(--tint); box-shadow: var(--ring); }
+.tc-claim .cand-name { font-weight: 600; color: var(--text); }
+.tc-claim .cand .btn-small { flex: none; }
+
+/* ---------- Done panel ---------- */
+#p-done { padding: var(--s4) 0 var(--s2); }
+#p-done .small { max-width: 46ch; margin-left: auto; margin-right: auto; }
+#p-done .button { margin-top: var(--s4); }
+
+/* ---------- Privacy notice ---------- */
+.tc-privacy { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--border); }
+.tc-privacy summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+.tc-privacy summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.tc-privacy p { margin-top: var(--s3); }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 600px) {
+  .tc-claim { padding: var(--s4); }
+  .tc-steps li { font-size: 0.75rem; }
+  .tc-claim .cand { flex-direction: column; align-items: stretch; }
+  .tc-code-input { max-width: 100%; }
+}
+
+/* ==========================================================
+   Staff dashboard: verification queue table (scoped to #sec-queue)
+   ========================================================== */
+#sec-queue .filter-row { margin-bottom: var(--s4); }
+#sec-queue .filter-row .search-input { flex: 1 1 280px; max-width: 420px; width: auto; }
+
+#sec-queue #queue:not(.empty) {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  overflow-x: auto; background: var(--surface);
+}
+#sec-queue #queue table { min-width: 760px; }
+#sec-queue #queue th, #sec-queue #queue td { padding: 0.8rem 0.6rem; text-align: left; vertical-align: middle; }
+#sec-queue #queue th:first-child, #sec-queue #queue td:first-child { padding-left: var(--s4); }
+#sec-queue #queue tbody tr:last-child td { border-bottom: 0; }
+#sec-queue #queue tbody tr { transition: background 0.12s; }
+#sec-queue #queue tbody tr:hover { background: #fcf8ee; }
+
+/* rows that still need a decision stand out */
+#sec-queue #queue tbody tr:has(.badge.pending) { background: var(--tint); box-shadow: inset 4px 0 0 var(--gold); }
+#sec-queue #queue tbody tr:has(.badge.pending):hover { background: #faf0cf; }
+
+/* column behaviour: name and email can wrap, the rest stay on one line */
+#sec-queue #queue td:nth-child(1) { min-width: 8.5rem; font-weight: 600; }
+#sec-queue #queue td:nth-child(n+2) { white-space: nowrap; }
+#sec-queue #queue td:nth-child(3) { color: var(--muted); }
+
+/* Approve / Reject side by side, same size */
+#sec-queue #queue td:last-child { padding-right: var(--s4); }
+#sec-queue #queue td .button { margin: 0 var(--s2) 0 0; min-width: 5.2rem; justify-content: center; }
+#sec-queue #queue td .button:last-child { margin-right: 0; }
+#sec-queue #queue td:last-child .small { font-style: italic; }

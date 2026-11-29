@@ -509,7 +509,7 @@
     var btnOld = $('#annBtn', fresh);
     var extra = document.createElement('div');
     extra.innerHTML =
-      '<div class="grid-2"><div class="form-group"><label for="ann-colleges">Colleges (optional)</label><input id="ann-colleges" placeholder="e.g. College of Engineering, College of Computer Studies"></div>' +
+      '<div class="grid-2"><div class="form-group"><label for="ann-colleges">College (optional)</label><select id="ann-colleges">' + optionsHtml(COLLEGES, '', 'All colleges') + '</select></div>' +
       '<div class="form-group"><label for="ann-batches">Batch years (optional)</label><input id="ann-batches" placeholder="e.g. 2015, 2016"></div></div>' +
       '<p class="small">Leave both blank to send to all alumni. If you fill both, an alumna must match both.</p>' +
       '<div class="form-group"><label class="tc-check"><input type="checkbox" id="ann-email"> Also send by email to matching verified alumni</label></div>';

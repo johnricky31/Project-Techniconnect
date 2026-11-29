@@ -99,6 +99,10 @@ router.post('/verification-queue/:id/action', async (req, res) => {
     }
   }
 
+  // Answer the page first. Email is sent in the background, so a slow or broken mail server can never
+  // make Approve / Reject look stuck (the decision is already saved above).
+  res.json({ success: true, message: `Request ${newStatus}.` });
+
   // Send email notification to the alumni (non-fatal if mail fails)
   try {
     const { data: userRow } = await supabase
@@ -138,8 +142,6 @@ router.post('/verification-queue/:id/action', async (req, res) => {
   } catch (mailErr) {
     console.error('[mailer] Failed to send notification email:', mailErr.message);
   }
-
-  res.json({ success: true, message: `Request ${newStatus}.` });
 });
 
 // --- Duplicate detection: check if a pending request matches an existing verified profile ---

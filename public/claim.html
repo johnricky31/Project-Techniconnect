@@ -189,18 +189,23 @@ let chosen = null;         // { ref } or { student_id, last_name }
 const $ = (id) => document.getElementById(id);
 const errBox = $('error'), noteBox = $('notice');
 
-function show(el, msg) { el.textContent = msg; el.classList.remove('hidden'); }
+function show(el, msg) {
+  el.textContent = msg; el.classList.remove('hidden');
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 function clearMsgs() { errBox.classList.add('hidden'); noteBox.classList.add('hidden'); }
 function go(id) {
   clearMsgs();
   document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
   $(id).classList.add('active');
+  $(id).setAttribute('tabindex', '-1');
   var at = { 'p-find': 0, 'p-code': 1, 'p-alt': 1, 'p-done': 2 }[id] || 0;
   document.querySelectorAll('#steps li').forEach((li, i) => {
     li.classList.toggle('done', i < at || id === 'p-done');
     if (i === at && id !== 'p-done') li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
   });
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  $(id).focus({ preventScroll: true });
 }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
@@ -276,17 +281,27 @@ $('searchForm').addEventListener('submit', async (e) => {
 });
 
 function useStudentId() { $('sidBox').classList.remove('hidden'); }
+function revealEmailStep() {
+  $('alt-email').classList.remove('hidden');
+  $('alt-email').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('e-email').focus({ preventScroll: true });
+}
 function chooseBySid() {
   const sid = $('s-sid').value.trim(), last = $('s-sid-last').value.trim();
   if (!sid || !last) return show(errBox, 'Enter your student ID and last name.');
+  clearMsgs();
   chosen = { student_id: sid, last_name: last };
-  $('alt-email').classList.remove('hidden');
-  $('e-email').focus();
+  revealEmailStep();
 }
 function pick(ref) {
+  clearMsgs();
   chosen = { ref };
-  $('alt-email').classList.remove('hidden');
-  $('e-email').focus();
+  document.querySelectorAll('#candidates .cand').forEach((c) => c.classList.remove('selected'));
+  if (window.event && window.event.target) {
+    const row = window.event.target.closest('.cand');
+    if (row) row.classList.add('selected');
+  }
+  revealEmailStep();
 }
 
 // ---- Tier 2 ----
