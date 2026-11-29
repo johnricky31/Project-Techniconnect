@@ -56,6 +56,17 @@ app.use('/register', require('./routes/register'));
 app.use('/alumni', requireAuth, requireAlumni, require('./routes/alumni'));
 app.use('/staff', requireAuth, requireStaff, require('./routes/staff'));
 
+// --- New features: gate scanner, chat, support tickets, graduate records, claims ---
+// (aliased because server.js already has its own requireStaff / requireAlumni for pages)
+const { requireStaff: apiStaff, requireAlumni: apiAlumni } = require('./lib/guards');
+app.use('/gate', require('./routes/gate'));
+app.use('/claim', require('./routes/claim'));
+app.use('/staff/graduates', apiStaff, require('./routes/graduates'));
+app.use('/staff/support', apiStaff, require('./routes/support').staff);
+app.use('/alumni/settings', apiAlumni, require('./routes/alumni-settings'));
+app.use('/alumni/chat', apiAlumni, require('./routes/chat'));
+app.use('/alumni/support', apiAlumni, require('./routes/support').alumni);
+
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'landing.html'));
 });

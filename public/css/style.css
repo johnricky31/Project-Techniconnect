@@ -439,6 +439,49 @@ th.sortable:focus-visible { outline-color: var(--gold-light); outline-offset: -3
 .job-body .sec { margin-bottom: var(--s3); white-space: pre-line; }
 .job-body .sec strong { display: block; color: var(--primary-dark); }
 
+/* ---------- 13a. FAQ and guidelines ---------- */
+.faq-list { display: grid; gap: var(--s2); }
+.faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.faq-item summary {
+  position: relative;
+  padding: var(--s3) var(--s5) var(--s3) var(--s4);
+  color: var(--primary);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: "+";
+  position: absolute;
+  right: var(--s4);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.faq-item[open] summary { background: var(--gold-light); border-bottom: 1px solid var(--border); }
+.faq-item[open] summary::after { content: "\2212"; }
+.faq-item p { margin: 0; padding: var(--s4); }
+
+.guideline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--s4);
+}
+.guideline-grid article {
+  padding: var(--s4);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.guideline-grid h3 { margin: 0 0 var(--s2); color: var(--primary); font-size: 1.05rem; }
+.guideline-grid ul { margin: 0; padding-left: 1.25rem; }
+.guideline-grid li + li { margin-top: var(--s2); }
+
 /* ---------- 14. Staff dashboard parts ---------- */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--s4); margin-bottom: var(--s5); }
 .stat { padding: var(--s4) var(--s5); background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--gold); border-radius: var(--radius); box-shadow: var(--shadow); }

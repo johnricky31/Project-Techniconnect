@@ -2,7 +2,8 @@ const express = require('express');
 const router = express.Router();
 const { createClient } = require('@supabase/supabase-js');
 const path = require('path');
-const { sendApprovalEmail, sendRejectionEmail } = require('../mailer');
+const { sendMail } = require('../lib/mail');
+const H = require('../lib/helpers');
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -19,29 +20,33 @@ router.get('/dashboard', (req, res) => {
 
 // --- Verification queue ---
 router.get('/verification-queue', async (req, res) => {
-  // users!user_id tells Supabase which link to use (the table also links to users through reviewed_by)
+  // Plain queries instead of a joined select, so a missing or ambiguous foreign key cannot break the queue.
   const { data: rows, error } = await supabase
     .from('registration_requests')
-    .select('*, users!user_id(email)')
+    .select('*')
     .order('created_at', { ascending: false });
 
   if (error) {
-    console.error('verification-queue error:', error);
+    console.error('[verification-queue] registration_requests query failed:', error.message);
     return res.status(500).send('Server error.');
   }
-
-  // Add each applicant's name and details from their profile so the queue can show them
-  const ids = (rows || []).map((r) => r.user_id);
-  let profiles = [];
+  const list = rows || [];
+  const ids = [...new Set(list.map((r) => r.user_id).filter(Boolean))];
+  let emails = {}, names = {};
   if (ids.length) {
-    const { data } = await supabase
-      .from('alumni_profiles')
-      .select('user_id, first_name, last_name, student_id, batch_year, college, program')
-      .in('user_id', ids);
-    profiles = data || [];
+    const { data: us, error: uErr } = await supabase.from('users').select('id, email').in('id', ids);
+    if (uErr) console.error('[verification-queue] users lookup failed:', uErr.message);
+    (us || []).forEach((u) => { emails[u.id] = u.email; });
+    const { data: ps, error: pErr } = await supabase.from('alumni_profiles').select('user_id, first_name, last_name').in('user_id', ids);
+    if (pErr) console.error('[verification-queue] profiles lookup failed:', pErr.message);
+    (ps || []).forEach((p) => { names[p.user_id] = p; });
   }
-  const byUser = Object.fromEntries(profiles.map((p) => [p.user_id, p]));
-  res.json((rows || []).map((r) => ({ ...r, ...(byUser[r.user_id] || {}) })));
+  res.json(list.map((r) => ({
+    ...r,
+    users: { email: emails[r.user_id] || null },
+    first_name: r.first_name || (names[r.user_id] && names[r.user_id].first_name) || '',
+    last_name: r.last_name || (names[r.user_id] && names[r.user_id].last_name) || ''
+  })));
 });
 
 // --- Approve/reject request ---
@@ -111,10 +116,22 @@ router.post('/verification-queue/:id/action', async (req, res) => {
     const firstName = profileRow?.first_name || 'Alumni';
 
     if (toEmail) {
+      const loginUrl = (process.env.APP_URL || (req.protocol + '://' + req.get('host'))) + '/login';
       if (newStatus === 'approved') {
-        await sendApprovalEmail(toEmail, firstName);
+        await sendMail({
+          to: toEmail,
+          subject: 'Your TechniConnect registration has been approved',
+          text: 'Hi ' + firstName + ',\n\nGood news! Alumni Affairs approved your TechniConnect registration.\n' +
+            'You can now log in here: ' + loginUrl + '\n\nCebu Institute of Technology - University, Alumni Affairs Office'
+        });
       } else {
-        await sendRejectionEmail(toEmail, firstName, admin_notes || null);
+        await sendMail({
+          to: toEmail,
+          subject: 'Update on your TechniConnect registration',
+          text: 'Hi ' + firstName + ',\n\nAlumni Affairs could not approve your registration yet.' +
+            (admin_notes ? '\nReason: ' + admin_notes : '') +
+            '\nYou may register again with corrected details, or contact the Alumni Affairs Office.\n\nCebu Institute of Technology - University, Alumni Affairs Office'
+        });
       }
     }
   } catch (mailErr) {
@@ -161,15 +178,56 @@ router.get('/announcements', async (req, res) => {
   res.json(rows || []);
 });
 
-// --- Announcements: create ---
+// --- Announcements: create (can target colleges and/or batches, and can also be emailed) ---
+// Body: { title, content, target_colleges: "A, B", target_batches: "2015, 2016", send_email: true|false }
+// Leave both targets empty to send to everyone. If both are filled, an alumna must match both.
 router.post('/announcements', async (req, res) => {
-  const { title, content } = req.body;
+  const { title, content, target_colleges, target_batches, send_email } = req.body;
   if (!title || !content) return res.status(400).send('Title and content are required.');
-  const { error } = await supabase
+
+  const colleges = H.toList(target_colleges);
+  const batches = H.toIntList(target_batches);
+  const audience = { target_colleges: colleges, target_batches: batches };
+
+  const { data: created, error } = await supabase
     .from('announcements')
-    .insert([{ title, content, published: true, created_by: req.session.user.id }]);
-  if (error) return res.status(500).send('Failed to create announcement.');
-  res.json({ success: true });
+    .insert([{ title, content, published: true, created_by: req.session.user.id, ...audience }])
+    .select('id');
+  if (error || !created || !created.length) return res.status(500).send('Failed to create announcement.');
+  const annId = created[0].id;
+
+  // optional email to the matching verified alumni
+  let recipients = 0;
+  if (send_email === true || send_email === 'true') {
+    const { data: people } = await supabase
+      .from('alumni_profiles')
+      .select('first_name, email, college, batch_year, users(email)')
+      .eq('is_verified', true)
+      .eq('claim_status', 'active');
+    const seen = new Set();
+    const targets = (people || [])
+      .filter((p) => H.matchesAudience(p, audience))
+      .map((p) => ({ first_name: p.first_name, to: (p.users && p.users.email) || p.email }))
+      .filter((t) => H.isEmail(t.to) && !seen.has(t.to.toLowerCase()) && seen.add(t.to.toLowerCase()));
+    recipients = targets.length;
+    await supabase.from('announcements').update({ recipients_count: recipients }).eq('id', annId);
+
+    // send in the background so the staff member does not wait
+    setImmediate(async () => {
+      let sent = 0;
+      for (const t of targets) {
+        const ok = await sendMail({
+          to: t.to,
+          subject: 'TechniConnect announcement: ' + title,
+          text: 'Hi ' + (t.first_name || 'there') + ',\n\n' + content + '\n\nLog in to TechniConnect to see all announcements.'
+        });
+        if (ok) sent++;
+      }
+      await supabase.from('announcements').update({ emailed_count: sent }).eq('id', annId);
+    });
+  }
+
+  res.json({ success: true, recipients });
 });
 
 // --- Announcements: toggle published / update ---
@@ -241,19 +299,17 @@ router.get('/alumni-records/:id', async (req, res) => {
 });
 
 router.post('/alumni-records/:id', async (req, res) => {
-  const { first_name, middle_name, last_name, batch_year, college, program, email, contact_number, address, id_card_uid } = req.body;
+  const { first_name, middle_name, last_name, batch_year, college, program, email, contact_number, address } = req.body;
   const { error } = await supabase
     .from('alumni_profiles')
     .update({
       first_name, middle_name: middle_name || null, last_name,
       batch_year: batch_year ? parseInt(batch_year) : null, college,
       program: program || null, email,
-      contact_number, address, updated_at: new Date().toISOString(),
-      id_card_uid: id_card_uid && String(id_card_uid).trim() ? String(id_card_uid).trim().toUpperCase() : null
+      contact_number, address, updated_at: new Date().toISOString()
     })
     .eq('id', req.params.id);
 
-  if (error && error.code === '23505') return res.status(409).send('That ID card number is already assigned to another alumnus.');
   if (error) return res.status(500).send('Update failed.');
   res.json({ success: true, message: 'Record updated.' });
 });
