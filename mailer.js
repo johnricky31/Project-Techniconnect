@@ -17,7 +17,7 @@ let transporter = null;
 
 if (process.env.MAIL_HOST) {
   transporter = nodemailer.createTransport({
-    host: process.env.MAIL_HOST,
+    from: process.env.MAIL_FROM || 'TechniConnect <yourname@gmail.com>',
     port: parseInt(process.env.MAIL_PORT || '587'),
     secure: parseInt(process.env.MAIL_PORT || '587') === 465,
     auth: {
