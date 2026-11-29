@@ -11,6 +11,24 @@ const supabase = createClient(
 function isStaff(req) { return req.session.user && req.session.user.role === 'staff'; }
 function isAlumni(req) { return req.session.user && req.session.user.role === 'alumni'; }
 
+async function addRegistrationCounts(events) {
+  const results = await Promise.all(events.map((event) =>
+    supabase
+      .from('event_registrations')
+      .select('id', { count: 'exact', head: true })
+      .eq('event_id', event.id)
+  ));
+  const failed = results.find((result) => result.error);
+  if (failed) return { error: failed.error };
+
+  return {
+    data: events.map((event, index) => ({
+      ...event,
+      _reg_count: results[index].count || 0
+    }))
+  };
+}
+
 // ============ Staff: event CRUD (mounted under /events) ============
 
 // List all events (staff)
@@ -21,7 +39,9 @@ router.get('/', async (req, res) => {
     .select('*, users(email)')
     .order('event_date', { ascending: true });
   if (error) return res.status(500).send('Server error.');
-  res.json(data || []);
+  const { data: events, error: countError } = await addRegistrationCounts(data || []);
+  if (countError) return res.status(500).send('Could not load event registration counts.');
+  res.json(events);
 });
 
 // Create event (staff)
@@ -94,7 +114,9 @@ router.get('/alumni-list', async (req, res) => {
     .gte('event_date', today)
     .order('event_date', { ascending: true });
   if (error) return res.status(500).send('Server error.');
-  res.json(data || []);
+  const { data: events, error: countError } = await addRegistrationCounts(data || []);
+  if (countError) return res.status(500).send('Could not load event registration counts.');
+  res.json(events);
 });
 
 // Register for an event (alumni)
@@ -115,10 +137,11 @@ router.post('/:event_id/register', async (req, res) => {
   }
 
   if (event.capacity) {
-    const { count } = await supabase
+    const { count, error: countError } = await supabase
       .from('event_registrations')
       .select('*', { count: 'exact', head: true })
       .eq('event_id', event_id);
+    if (countError) return res.status(500).send('Could not check event capacity.');
     if (count >= event.capacity) return res.status(400).send('Event is at full capacity.');
   }
 

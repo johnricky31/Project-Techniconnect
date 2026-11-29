@@ -144,6 +144,10 @@ describe('TechniConnect API', () => {
       });
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
+
+      const list = await agent.get('/events/');
+      const created = list.body.find(event => event.title === 'Test Alumni Reunion');
+      expect(created).toEqual(expect.objectContaining({ _reg_count: expect.any(Number) }));
     });
 
     it('POST /events/:id updates an event', async () => {

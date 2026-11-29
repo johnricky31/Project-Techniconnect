@@ -129,7 +129,7 @@ async function loadJson(path) {
 async function fetchJson(path, opts) {
   const res = await fetch(path, opts);
   if (!res.ok) throw new Error(await res.text());
-  return res.json();
+  return res;
 }
 
 // --- Load events ---
@@ -296,12 +296,11 @@ async function viewRegs(eventId) {
     el.innerHTML = `
       <table>
         <thead>
-          <tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Registered</th></tr>
+          <tr><th scope="col">Email</th><th scope="col">Registered</th></tr>
         </thead>
         <tbody>
           ${rows.map(r => `
             <tr>
-              <td>${escapeHtml(r.users ? (r.users.email || '') : '')}</td>
               <td>${escapeHtml(r.users ? (r.users.email || '') : '')}</td>
               <td class="small">${new Date(r.registered_at).toLocaleString()}</td>
             </tr>
