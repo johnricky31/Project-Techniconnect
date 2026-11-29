@@ -112,4 +112,41 @@ async function sendGateAlertEmail(profile, gate) {
   });
 }
 
-module.exports = { sendApprovalEmail, sendRejectionEmail, sendGateAlertEmail };
+/**
+ * Send a password reset email to the alumni.
+ * @param {string} toEmail
+ * @param {string} firstName
+ * @param {string} resetUrl
+ */
+async function sendResetEmail(toEmail, firstName, resetUrl) {
+  if (!transporter) {
+    console.log(`[mailer] MAIL_HOST not set — skipping reset email to ${toEmail}`);
+    return;
+  }
+  await transporter.sendMail({
+    from: process.env.MAIL_FROM || 'TechniConnect <noreply@cit.edu>',
+    to: toEmail,
+    subject: 'Reset your TechniConnect password',
+    html: `
+      <div style="font-family:sans-serif;max-width:560px;margin:0 auto;">
+        <h2 style="color:#1f4e79;">Password Reset</h2>
+        <p>Hi ${firstName},</p>
+        <p>You requested a password reset for your TechniConnect account.</p>
+        <a href="${resetUrl}"
+           style="display:inline-block;margin-top:1rem;padding:0.75rem 1.5rem;
+                  background:#1f4e79;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold;">
+          Reset Password
+        </a>
+        <p style="margin-top:1rem;font-size:0.85rem;color:#6b7280;">
+          This link expires in 1 hour. If you didn't request this, you can safely ignore this email.
+        </p>
+        <p style="margin-top:2rem;font-size:0.85rem;color:#6b7280;">
+          Cebu Institute of Technology – University &mdash; Alumni Affairs Office
+        </p>
+      </div>
+    `
+  });
+  console.log(`[mailer] Reset email sent to ${toEmail}`);
+}
+
+module.exports = { sendApprovalEmail, sendRejectionEmail, sendGateAlertEmail, sendResetEmail };

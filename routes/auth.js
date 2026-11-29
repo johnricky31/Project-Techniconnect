@@ -2,11 +2,15 @@ const express = require('express');
 const router = express.Router();
 const { createClient } = require('@supabase/supabase-js');
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
+const { sendResetEmail } = require('../mailer');
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY
 );
+
+const RESET_TTL_MS = 60 * 60 * 1000; // 1 hour
 
 // --- Login POST ---
 router.post('/login', async (req, res) => {
@@ -45,5 +49,123 @@ function handleLogout(req, res) {
 }
 router.get('/logout', handleLogout);
 router.post('/logout', handleLogout);
+
+// --- Forgot password: request a reset token ---
+router.post('/forgot-password', async (req, res) => {
+  const { email } = req.body;
+  if (!email) return res.status(400).send('Email is required.');
+
+  const { data: users, error } = await supabase
+    .from('users')
+    .select('id')
+    .eq('email', email)
+    .limit(1);
+
+  if (error || !users || users.length === 0) {
+    // Don't reveal whether the email exists
+    return res.json({ success: true });
+  }
+
+  const userId = users[0].id;
+
+  // Invalidate any existing unused tokens for this user
+  await supabase
+    .from('password_reset_tokens')
+    .update({ used: true })
+    .eq('user_id', userId)
+    .eq('used', false);
+
+  const token = crypto.randomBytes(32).toString('hex');
+  const expiresAt = new Date(Date.now() + RESET_TTL_MS).toISOString();
+
+  const { error: insertErr } = await supabase
+    .from('password_reset_tokens')
+    .insert([{ user_id: userId, token, expires_at: expiresAt }]);
+
+  if (insertErr) {
+    console.error('Reset token insert error:', insertErr);
+    return res.status(500).send('Failed to create reset token.');
+  }
+
+  const { data: profile } = await supabase
+    .from('alumni_profiles')
+    .select('first_name')
+    .eq('user_id', userId)
+    .single();
+
+  const firstName = profile?.first_name || 'Alumni';
+  const resetUrl = `${process.env.APP_URL || 'http://localhost:3000'}/reset-password.html?token=${token}`;
+
+  try {
+    await sendResetEmail(email, firstName, resetUrl);
+  } catch (mailErr) {
+    console.error('[mailer] Reset email failed:', mailErr.message);
+  }
+
+  res.json({ success: true });
+});
+
+// --- Validate a reset token ---
+router.get('/reset-password/validate', async (req, res) => {
+  const { token } = req.query;
+  if (!token) return res.status(400).json({ valid: false });
+
+  const { data, error } = await supabase
+    .from('password_reset_tokens')
+    .select('user_id, expires_at, used')
+    .eq('token', token)
+    .eq('used', false)
+    .limit(1);
+
+  if (error || !data || data.length === 0) {
+    return res.status(404).json({ valid: false });
+  }
+
+  const tokenRow = data[0];
+  if (new Date(tokenRow.expires_at) < new Date()) {
+    return res.status(410).json({ valid: false, reason: 'expired' });
+  }
+
+  res.json({ valid: true });
+});
+
+// --- Reset password with a valid token ---
+router.post('/reset-password', async (req, res) => {
+  const { token, password } = req.body;
+  if (!token || !password) return res.status(400).send('Token and password are required.');
+  if (password.length < 8) return res.status(400).send('Password must be at least 8 characters.');
+
+  const { data, error } = await supabase
+    .from('password_reset_tokens')
+    .select('user_id, expires_at, used')
+    .eq('token', token)
+    .eq('used', false)
+    .limit(1);
+
+  if (error || !data || data.length === 0) {
+    return res.status(404).send('Invalid or expired reset token.');
+  }
+
+  const tokenRow = data[0];
+  if (new Date(tokenRow.expires_at) < new Date()) {
+    return res.status(410).send('Reset token has expired.');
+  }
+
+  const hash = await bcrypt.hash(password, 10);
+
+  const { error: updErr } = await supabase
+    .from('users')
+    .update({ password_hash: hash })
+    .eq('id', tokenRow.user_id);
+
+  if (updErr) return res.status(500).send('Failed to update password.');
+
+  await supabase
+    .from('password_reset_tokens')
+    .update({ used: true })
+    .eq('id', tokenRow.id);
+
+  res.json({ success: true });
+});
 
 module.exports = router;
