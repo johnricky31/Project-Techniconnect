@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7a1219">
+<meta name="robots" content="noindex">
+<title>Campus gate log in &mdash; TechniConnect</title>
+<link rel="icon" type="image/png" href="/img/cit-logo.png">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/features.css">
+<style>
+  .gate-ok{text-align:center;padding:8px 0}
+  .gate-ok .mark{width:84px;height:84px;border-radius:50%;background:#1f7a3d;color:#fff;display:grid;place-items:center;margin:0 auto 14px;font-size:44px;line-height:1}
+  .gate-ok.bad .mark{background:#b3261e}
+  .gate-ok h1{margin:0 0 4px}
+  .gate-ok .who{font-size:1.35rem;font-weight:700;margin:10px 0 2px}
+  .gate-ok .meta{color:#555;margin:0 0 14px}
+  .gate-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .gate-facts div{border:1px solid #e3dcd0;border-radius:10px;padding:10px}
+  .gate-facts b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}
+  .gate-facts small{color:#666}
+  .gate-code{letter-spacing:.2em;font-size:1.6rem!important}
+  .auth-layout.done .auth-aside{display:none}
+  .auth-layout.done{grid-template-columns:1fr;max-width:520px;margin-inline:auto}
+  @media (max-width:700px){.auth-aside ul{display:none}}
+  .gate-note{font-size:.85rem;color:#555;margin:12px 0 0}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="navbar">
+  <div class="navbar-brand">
+    <img src="/img/cit-logo.png" alt="" width="44" height="44" onerror="this.remove()">
+    <span class="brand-text">TechniConnect<small>CIT-U Alumni Platform</small></span>
+  </div>
+</header>
+
+<main id="main">
+  <div class="auth-layout">
+    <aside class="auth-aside">
+      <img src="/img/cit-logo.png" alt="" width="96" height="96" onerror="this.remove()">
+      <h2>Welcome back, Technologian</h2>
+      <p>Log in so the guard can confirm you are an alumnus or alumna of CIT-U.</p>
+      <ul>
+        <li>Alumni Affairs is notified when you log in</li>
+        <li>The guard sees a confirmation screen</li>
+      </ul>
+    </aside>
+
+    <div class="card auth-card" id="panel">
+      <div id="formView">
+        <h1 class="page-title">Alumni gate log in</h1>
+        <p class="small" id="gateLine"></p>
+        <div class="flash error hidden" id="error" role="alert"></div>
+        <form id="loginForm" novalidate>
+          <div class="form-group">
+            <label for="login-email">Email address</label>
+            <input type="email" id="login-email" name="email" required placeholder="you@cit.edu" autocomplete="email" inputmode="email">
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="login-password" name="password" required autocomplete="current-password">
+              <button type="button" class="toggle-pw" id="togglePw" aria-label="Show or hide password" aria-pressed="false">Show</button>
+            </div>
+          </div>
+          <button type="submit" class="button primary w-full" id="loginBtn">Log in</button>
+        </form>
+        <p class="gate-note">By logging in here, you let Alumni Affairs know you are on campus.</p>
+      </div>
+
+      <div id="resultView" class="hidden" aria-live="polite"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+</footer>
+
+<script src="/js/ui.js"></script>
+<script>
+bindPasswordToggle('togglePw', 'login-password');
+
+const params = new URLSearchParams(location.search);
+const GATE = (params.get('g') || 'Main Gate').replace(/[<>]/g, '').trim().slice(0, 40) || 'Main Gate';
+document.getElementById('gateLine').textContent = 'Location: ' + GATE;
+
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function getPosition() {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      () => resolve(null),
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
+    );
+  });
+}
+
+let clockTimer = null;
+function show(r) {
+  document.getElementById('formView').classList.add('hidden');
+  const v = document.getElementById('resultView');
+  document.querySelector('.auth-layout').classList.add('done');
+  v.classList.remove('hidden');
+  const p = r.person || {};
+  if (r.status === 'recorded') {
+    v.innerHTML =
+      '<div class="gate-ok"><div class="mark" aria-hidden="true">&#10003;</div>' +
+      '<h1 class="page-title">Login successful</h1><p>Verified alumnus / alumna</p>' +
+      '<p class="who">' + esc(p.name) + '</p>' +
+      '<p class="meta">' + esc([p.program, p.batch_year ? 'Batch ' + p.batch_year : '', p.college].filter(Boolean).join(' · ')) + '</p>' +
+      '<div class="gate-facts"><div><small>Time now</small><b id="clock"></b></div><div><small>Gate</small><b>' + esc(r.gate || GATE) + '</b></div>' +
+      '<div style="grid-column:1/-1"><small>Code (matches the staff screen)</small><b class="gate-code">' + esc(r.code) + '</b></div></div>' +
+      '<button type="button" class="button secondary" id="outBtn">Log out</button></div>';
+    const tick = () => { document.getElementById('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }); };
+    tick(); clearInterval(clockTimer); clockTimer = setInterval(tick, 1000);
+  } else {
+    v.innerHTML =
+      '<div class="gate-ok bad"><div class="mark" aria-hidden="true">!</div><h1 class="page-title">Not confirmed</h1>' +
+      '<p>' + esc(r.message || 'We could not confirm your alumni status.') + '</p>' +
+      '<button type="button" class="button secondary" id="outBtn">Log out</button></div>';
+  }
+  document.getElementById('outBtn').addEventListener('click', async () => {
+    try { await fetch('/logout', { method: 'POST' }); } catch (e) {}
+    location.reload();
+  });
+}
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  const error = document.getElementById('error');
+  error.classList.add('hidden');
+  btn.disabled = true;
+  btn.textContent = 'Signing in...';
+  const fd = new FormData(e.target);
+  try {
+    const res = await fetch('/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: fd.get('email'), password: fd.get('password'), role: 'alumni' })
+    });
+    if (!res.ok) throw new Error(await res.text());
+    btn.textContent = 'Confirming...';
+    const pos = await getPosition();
+    const c = await fetch('/gate/checkin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ gate: GATE, lat: pos && pos.lat, lng: pos && pos.lng })
+    });
+    if (!c.ok) throw new Error('Could not record your arrival. Please try again.');
+    show(await c.json());
+  } catch (err) {
+    error.textContent = err.message || 'Login failed. Check your email and password, then try again.';
+    error.classList.remove('hidden');
+    btn.disabled = false;
+    btn.textContent = 'Log in';
+  }
+});
+</script>
+</body>
+</html>
