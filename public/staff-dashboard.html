@@ -35,7 +35,42 @@
     <a href="#sec-announcements">Announcements</a>
     <a href="#sec-jobs">Job offers</a>
     <a href="#sec-records">Alumni records</a>
+    <a href="#sec-guidelines">Help &amp; Guidelines</a>
   </nav>
+
+  <!-- Staff help and guidelines -->
+  <section class="card" id="sec-guidelines" aria-labelledby="guidelinesTitle">
+    <h2 class="section-title" id="guidelinesTitle">Staff Help &amp; Guidelines</h2>
+    <div class="guideline-grid">
+      <article>
+        <h3>Verify accounts</h3>
+        <ul>
+          <li>Review submitted profile details against the ID document.</li>
+          <li>Add duplicate or inconsistency notes before rejecting a request.</li>
+          <li>Approve only after identity checks are complete.</li>
+          <li>Use a clear, respectful reason for rejection.</li>
+        </ul>
+      </article>
+      <article>
+        <h3>Protect alumni data</h3>
+        <ul>
+          <li>Use alumni records only for authorized staff duties.</li>
+          <li>Do not copy or redistribute ID documents or contact details.</li>
+          <li>Respect directory privacy choices and staff-only access.</li>
+          <li>Close the dashboard after use on shared devices.</li>
+        </ul>
+      </article>
+      <article>
+        <h3>Publish accurate content</h3>
+        <ul>
+          <li>Use complete titles and descriptions.</li>
+          <li>Set job deadlines and target audiences carefully.</li>
+          <li>Unpublish outdated or incorrect announcements and jobs.</li>
+          <li>Do not include sensitive personal data in public posts.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
 
   <!-- Verification Queue -->
   <section class="card" id="sec-queue" aria-labelledby="queueTitle">
@@ -142,16 +177,15 @@
         </select>
       </div>
       <div class="audience-box" id="audienceBox">
-        <div class="form-group">
-          <label for="job-colleges">Colleges / departments (comma separated)</label>
-          <input type="text" id="job-colleges" placeholder="e.g. College of Engineering and Architecture">
-        </div>
-        <div class="form-group mb-0">
-          <label for="job-programs">Programs (comma separated)</label>
-          <input type="text" id="job-programs" placeholder="e.g. BS Computer Engineering, BS Information Technology">
-        </div>
-        <p class="hint mt-2">Names must match what alumni enter on their profile (capitalization is ignored). An alumnus who matches any listed college or program can see the offer.</p>
-      </div>
+  <div class="form-group">
+    <label>Colleges / departments</label>
+    <div id="colBoxes"></div>
+  </div>
+  <div class="form-group mb-0">
+    <label>Programs</label>
+    <div id="progBoxes"></div>
+  </div>
+</div>
 
       <button type="submit" class="button primary btn-small" id="jobBtn">Post job offer</button>
     </form>
@@ -213,9 +247,9 @@
       <div class="form-group"><label for="ed-last">Last name <span class="require">*</span></label><input id="ed-last" name="last_name" required></div>
       <div class="grid-2">
         <div class="form-group"><label for="ed-batch">Batch year</label><input id="ed-batch" name="batch_year" type="number" inputmode="numeric"></div>
-        <div class="form-group"><label for="ed-college">College</label><input id="ed-college" name="college"></div>
+        <div class="form-group"><label for="ed-college">College</label><select id="ed-college" name="college"></select></div>
       </div>
-      <div class="form-group"><label for="ed-program">Program</label><input id="ed-program" name="program"></div>
+            <div class="form-group"><label for="ed-program">Program</label><select id="ed-program" name="program"></select></div>
       <div class="grid-2">
         <div class="form-group"><label for="ed-email">Email</label><input id="ed-email" name="email" type="email"></div>
         <div class="form-group"><label for="ed-contact">Contact number</label><input id="ed-contact" name="contact_number" type="tel"></div>
@@ -229,6 +263,7 @@
   </div>
 </div>
 
+<script src="/js/options.js"></script>
 <script src="/js/ui.js"></script>
 <script>
 const modal = document.getElementById('modal');
@@ -357,6 +392,7 @@ async function handleRequest(id, action) {
     });
     if (!res.ok) throw new Error(await res.text());
     notify(action === 'approve' ? 'Request approved.' : 'Request rejected.');
+
     loadQueue();
   } catch (e) { notify(e.message || 'Action failed. Try again.', 'error'); }
 }
@@ -472,8 +508,8 @@ function openEdit(id) {
   f.elements['middle_name'].value = r.middle_name || '';
   f.elements['last_name'].value = r.last_name || '';
   f.elements['batch_year'].value = r.batch_year || '';
-  f.elements['college'].value = r.college || '';
-  f.elements['program'].value = r.program || '';
+  document.getElementById('ed-college').innerHTML = optionsHtml(COLLEGES, r.college, 'Select college');
+  document.getElementById('ed-program').innerHTML = optionsHtml(PROGRAMS, r.program, 'Select program');
   f.elements['email'].value = r.email || '';
   f.elements['contact_number'].value = r.contact_number || '';
   f.elements['address'].value = r.address || '';
@@ -661,12 +697,11 @@ document.getElementById('jobForm').addEventListener('submit', async (e) => {
     employment_type: v('job-type'),
     salary_range: v('job-salary'),
     application_deadline: v('job-deadline'),
-    target_colleges: restricted ? v('job-colleges') : '',
-    target_programs: restricted ? v('job-programs') : ''
+    target_colleges: restricted ? [...document.querySelectorAll('input[name="tcol"]:checked')].map(x => x.value) : [],
+    target_programs: restricted ? [...document.querySelectorAll('input[name="tprog"]:checked')].map(x => x.value) : []
   };
-  if (restricted && !body.target_colleges && !body.target_programs) {
-    notify('Enter at least one college or program, or choose "All alumni".', 'error');
-    document.getElementById('job-colleges').focus();
+  if (restricted && !body.target_colleges.length && !body.target_programs.length) {
+    notify('Pick at least one college or program, or choose "All alumni".', 'error');
     return;
   }
   btn.disabled = true;
@@ -710,6 +745,17 @@ async function deleteJob(id) {
     loadJobs();
   } catch (err) { notify(err.message || 'Could not delete the job offer.', 'error'); }
 }
+
+function renderAudienceOptions() {
+  const box = (name, v) => `
+    <label style="display:flex;align-items:center;gap:0.6rem;margin:0.35rem 0;font-weight:normal;cursor:pointer;">
+      <input type="checkbox" name="${name}" value="${escapeHtml(v)}" style="width:auto;height:auto;margin:0;flex:none;">
+      <span>${escapeHtml(v)}</span>
+    </label>`;
+  document.getElementById('colBoxes').innerHTML = COLLEGES.map(c => box('tcol', c)).join('');
+  document.getElementById('progBoxes').innerHTML = PROGRAMS.map(p => box('tprog', p)).join('');
+}
+renderAudienceOptions();
 
 // Initial load
 loadQueue();

@@ -86,12 +86,12 @@
           </div>
           <div class="form-group">
             <label for="reg-college">College / department</label>
-            <input type="text" id="reg-college" name="college" placeholder="e.g. College of Engineering">
+            <select id="reg-college" name="college"></select>
           </div>
         </div>
         <div class="form-group">
           <label for="reg-program">Program</label>
-          <input type="text" id="reg-program" name="program" placeholder="e.g. BS Computer Engineering">
+          <select id="reg-program" name="program"></select>
         </div>
       </fieldset>
 
@@ -131,8 +131,11 @@
   <p>Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
 </footer>
 
+<script src="/js/options.js"></script>
 <script src="/js/ui.js"></script>
 <script>
+document.getElementById('reg-college').innerHTML = optionsHtml(COLLEGES, '', 'Select college');
+document.getElementById('reg-program').innerHTML = optionsHtml(PROGRAMS, '', 'Select program');
   const $ = id => document.getElementById(id);
   const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];

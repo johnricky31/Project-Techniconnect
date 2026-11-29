@@ -231,14 +231,15 @@ router.get('/job-offers', async (req, res) => {
   const today = new Date().toISOString().slice(0, 10);
   const myCollege = norm(me.college);
   const myProgram = norm(me.program);
+  const hit = (list, mine) => mine && list.some((t) => mine.includes(t) || t.includes(mine));
 
-  const rows = (data || []).filter((j) => {
-    if (j.application_deadline && j.application_deadline < today) return false;
-    const colleges = (j.target_colleges || []).map(norm);
-    const programs = (j.target_programs || []).map(norm);
-    if (colleges.length === 0 && programs.length === 0) return true; // open to all
-    return (myCollege && colleges.includes(myCollege)) || (myProgram && programs.includes(myProgram));
-  });
+const rows = (data || []).filter((j) => {
+  if (j.application_deadline && j.application_deadline < today) return false;
+  const colleges = (j.target_colleges || []).map(norm);
+  const programs = (j.target_programs || []).map(norm);
+  if (colleges.length === 0 && programs.length === 0) return true; // open to all
+  return hit(colleges, myCollege) || hit(programs, myProgram);
+});
 
   res.json(rows);
 });

@@ -30,6 +30,7 @@
     <button class="tab-btn" role="tab" id="tabbtn-profile" aria-selected="false" aria-controls="tab-profile" tabindex="-1" onclick="switchTab('profile')">My profile</button>
     <button class="tab-btn" role="tab" id="tabbtn-directory" aria-selected="false" aria-controls="tab-directory" tabindex="-1" onclick="switchTab('directory')">Alumni directory</button>
     <button class="tab-btn" role="tab" id="tabbtn-jobs" aria-selected="false" aria-controls="tab-jobs" tabindex="-1" onclick="switchTab('jobs')">Job offers</button>
+    <button class="tab-btn" role="tab" id="tabbtn-help" aria-selected="false" aria-controls="tab-help" tabindex="-1" onclick="switchTab('help')">Help &amp; Guidelines</button>
   </div>
 
   <!-- HOME TAB -->
@@ -137,6 +138,65 @@
       <div id="jobList"><div class="empty">Loading job offers...</div></div>
     </section>
   </div>
+
+  <!-- HELP AND GUIDELINES TAB -->
+  <div class="tab-panel" id="tab-help" role="tabpanel" aria-labelledby="tabbtn-help">
+    <section class="card" aria-labelledby="helpTitle">
+      <h2 class="section-title" id="helpTitle">Help &amp; Guidelines</h2>
+      <p class="small">Use these guidelines to keep your account secure and your alumni profile accurate.</p>
+      <div class="guideline-grid">
+        <article>
+          <h3>Account &amp; verification</h3>
+          <ul>
+            <li>Use an email address you can access.</li>
+            <li>Upload a clear, valid government-issued ID.</li>
+            <li>Wait for approval before using alumni-only features.</li>
+            <li>Never share your password or verification code.</li>
+          </ul>
+        </article>
+        <article>
+          <h3>Profile &amp; directory</h3>
+          <ul>
+            <li>Keep your batch, college, program, and contact details current.</li>
+            <li>Directory visibility is optional.</li>
+            <li>Review privacy settings before opting in.</li>
+            <li>Turn directory visibility off to hide your listing.</li>
+          </ul>
+        </article>
+        <article>
+          <h3>Communication</h3>
+          <ul>
+            <li>Check official announcements regularly.</li>
+            <li>Review job requirements and deadlines carefully.</li>
+            <li>Contact the employer or staff member listed in the post.</li>
+            <li>Report suspicious or inaccurate information to Alumni Affairs.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="helpFaqTitle">
+      <h2 class="section-title" id="helpFaqTitle">Frequently asked questions</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>How do I change my profile?</summary>
+          <p>Open <strong>My profile</strong>, update the form, and select <strong>Save changes</strong>.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Why is my registration still pending?</summary>
+          <p>Alumni Affairs must review your submitted request and ID. Processing status is available on the Home tab.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How do I hide myself from the directory?</summary>
+          <p>Open <strong>Alumni directory</strong>, then turn off <strong>Appear in directory</strong>. Your profile will be removed from listings.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Why does an alumni job offer disappear?</summary>
+          <p>Job offers are hidden after their application deadline or when staff unpublishes or deletes them.</p>
+        </details>
+      </div>
+    </section>
+  </div>
 </main>
 
 <!-- Alumni profile modal -->
@@ -148,6 +208,7 @@
   </div>
 </div>
 
+<script src="/js/options.js"></script>
 <script src="/js/ui.js"></script>
 <script>
 let currentProfile = null;
@@ -165,7 +226,7 @@ async function loadJson(path) {
 function showFlash(msg, type = 'success') { notify(msg, type); }
 
 // --- Tab switching ---
-const TABS = ['home', 'profile', 'directory', 'jobs'];
+const TABS = ['home', 'profile', 'directory', 'jobs', 'help'];
 function switchTab(tab) {
   if (!TABS.includes(tab)) tab = 'home';
   currentTab = tab;
@@ -180,7 +241,7 @@ function switchTab(tab) {
   history.replaceState(null, '', '#' + tab);
 
   if (tab === 'directory') loadDirectory();
-  if (tab === 'jobs') loadJobs();
+  if (tab === 'jobs') { jobsLoaded = false; loadJobs(); }
 }
 
 // Arrow keys move between tabs
@@ -288,9 +349,9 @@ function renderProfile(p) {
       <div class="form-group"><label for="pf-last">Last name <span class="require">*</span></label><input id="pf-last" name="last_name" required autocomplete="family-name" value="${escapeHtml(p.last_name||'')}"></div>
       <div class="grid-2">
         <div class="form-group"><label for="pf-batch">Batch year</label><input id="pf-batch" name="batch_year" type="number" inputmode="numeric" value="${p.batch_year||''}"></div>
-        <div class="form-group"><label for="pf-college">College</label><input id="pf-college" name="college" value="${escapeHtml(p.college||'')}"></div>
+        <div class="form-group"><label for="pf-college">College</label><select id="pf-college" name="college">${optionsHtml(COLLEGES, p.college, 'Select college')}</select></div>
       </div>
-      <div class="form-group"><label for="pf-program">Program</label><input id="pf-program" name="program" placeholder="e.g. BS Computer Engineering" value="${escapeHtml(p.program||'')}"></div>
+      <div class="form-group"><label for="pf-program">Program</label><select id="pf-program" name="program">${optionsHtml(PROGRAMS, p.program, 'Select program')}</select></div>
       <div class="grid-2">
         <div class="form-group"><label for="pf-email">Email</label><input id="pf-email" name="email" type="email" autocomplete="email" value="${escapeHtml(p.email||'')}"></div>
         <div class="form-group"><label for="pf-contact">Contact number</label><input id="pf-contact" name="contact_number" type="tel" autocomplete="tel" value="${escapeHtml(p.contact_number||'')}"></div>

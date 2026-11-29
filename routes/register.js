@@ -23,7 +23,7 @@ const upload = multer({
 
 // --- Register: create user + registration request with ID document ---
 router.post('/', upload.single('id_document'), async (req, res) => {
-  const { email, password, first_name, middle_name, last_name, batch_year, college, contact_number, address } = req.body;
+const { email, password, first_name, middle_name, last_name, batch_year, college, program, contact_number, address } = req.body;
   if (!email || !password || !first_name || !last_name) {
     return res.status(400).send('Email, password, first name, and last name are required.');
   }
@@ -97,6 +97,7 @@ router.post('/', upload.single('id_document'), async (req, res) => {
       last_name: last_name.trim(),
       batch_year: batch_year ? parseInt(batch_year) : null,
       college: college || null,
+      program: program || null,
       email: email,
       contact_number: contact_number || null,
       address: address || null,
