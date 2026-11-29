@@ -23,9 +23,13 @@ const upload = multer({
 
 // --- Register: create user + registration request with ID document ---
 router.post('/', upload.single('id_document'), async (req, res) => {
-const { email, password, first_name, middle_name, last_name, batch_year, college, program, contact_number, address } = req.body;
+const { email, password, first_name, middle_name, last_name, student_id, batch_year, college, program, contact_number, address } = req.body;
   if (!email || !password || !first_name || !last_name) {
     return res.status(400).send('Email, password, first name, and last name are required.');
+  }
+    const studentId = String(student_id || '').trim();
+  if (!/^[A-Za-z0-9-]{4,30}$/.test(studentId)) {
+    return res.status(400).send('Enter a valid student ID number.');
   }
   if (password.length < 8) {
     return res.status(400).send('Password must be at least 8 characters.');
@@ -95,6 +99,7 @@ const { email, password, first_name, middle_name, last_name, batch_year, college
       first_name: first_name.trim(),
       middle_name: middle_name ? middle_name.trim() : null,
       last_name: last_name.trim(),
+      student_id: studentId,
       batch_year: batch_year ? parseInt(batch_year) : null,
       college: college || null,
       program: program || null,
@@ -104,9 +109,24 @@ const { email, password, first_name, middle_name, last_name, batch_year, college
       is_verified: false
     }]);
 
-  if (profileError) {
+    if (profileError) {
     console.error('Profile insert error:', profileError);
-    // Non-fatal: registration request was already created, so continue
+    if (profileError.code === '23505') {
+      // Same student ID already exists for this program and batch: save the profile without it
+      await supabase.from('alumni_profiles').insert([{
+        user_id: newUser.id,
+        first_name: first_name.trim(),
+        middle_name: middle_name ? middle_name.trim() : null,
+        last_name: last_name.trim(),
+        batch_year: batch_year ? parseInt(batch_year) : null,
+        college: college || null,
+        program: program || null,
+        email: email,
+        contact_number: contact_number || null,
+        address: address || null,
+        is_verified: false
+      }]);
+    }
   }
 
   res.json({ success: true });

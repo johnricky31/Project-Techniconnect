@@ -92,6 +92,12 @@ app.get('/register', (req, res) => {
 app.get('/register-success', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'register-success.html'));
 });
+app.get('/forgot-password', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'forgot-password.html'));
+});
+app.get('/reset-password', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'reset-password.html'));
+});
 
 if (require.main === module) {
   app.listen(PORT, () => {

@@ -3,7 +3,7 @@ const router = express.Router();
 const { createClient } = require('@supabase/supabase-js');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
-const { sendResetEmail } = require('../mailer');
+const { sendMail } = require('../lib/mail');
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -96,11 +96,13 @@ router.post('/forgot-password', async (req, res) => {
   const firstName = profile?.first_name || 'Alumni';
   const resetUrl = `${process.env.APP_URL || 'http://localhost:3000'}/reset-password.html?token=${token}`;
 
-  try {
-    await sendResetEmail(email, firstName, resetUrl);
-  } catch (mailErr) {
-    console.error('[mailer] Reset email failed:', mailErr.message);
-  }
+  await sendMail({
+  to: email,
+  subject: 'Reset your TechniConnect password',
+  text: 'Hi ' + firstName + ',\n\nYou asked to reset your TechniConnect password. Use this link within 1 hour:\n' +
+    resetUrl + '\n\nIf you did not ask for this, you can ignore this email.\n\n' +
+    'Cebu Institute of Technology - University, Alumni Affairs Office'
+});
 
   res.json({ success: true });
 });
@@ -112,7 +114,7 @@ router.get('/reset-password/validate', async (req, res) => {
 
   const { data, error } = await supabase
     .from('password_reset_tokens')
-    .select('user_id, expires_at, used')
+        .select('id, user_id, expires_at, used')
     .eq('token', token)
     .eq('used', false)
     .limit(1);

@@ -102,8 +102,8 @@
     '<div class="form-group"><label for="xg-middle">Middle name</label><input id="xg-middle" name="middle_name"></div></div>' +
     '<div class="grid-2"><div class="form-group"><label for="xg-last">Last name during or before graduation *</label><input id="xg-last" name="last_name" required></div>' +
     '<div class="form-group"><label for="xg-bday">Birthdate *</label><input id="xg-bday" name="birthdate" type="date" required></div></div>' +
-    '<div class="grid-2"><div class="form-group"><label for="xg-college">College</label><input id="xg-college" name="college"></div>' +
-    '<div class="form-group"><label for="xg-program">Program *</label><input id="xg-program" name="program" required></div></div>' +
+    '<div class="grid-2"><div class="form-group"><label for="xg-college">College</label><select id="xg-college" name="college">' + optionsHtml(COLLEGES, '', 'Select college') + '</select></div>' +
+'<div class="form-group"><label for="xg-program">Program *</label><select id="xg-program" name="program" required>' + optionsHtml(PROGRAMS, '', 'Select program') + '</select></div></div>' +
     '<div class="grid-2"><div class="form-group"><label for="xg-email">Contact email on file</label><input id="xg-email" name="email" type="email"></div>' +
     '<div class="form-group"><label for="xg-contact">Contact number on file</label><input id="xg-contact" name="contact_number"></div></div>' +
     '<button class="button primary btn-small" type="submit">Create record</button></form></details>' +

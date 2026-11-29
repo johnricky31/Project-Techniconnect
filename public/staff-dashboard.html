@@ -308,7 +308,7 @@ async function loadQueue() {
         <caption class="sr-only">Registration requests</caption>
         <thead>
           <tr>
-            <th scope="col">Name</th><th scope="col">Email</th><th scope="col">Status</th>
+            <th scope="col">Name</th><th scope="col">Email</th><th scope="col">Student ID</th><th scope="col">Status</th>
             <th scope="col">Submitted</th><th scope="col">ID document</th><th scope="col">Action</th>
           </tr>
         </thead>
@@ -339,6 +339,7 @@ async function loadQueue() {
                   ` : ''}
                 </td>
                 <td>${escapeHtml(r.users?.email || r.email || '—')}</td>
+                <td>${escapeHtml(r.student_id || '—')}</td>
                 <td><span class="badge ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></td>
                 <td class="small">${new Date(r.created_at).toLocaleDateString()}</td>
                 <td>
@@ -764,5 +765,38 @@ loadAnnouncements();
 loadJobs();
 </script>
 <script src="/js/staff-extras.js"></script>
+<script>
+// Staff dashboard: show one section at a time, driven by the section menu
+(function () {
+  var nav = document.querySelector('.subnav');
+  if (!nav) return;
+  function links() { return [].slice.call(nav.querySelectorAll('a[href^="#sec-"]')); }
+  function sections() { return [].slice.call(document.querySelectorAll('main > section[id^="sec-"]')); }
+  function show(id) {
+    var ls = links(), secs = sections();
+    if (!secs.some(function (x) { return x.id === id; })) {
+      var q = ls.filter(function (a) { return a.hash === '#sec-queue'; })[0] || ls[0];
+      id = q ? q.hash.slice(1) : id;
+    }
+    secs.forEach(function (x) { x.hidden = x.id !== id; });
+    ls.forEach(function (a) {
+      var on = a.hash === '#' + id;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+  }
+  nav.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href^="#sec-"]') : null;
+    if (!a) return;
+    e.preventDefault();
+    show(a.hash.slice(1));
+    if (history.replaceState) history.replaceState(null, '', a.hash);
+  });
+  window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
+  function init() { show(location.hash.slice(1)); }
+  init();
+  window.addEventListener('load', init);
+})();
+</script>
 </body>
 </html>

@@ -78,6 +78,12 @@
 
       <fieldset>
         <legend>Alumni details</legend>
+           <div class="form-group">
+          <label for="reg-student">Student ID number <span class="require">*</span></label>
+          <input type="text" id="reg-student" name="student_id" required maxlength="30" autocomplete="off" placeholder="e.g. 201234567" aria-describedby="err-student">
+          <p class="hint">Find it on your school ID or diploma.</p>
+          <div class="field-error" id="err-student">Enter your student ID number (letters, numbers and hyphens, at least 4 characters).</div>
+        </div>
         <div class="grid-2">
           <div class="form-group">
             <label for="reg-batch">Batch / graduation year</label>
@@ -170,6 +176,7 @@ document.getElementById('reg-program').innerHTML = optionsHtml(PROGRAMS, '', 'Se
     confirm: () => $('reg-confirm').value === $('reg-password').value,
     first: () => !!$('reg-first').value.trim(),
     last: () => !!$('reg-last').value.trim(),
+    student: () => /^[A-Za-z0-9-]{4,30}$/.test($('reg-student').value.trim()),
     batch: () => {
       const raw = $('reg-batch').value;
       if (!raw) return true;

@@ -263,14 +263,14 @@ async function init() {
   try {
     const rows = await loadJson('/alumni/announcements');
     const el = document.getElementById('announcements');
-    if (!rows.length) el.innerHTML = '<div class="empty">No announcements right now. Check back soon.</div>';
-    else el.innerHTML = rows.map(a => `
+    if (!rows.length) { el.className = 'empty'; el.innerHTML = 'No announcements right now. Check back soon.'; }
+    else { el.className = ''; el.innerHTML = rows.map(a => `
       <article class="ann-item">
         <div class="ann-item-title">${escapeHtml(a.title)}</div>
-        <p class="small">${escapeHtml(a.content)}</p>
-        <div class="small">${new Date(a.created_at).toLocaleDateString()}</div>
+        <div class="ann-item-date">${new Date(a.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</div>
+        <p>${escapeHtml(a.content)}</p>
       </article>
-    `).join('');
+    `).join(''); }
   } catch {
     document.getElementById('announcements').innerHTML = '<div class="empty">Could not load announcements. Refresh the page to try again.</div>';
   }
@@ -282,6 +282,7 @@ async function init() {
     if (req.status === 'none') {
       el.innerHTML = '<div class="empty">No registration request on file.</div>';
     } else {
+      el.className = '';
       const steps = ['pending', 'approved'];
       const stepLabels = ['Submitted & under review', 'Verified & active'];
       const currentStep = steps.indexOf(req.status);

@@ -37,7 +37,7 @@ router.get('/verification-queue', async (req, res) => {
     const { data: us, error: uErr } = await supabase.from('users').select('id, email').in('id', ids);
     if (uErr) console.error('[verification-queue] users lookup failed:', uErr.message);
     (us || []).forEach((u) => { emails[u.id] = u.email; });
-    const { data: ps, error: pErr } = await supabase.from('alumni_profiles').select('user_id, first_name, last_name').in('user_id', ids);
+    const { data: ps, error: pErr } = await supabase.from('alumni_profiles').select('user_id, first_name, last_name, student_id').in('user_id', ids);
     if (pErr) console.error('[verification-queue] profiles lookup failed:', pErr.message);
     (ps || []).forEach((p) => { names[p.user_id] = p; });
   }
@@ -45,7 +45,8 @@ router.get('/verification-queue', async (req, res) => {
     ...r,
     users: { email: emails[r.user_id] || null },
     first_name: r.first_name || (names[r.user_id] && names[r.user_id].first_name) || '',
-    last_name: r.last_name || (names[r.user_id] && names[r.user_id].last_name) || ''
+    last_name: r.last_name || (names[r.user_id] && names[r.user_id].last_name) || '',
+    student_id: (names[r.user_id] && names[r.user_id].student_id) || ''
   })));
 });
 

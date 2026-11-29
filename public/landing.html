@@ -33,28 +33,41 @@
         <a href="/register" class="button secondary">Register as alumni</a>
         <a href="/login" class="button light">Log in</a>
       </div>
+      <p class="hero-note">Graduated before TechniConnect? <a href="/claim">Claim your record</a>.</p>
     </div>
   </section>
 
   <section class="section" aria-labelledby="features-title">
-    <div class="landing-text">
-      <h2 id="features-title">What you get after you are verified</h2>
-      <!-- Later, add a real screenshot of your directory here:
-      <img src="/img/directory-preview.png" alt="Alumni directory with sample entries"> -->
-      <ul class="plain-list">
-        <li><strong>Alumni directory.</strong> Search by name, batch year, college or program. You appear only if you turn it on.</li>
-        <li><strong>Job offers.</strong> Openings posted by Alumni Affairs, filtered to your college or program.</li>
-        <li><strong>Announcements.</strong> Official notices from the university, shown on your home page.</li>
-      </ul>
+    <h2 class="section-heading" id="features-title">What you get after you are verified</h2>
+    <div class="features">
+      <article class="feature">
+        <div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.2c1.9.7 3.1 2.3 3.5 4.8"/></svg></div>
+        <h3>Alumni directory</h3>
+        <p>Search by name, batch year, college or program. You appear only if you turn it on.</p>
+      </article>
+      <article class="feature">
+        <div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8h17v11.5h-17z"/><path d="M9 8V4.5h6V8"/><path d="M3.5 13h17"/><path d="M10.5 11.5h3v3h-3z"/></svg></div>
+        <h3>Job offers</h3>
+        <p>Openings posted by Alumni Affairs, filtered to your college or program.</p>
+      </article>
+      <article class="feature">
+        <div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17.5 9.5a4 4 0 0 1 0 5"/></svg></div>
+        <h3>Announcements</h3>
+        <p>Official notices from the university, shown on your home page.</p>
+      </article>
     </div>
   </section>
 
-  <section class="section" id="how-it-works" aria-labelledby="steps-title">
-    <div class="landing-text">
-      <h2 id="steps-title">How it works</h2>
-      <p>Register, wait for the email from Alumni Affairs, then log in.</p>
-    </div>
-  </section>
+  <div class="band">
+    <section class="section" id="how-it-works" aria-labelledby="steps-title">
+      <h2 class="section-heading" id="steps-title">How it works</h2>
+      <ol class="steps">
+        <li><h3>Register</h3><p>Enter your details and upload a clear government-issued ID.</p></li>
+        <li><h3>Alumni Affairs verifies you</h3><p>Staff review your ID. You get an email with the result.</p></li>
+        <li><h3>Log in</h3><p>Open your dashboard to update your profile, browse alumni and see job offers.</p></li>
+      </ol>
+    </section>
+  </div>
 
   <section class="section" id="faq" aria-labelledby="faq-title">
     <h2 class="section-heading" id="faq-title">FAQ &amp; Help</h2>
@@ -87,25 +100,28 @@
   </section>
 
   <section class="section landing-end" aria-labelledby="privacy-title">
-    <h2 id="privacy-title" class="landing-text">Who can see what</h2>
-    <p class="landing-text">Profiles are not visible to people who are not logged in.</p>
-    <table class="who-table">
-      <thead>
-        <tr><th scope="col"><span class="sr-only">Detail</span></th><th scope="col">Other verified alumni</th><th scope="col">Alumni Affairs staff</th></tr>
-      </thead>
-      <tbody>
-        <tr><th scope="row">Name</th><td>Only if you list yourself in the directory</td><td>Yes</td></tr>
-        <tr><th scope="row">Batch, college, program</th><td>Shown once you are listed; you can hide each one</td><td>Yes</td></tr>
-        <tr><th scope="row">Email, contact number</th><td>Hidden unless you choose to show them</td><td>Yes</td></tr>
-        <tr><th scope="row">Address</th><td>Never shown</td><td>Yes</td></tr>
-      </tbody>
-    </table>
-    <p class="small mt-5 mb-0">Alumni Affairs staff? <a href="/login">Log in here</a>.</p>
+    <h2 class="section-heading" id="privacy-title">Who can see what</h2>
+    <p class="who-note">Profiles are not visible to people who are not logged in.</p>
+    <div class="who-wrap">
+      <table class="who-table">
+        <thead>
+          <tr><th scope="col"><span class="sr-only">Detail</span></th><th scope="col">Other verified alumni</th><th scope="col">Alumni Affairs staff</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Name</th><td>Only if you list yourself in the directory</td><td>Yes</td></tr>
+          <tr><th scope="row">Batch, college, program</th><td>Shown once you are listed; you can hide each one</td><td>Yes</td></tr>
+          <tr><th scope="row">Email, contact number</th><td>Hidden unless you choose to show them</td><td>Yes</td></tr>
+          <tr><th scope="row">Address</th><td>Never shown</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small text-center mt-5 mb-0">Alumni Affairs staff? <a href="/login">Log in here</a>.</p>
   </section>
 </main>
 
 <footer class="site-footer">
-  <p>Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+  <p>Cebu Institute of Technology &ndash; University</p>
+  <p>Alumni Affairs Office &middot; N. Bacalso Avenue, Cebu City</p>
 </footer>
 </body>
 </html>
