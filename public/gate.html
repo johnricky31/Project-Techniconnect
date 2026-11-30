@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7a1219">
+<title>Gate Scanner &mdash; TechniConnect</title>
+<link rel="icon" type="image/png" href="/img/cit-logo.png">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/features.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="navbar">
+  <div class="navbar-brand">
+    <img src="/img/cit-logo.png" alt="" width="44" height="44" onerror="this.remove()">
+    <span class="brand-text">TechniConnect<small>Alumni Affairs &bull; Gate Scanner</small></span>
+  </div>
+  <div class="navbar-links">
+    <span class="navbar-user">Staff account</span>
+    <a href="/staff/dashboard" class="button ghost btn-small">Dashboard</a>
+    <a href="/logout" class="button ghost btn-small">Log out</a>
+  </div>
+</header>
+
+<main id="main" class="container">
+  <h1 class="page-title">Campus Gate Scanner</h1>
+  <p class="small">Live alerts when alumni log in at the gate. Guards match the 4-digit code on the alumna's phone to this screen.</p>
+
+  <div class="gate-toolbar">
+    <span class="gate-live" id="gateLive">Live &bull; <span id="unackedCount">0</span> unacknowledged</span>
+    <button class="button secondary btn-small" id="ackAllBtn">Acknowledge all</button>
+    <button class="button ghost btn-small" id="refreshBtn">Refresh</button>
+  </div>
+
+  <!-- New alerts -->
+  <section class="card" aria-labelledby="alertsTitle">
+    <h2 class="section-title" id="alertsTitle">New gate entries</h2>
+    <div id="alertsList" class="gate-alerts">
+      <div class="tc-empty"><strong>Loading alerts&hellip;</strong></div>
+    </div>
+  </section>
+
+  <!-- Recent history -->
+  <section class="card gate-history" aria-labelledby="historyTitle">
+    <h2 class="section-title" id="historyTitle">Recent entries</h2>
+    <div class="filter-row" style="margin-bottom:var(--s3);">
+      <input type="number" id="histDays" placeholder="Days" min="1" max="90" value="7" style="width:90px;">
+      <button class="button secondary btn-small" id="loadHistoryBtn">Load history</button>
+    </div>
+    <div id="historyList" class="empty">Loading history&hellip;</div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+</footer>
+
+<script src="/js/ui.js"></script>
+<script>
+const ESC = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const entryCode = id => {
+  // mirror of server-side hmac short code; shown for reference only, real code comes from API
+  return String(id).slice(-4).toUpperCase();
+};
+
+let pollTimer = null;
+const POLL_MS = 10000;
+
+async function loadJson(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+async function fetchJson(path, opts) {
+  const res = await fetch(path, opts);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+// ---------- Alerts ----------
+async function loadAlerts() {
+  const el = document.getElementById('alertsList');
+  const since = document.getElementById('lastAlertId') && parseInt(document.getElementById('lastAlertId').value, 10) || 0;
+  try {
+    const data = await loadJson('/gate/alerts' + (since ? '?since=' + since : ''));
+    if (data.alerts && data.alerts.length) {
+      document.getElementById('lastAlertId').value = data.alerts[0].id;
+      el.innerHTML = data.alerts.map(a => {
+        const time = new Date(a.scanned_at).toLocaleString();
+        const name = ESC((a.alumni_profiles && a.alumni_profiles.first_name) || '') + ' ' + ESC((a.alumni_profiles && a.alumni_profiles.last_name) || '');
+        const meta = [a.alumni_profiles && a.alumni_profiles.program, a.alumni_profiles && a.alumni_profiles.batch_year ? 'Batch ' + a.alumni_profiles.batch_year : '', a.alumni_profiles && a.alumni_profiles.college].filter(Boolean).join(' &middot; ');
+        return `
+        <div class="gate-alert ${a.acknowledged ? '' : 'new'}" id="alert-${a.id}">
+          <div class="gate-alert-body">
+            <div class="gate-alert-name">${name}</div>
+            <div class="gate-alert-meta">${ESC(a.gate || 'Main Gate')} &middot; ${time} ${meta ? '&middot; ' + meta : ''}</div>
+          </div>
+          <div class="gate-alert-actions">
+            <span class="gate-code-chip">${ESC(a.code || entryCode(a.id))}</span>
+            ${!a.acknowledged ? `<button class="button primary btn-small" onclick="ackAlert(${a.id})">Acknowledge</button>` : `<span class="tc-state ok">Seen</span>`}
+          </div>
+          <span class="gate-alert-time">${time}</span>
+        </div>`;
+      }).join('');
+    } else {
+      el.innerHTML = '<div class="tc-empty"><strong>No new gate entries.</strong></div>';
+    }
+    document.getElementById('unackedCount').textContent = data.unacknowledged || 0;
+  } catch (e) {
+    el.innerHTML = '<div class="tc-empty">Could not load alerts. Refresh to try again.</div>';
+  }
+}
+
+async function ackAlert(id) {
+  try {
+    await fetchJson(`/gate/alerts/${id}/ack`, { method: 'POST' });
+    notify('Alert acknowledged.');
+    loadAlerts();
+  } catch (e) { notify('Could not acknowledge. Try again.', 'error'); }
+}
+
+document.getElementById('ackAllBtn').addEventListener('click', async () => {
+  try {
+    await fetchJson('/gate/alerts/ack-all', { method: 'POST' });
+    notify('All alerts acknowledged.');
+    loadAlerts();
+  } catch (e) { notify('Could not acknowledge alerts.', 'error'); }
+});
+
+// ---------- History ----------
+async function loadHistory() {
+  const days = Math.min(Math.max(parseInt(document.getElementById('histDays').value, 10) || 7, 1), 90);
+  const el = document.getElementById('historyList');
+  el.innerHTML = '<div class="tc-empty">Loading history&hellip;</div>';
+  try {
+    const rows = await loadJson('/gate/history?days=' + days);
+    if (!rows.length) {
+      el.innerHTML = '<div class="tc-empty">No gate entries in the selected period.</div>';
+      return;
+    }
+    el.innerHTML = `
+    <table class="gate-history">
+      <thead>
+        <tr><th scope="col">Time</th><th scope="col">Name</th><th scope="col">Program &middot; Batch</th><th scope="col">Gate</th><th scope="col">Code</th><th scope="col">Status</th></tr>
+      </thead>
+      <tbody>
+        ${rows.map(a => {
+          const prof = a.alumni_profiles || {};
+          const name = ESC(prof.first_name || '') + ' ' + ESC(prof.last_name || '');
+          const prog = [prof.program, prof.batch_year ? 'Batch ' + prof.batch_year : ''].filter(Boolean).join(' &middot; ');
+          const time = new Date(a.scanned_at).toLocaleString();
+          return `<tr>
+            <td class="small">${time}</td>
+            <td>${name}</td>
+            <td class="small">${ESC(prog)}</td>
+            <td class="small">${ESC(a.gate || 'Main Gate')}</td>
+            <td class="small">${ESC(a.code || entryCode(a.id))}</td>
+            <td><span class="tc-state ${a.acknowledged ? 'ok' : 'wait'}">${a.acknowledged ? 'Acknowledged' : 'New'}</span></td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+  } catch (e) {
+    el.innerHTML = '<div class="tc-empty">Could not load history.</div>';
+  }
+}
+
+document.getElementById('loadHistoryBtn').addEventListener('click', loadHistory);
+document.getElementById('refreshBtn').addEventListener('click', loadAlerts);
+document.getElementById('histDays').addEventListener('change', loadHistory);
+
+// ---------- Init ----------
+document.getElementById('unackedCount').textContent = '0';
+loadAlerts();
+loadHistory();
+pollTimer = setInterval(loadAlerts, POLL_MS);
+
+// Stop polling when page is hidden
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearInterval(pollTimer);
+  else { pollTimer = setInterval(loadAlerts, POLL_MS); }
+});
+</script>
+</body>
+</html>

@@ -64,6 +64,9 @@ app.get('/staff/events', requireAuth, requireStaff, (req, res) => {
 app.get('/alumni/events', requireAuth, requireAlumni, (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'alumni-events.html'));
 });
+app.get('/staff/gate', requireAuth, requireStaff, (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'gate.html'));
+});
 
 // --- New features: gate scanner, chat, support tickets, graduate records, claims ---
 // (aliased because server.js already has its own requireStaff / requireAlumni for pages)

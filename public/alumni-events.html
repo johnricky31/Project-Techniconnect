@@ -93,18 +93,18 @@ function renderUpcoming() {
     const deadlinePassed = e.registration_deadline && new Date(e.registration_deadline) < new Date();
     const canRegister = !past && !deadlinePassed && !full && !alreadyRegistered;
     return `
-    <div class="event-card" style="border:1px solid var(--border);border-radius:var(--radius);padding:var(--s4);margin-bottom:var(--s3);background:var(--surface);">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s3);">
-        <div style="flex:1;min-width:0;">
-          <div style="font-weight:700;color:var(--primary);font-size:1.1rem;">${escapeHtml(e.title || '')}</div>
-          <div class="small" style="margin-top:2px;">
+    <div class="event-card">
+      <div class="event-head">
+        <div class="event-body">
+          <div class="event-title">${escapeHtml(e.title || '')}</div>
+          <p class="event-meta">
             <strong>When:</strong> ${new Date(e.event_date).toLocaleString()}
             ${e.location ? ' &middot; <strong>Location:</strong> ' + escapeHtml(e.location) : ''}
             ${e.capacity ? ' &middot; <strong>Capacity:</strong> ' + e.capacity : ''}
-          </div>
-          ${e.description ? `<div style="margin-top:var(--s2);font-size:0.9rem;color:var(--muted);white-space:pre-line;">${escapeHtml(e.description)}</div>` : ''}
+          </p>
+          ${e.description ? `<p class="event-desc">${escapeHtml(e.description)}</p>` : ''}
         </div>
-        <div style="flex-shrink:0;display:flex;flex-direction:column;gap:var(--s2);">
+        <div class="event-actions">
           ${e.capacity && e._reg_count !== undefined
             ? `<span class="badge ${full ? 'rejected' : 'pending'}">${e._reg_count}/${e.capacity} registered</span>`
             : ''}
