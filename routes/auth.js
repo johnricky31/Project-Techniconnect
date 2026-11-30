@@ -4,6 +4,7 @@ const { createClient } = require('@supabase/supabase-js');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const { sendMail } = require('../lib/mail');
+const H = require('../lib/helpers');
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -12,8 +13,11 @@ const supabase = createClient(
 
 const RESET_TTL_MS = 60 * 60 * 1000; // 1 hour
 
+// Rate limit login attempts: 10 tries per 15 minutes per IP (brute-force protection)
+const loginLimiter = H.rateLimit(10, 15 * 60 * 1000);
+
 // --- Login POST ---
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) return res.status(400).send('Email and password are required.');
 
