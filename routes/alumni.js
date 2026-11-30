@@ -100,11 +100,19 @@ router.get('/request-status', async (req, res) => {
 
 // --- API: announcements ---
 router.get('/announcements', async (req, res) => {
-  const { data: rows, error } = await supabase
+  let q = supabase
     .from('announcements')
     .select('*')
     .eq('published', true)
     .order('created_at', { ascending: false });
+
+  const s = String(req.query.q || '').trim();
+  if (s) {
+    const esc = s.replace(/[%_\\]/g, '\\$&');
+    q = q.or('title.ilike.%' + esc + '%,content.ilike.%' + esc + '%');
+  }
+
+  const { data: rows, error } = await q;
 
   if (error) return res.status(500).send('Server error.');
   res.json(rows || []);

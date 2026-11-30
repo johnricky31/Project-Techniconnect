@@ -63,6 +63,9 @@
 
     <section class="card" aria-labelledby="annTitle">
       <h2 class="section-title" id="annTitle">Official announcements</h2>
+      <div class="dir-search-row">
+        <input type="search" id="annSearch" aria-label="Search announcements" placeholder="Search announcements" oninput="searchAnnouncements()" style="flex:2;">
+      </div>
       <div id="announcements" class="empty" aria-live="polite">Loading announcements...</div>
     </section>
 
@@ -260,20 +263,39 @@ document.querySelector('.tab-bar').addEventListener('keydown', (e) => {
 // --- Init ---
 async function init() {
   // Load announcements
-  try {
-    const rows = await loadJson('/alumni/announcements');
+  let announcementsCache = [];
+  async function loadAnnouncements() {
+    try {
+      const params = new URLSearchParams();
+      const q = document.getElementById('annSearch').value.trim();
+      if (q) params.set('q', q);
+      const qs = params.toString();
+      announcementsCache = await loadJson('/alumni/announcements' + (qs ? '?' + qs : ''));
+      renderAnnouncements();
+    } catch {
+      document.getElementById('announcements').innerHTML = '<div class="empty">Could not load announcements. Refresh the page to try again.</div>';
+    }
+  }
+
+  function renderAnnouncements() {
     const el = document.getElementById('announcements');
-    if (!rows.length) { el.className = 'empty'; el.innerHTML = 'No announcements right now. Check back soon.'; }
-    else { el.className = ''; el.innerHTML = rows.map(a => `
+    if (!announcementsCache.length) { el.className = 'empty'; el.innerHTML = 'No announcements right now. Check back soon.'; }
+    else { el.className = ''; el.innerHTML = announcementsCache.map(a => `
       <article class="ann-item">
         <div class="ann-item-title">${escapeHtml(a.title)}</div>
         <div class="ann-item-date">${new Date(a.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</div>
         <p>${escapeHtml(a.content)}</p>
       </article>
     `).join(''); }
-  } catch {
-    document.getElementById('announcements').innerHTML = '<div class="empty">Could not load announcements. Refresh the page to try again.</div>';
   }
+
+  let annDebounce = null;
+  function searchAnnouncements() {
+    clearTimeout(annDebounce);
+    annDebounce = setTimeout(loadAnnouncements, 300);
+  }
+
+  loadAnnouncements();
 
   // Load request status
   try {
