@@ -60,7 +60,7 @@ async function loadJson(path) {
 async function fetchJson(path, opts) {
   const res = await fetch(path, opts);
   if (!res.ok) throw new Error(await res.text());
-  return res;
+  return res.json();
 }
 
 // --- Load upcoming events ---
@@ -156,7 +156,7 @@ async function loadMyEvents() {
 async function register(eventId) {
   try {
     const res = await fetchJson(`/events/${eventId}/register`, { method: 'POST' });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.success) throw new Error(res.message || 'Could not register.');
     notify('Registered for the event.');
     loadUpcoming();
     loadMyEvents();

@@ -125,32 +125,37 @@ router.post('/:event_id/register', async (req, res) => {
   const { event_id } = req.params;
   const user_id = req.session.user.id;
 
-  const { data: result, error } = await supabase.rpc('register_for_event', {
-    p_event_id: event_id,
-    p_user_id: user_id
-  });
-  if (error) {
-    console.error('[events] atomic registration failed:', error.message);
-    return res.status(500).send('Failed to register.');
+  const { data: event, error: eventErr } = await supabase
+    .from('events')
+    .select('id, event_date, registration_deadline, capacity')
+    .eq('id', event_id)
+    .single();
+
+  if (eventErr || !event) return res.status(404).send('Event not found.');
+  if (new Date(event.event_date) < new Date()) return res.status(400).send('Event has already passed.');
+  if (event.registration_deadline && new Date(event.registration_deadline) < new Date()) {
+    return res.status(400).send('Registration deadline has passed.');
   }
 
-  switch (result) {
-    case 'registered':
-      return res.json({ success: true });
-    case 'not_found':
-      return res.status(404).send('Event not found.');
-    case 'event_passed':
-      return res.status(400).send('Event has already passed.');
-    case 'deadline_passed':
-      return res.status(400).send('Registration deadline has passed.');
-    case 'full':
-      return res.status(400).send('Event is at full capacity.');
-    case 'already_registered':
-      return res.status(409).send('Already registered for this event.');
-    default:
-      console.error('[events] unexpected atomic registration result:', result);
-      return res.status(500).send('Failed to register.');
+  if (event.capacity != null) {
+    const { count } = await supabase
+      .from('event_registrations')
+      .select('*', { count: 'exact', head: true })
+      .eq('event_id', event_id);
+    if (count >= event.capacity) return res.status(400).send('Event is at full capacity.');
   }
+
+  const { data: existing } = await supabase
+    .from('event_registrations')
+    .select('id')
+    .eq('event_id', event_id)
+    .eq('user_id', user_id)
+    .limit(1);
+  if (existing && existing.length > 0) return res.status(409).send('Already registered for this event.');
+
+  const { error } = await supabase.from('event_registrations').insert([{ event_id, user_id }]);
+  if (error) return res.status(500).send('Failed to register.');
+  res.json({ success: true });
 });
 
 // Unregister from an event (alumni)
