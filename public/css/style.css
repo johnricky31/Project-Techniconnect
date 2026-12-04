@@ -1004,3 +1004,16 @@ th.sortable:focus-visible { outline-color: var(--primary); }
 #sec-queue #queue td .button { margin: 0 var(--s2) 0 0; min-width: 5.2rem; justify-content: center; }
 #sec-queue #queue td .button:last-child { margin-right: 0; }
 #sec-queue #queue td:last-child .small { font-style: italic; }
+
+/* hero background slideshow */
+.hero { position: relative; overflow: hidden; }
+.hero-slides { position: absolute; inset: 0; z-index: 0; }
+.hero-slide {
+  position: absolute; inset: 0;
+  background-size: cover; background-position: center 65%;
+  opacity: 0; transition: opacity 1.4s ease-in-out;
+}
+.hero-slide.active { opacity: 1; }
+.hero-slides::after { content: ""; position: absolute; inset: 0; background: rgba(85, 9, 15, 0.82); }
+.hero-inner { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .hero-slide { transition: none; } }
