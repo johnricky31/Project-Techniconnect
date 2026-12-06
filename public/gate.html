@@ -3,39 +3,53 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#7a1219">
+<meta name="theme-color" content="#55090f">
 <title>Gate Scanner &mdash; TechniConnect</title>
-<link rel="icon" type="image/png" href="/img/cit-logo.png">
+<link rel="icon" type="image/png" href="/img/favicon-64.png">
+<link rel="preload" href="/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/features.css">
+<script src="/js/site.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="navbar">
-  <div class="navbar-brand">
-    <img src="/img/cit-logo.png" alt="" width="44" height="44" onerror="this.remove()">
-    <span class="brand-text">TechniConnect<small>Alumni Affairs &bull; Gate Scanner</small></span>
-  </div>
-  <div class="navbar-links">
-    <span class="navbar-user">Staff account</span>
-    <a href="/staff/dashboard" class="button ghost btn-small">Dashboard</a>
-    <a href="/logout" class="button ghost btn-small">Log out</a>
-  </div>
+  <a class="navbar-brand" href="/staff/dashboard">
+    <img src="/img/cit-logo-192.webp" alt="" width="40" height="40">
+    <span class="brand-text">TechniConnect<small>Alumni Affairs</small></span>
+  </a>
+  <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+    <svg class="icon icon-open" aria-hidden="true"><use href="/img/icons.svg#menu"/></svg>
+    <svg class="icon icon-close" aria-hidden="true"><use href="/img/icons.svg#x"/></svg>
+  </button>
+  <nav class="navbar-links" id="site-nav" aria-label="Staff">
+    <a href="/staff/dashboard"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#home"/></svg>Dashboard</a>
+    <a href="/staff/events"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#calendar"/></svg>Events</a>
+    <a href="/staff/gate" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#qr-code"/></svg>Gate scanner</a>
+    <span class="navbar-user"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#user"/></svg>Staff account</span>
+    <a href="/logout" class="button ghost btn-small"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#log-out"/></svg>Log out</a>
+  </nav>
 </header>
 
 <main id="main" class="container">
-  <h1 class="page-title">Campus Gate Scanner</h1>
-  <p class="small">Live alerts when alumni log in at the gate. Guards match the 4-digit code on the alumna's phone to this screen.</p>
+  <div class="dash-hero">
+    <div>
+      <p class="eyebrow">Alumni Affairs &middot; Live</p>
+      <h1 class="page-title">Campus Gate Scanner</h1>
+      <p>Live alerts when alumni log in at the gate. Guards match the 4-digit code on the alumna&rsquo;s phone to this screen.</p>
+    </div>
+  </div>
 
   <div class="gate-toolbar">
     <span class="gate-live" id="gateLive">Live &bull; <span id="unackedCount">0</span> unacknowledged</span>
-    <button class="button secondary btn-small" id="ackAllBtn">Acknowledge all</button>
-    <button class="button ghost btn-small" id="refreshBtn">Refresh</button>
+    <button class="button primary btn-small" id="ackAllBtn"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#check"/></svg>Acknowledge all</button>
+    <button class="button secondary btn-small" id="refreshBtn"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#refresh"/></svg>Refresh</button>
   </div>
 
   <!-- New alerts -->
   <section class="card" aria-labelledby="alertsTitle">
-    <h2 class="section-title" id="alertsTitle">New gate entries</h2>
+    <h2 class="section-title" id="alertsTitle"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#bell"/></svg>New gate entries</h2>
     <div id="alertsList" class="gate-alerts">
       <div class="tc-empty"><strong>Loading alerts&hellip;</strong></div>
     </div>
@@ -43,9 +57,11 @@
 
   <!-- Recent history -->
   <section class="card gate-history" aria-labelledby="historyTitle">
-    <h2 class="section-title" id="historyTitle">Recent entries</h2>
-    <div class="filter-row" style="margin-bottom:var(--s3);">
-      <input type="number" id="histDays" placeholder="Days" min="1" max="90" value="7" style="width:90px;">
+    <h2 class="section-title" id="historyTitle"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#history"/></svg>Recent entries</h2>
+    <div class="filter-row">
+      <label for="histDays" class="small">Show the last</label>
+      <input type="number" id="histDays" min="1" max="90" value="7" inputmode="numeric">
+      <span class="small">days</span>
       <button class="button secondary btn-small" id="loadHistoryBtn">Load history</button>
     </div>
     <div id="historyList" class="empty">Loading history&hellip;</div>
@@ -53,7 +69,9 @@
 </main>
 
 <footer class="site-footer">
-  <p>Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+  <div class="footer-inner">
+    <p><span class="footer-tagline">CIT tops again.</span> &nbsp;Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+  </div>
 </footer>
 
 <script src="/js/ui.js"></script>

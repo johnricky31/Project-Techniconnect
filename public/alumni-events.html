@@ -3,47 +3,69 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#7a1219">
-<title>Events &mdash; TechniConnect</title>
-<link rel="icon" type="image/png" href="/img/cit-logo.png">
+<meta name="theme-color" content="#55090f">
+<title>Campus Events &mdash; TechniConnect</title>
+<link rel="icon" type="image/png" href="/img/favicon-64.png">
+<link rel="preload" href="/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/features.css">
+<script src="/js/site.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="navbar">
-  <div class="navbar-brand">
-    <img src="/img/cit-logo.png" alt="" width="44" height="44" onerror="this.remove()">
-    <span class="brand-text">TechniConnect<small>Alumni Portal</small></span>
-  </div>
-  <div class="navbar-links">
-    <span id="userEmail" class="navbar-user"></span>
-    <a href="/alumni/dashboard" class="button ghost btn-small">Dashboard</a>
-    <a href="/logout" class="button ghost btn-small">Log out</a>
-  </div>
+  <a class="navbar-brand" href="/alumni/dashboard">
+    <img src="/img/cit-logo-192.webp" alt="" width="40" height="40">
+    <span class="brand-text">TechniConnect<small>Alumni portal</small></span>
+  </a>
+  <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+    <svg class="icon icon-open" aria-hidden="true"><use href="/img/icons.svg#menu"/></svg>
+    <svg class="icon icon-close" aria-hidden="true"><use href="/img/icons.svg#x"/></svg>
+  </button>
+  <nav class="navbar-links" id="site-nav" aria-label="Alumni">
+    <a href="/alumni/dashboard"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#home"/></svg>Dashboard</a>
+    <a href="/alumni/dashboard#directory"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#users"/></svg>Directory</a>
+    <a href="/alumni/events" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#calendar"/></svg>Events</a>
+    <span class="navbar-user"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#user"/></svg><span id="userEmail"></span></span>
+    <a href="/logout" class="button ghost btn-small"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#log-out"/></svg>Log out</a>
+  </nav>
 </header>
 
 <main id="main" class="container">
-  <h1 class="page-title">Campus Events</h1>
+  <div class="dash-hero has-media">
+    <picture>
+      <source type="image/webp" srcset="/img/wildcats-bus-850.webp">
+      <img src="/img/wildcats-bus-850.jpg" alt="" width="850" height="680" decoding="async">
+    </picture>
+    <div>
+      <p class="eyebrow">Wildcats, together again</p>
+      <h1 class="page-title">Campus Events</h1>
+      <p>Homecomings, talks and reunions from Alumni Affairs. Reserve your seat before the deadline.</p>
+    </div>
+  </div>
 
   <!-- Upcoming events -->
   <section class="card" aria-labelledby="upcomingTitle">
-    <h2 class="section-title" id="upcomingTitle">Upcoming events</h2>
+    <h2 class="section-title" id="upcomingTitle"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#calendar"/></svg>Upcoming events</h2>
     <div class="filter-row">
       <input type="search" id="evSearch" class="search-input" aria-label="Filter events" placeholder="Filter by title or location" oninput="renderUpcoming()">
     </div>
-    <div id="upcomingList"><div class="empty">Loading events...</div></div>
+    <div id="upcomingList"><div class="tc-skeleton"></div><div class="tc-skeleton"></div></div>
   </section>
 
   <!-- My registrations -->
   <section class="card" aria-labelledby="myEventsTitle">
-    <h2 class="section-title" id="myEventsTitle">My events</h2>
+    <h2 class="section-title" id="myEventsTitle"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#check-circle"/></svg>My events</h2>
     <p class="small">Events you have registered for.</p>
-    <div id="myEventsList"><div class="empty">Loading...</div></div>
+    <div id="myEventsList"><div class="tc-skeleton"></div></div>
   </section>
 </main>
 
 <footer class="site-footer">
-  <p>Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+  <div class="footer-inner">
+    <p><span class="footer-tagline">CIT tops again.</span> &nbsp;Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+  </div>
 </footer>
 
 <script src="/js/ui.js"></script>
@@ -83,37 +105,44 @@ function renderUpcoming() {
     !needle || [e.title, e.location, e.description].join(' ').toLowerCase().includes(needle)
   );
   if (!rows.length) {
-    el.innerHTML = '<div class="empty">No upcoming events found.</div>';
+    el.className = '';
+    el.innerHTML = '<div class="tc-empty"><span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#calendar"/></svg></span><strong>No upcoming events found</strong>New events from Alumni Affairs show up here.</div>';
     return;
   }
+  el.className = 'event-list';
   el.innerHTML = rows.map(e => {
     const alreadyRegistered = registeredIds.has(e.id);
     const full = e.capacity && e._reg_count && e._reg_count >= e.capacity;
     const past = new Date(e.event_date) < new Date();
     const deadlinePassed = e.registration_deadline && new Date(e.registration_deadline) < new Date();
     const canRegister = !past && !deadlinePassed && !full && !alreadyRegistered;
+    const d = new Date(e.event_date);
+    const pct = e.capacity && e._reg_count !== undefined ? Math.min(100, Math.round(e._reg_count / e.capacity * 100)) : null;
     return `
-    <div class="event-card">
+    <article class="event-card">
+      <div class="event-date" aria-hidden="true">
+        <span class="m">${d.toLocaleDateString('en-PH', { month: 'short', timeZone: 'Asia/Manila' })}</span>
+        <span class="d">${d.toLocaleDateString('en-PH', { day: 'numeric', timeZone: 'Asia/Manila' })}</span>
+      </div>
       <div class="event-head">
         <div class="event-body">
-          <div class="event-title">${escapeHtml(e.title || '')}</div>
+          <h3 class="event-title">${escapeHtml(e.title || '')}</h3>
           <p class="event-meta">
-            <strong>When:</strong> ${new Date(e.event_date).toLocaleString()}
-            ${e.location ? ' &middot; <strong>Location:</strong> ' + escapeHtml(e.location) : ''}
-            ${e.capacity ? ' &middot; <strong>Capacity:</strong> ' + e.capacity : ''}
+            <span><svg class="icon icon--sm" aria-hidden="true"><use href="/img/icons.svg#clock"/></svg>${escapeHtml(d.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Manila' }))}</span>
+            ${e.location ? `<span><svg class="icon icon--sm" aria-hidden="true"><use href="/img/icons.svg#map-pin"/></svg>${escapeHtml(e.location)}</span>` : ''}
           </p>
           ${e.description ? `<p class="event-desc">${escapeHtml(e.description)}</p>` : ''}
         </div>
         <div class="event-actions">
-          ${e.capacity && e._reg_count !== undefined
-            ? `<span class="badge ${full ? 'rejected' : 'pending'}">${e._reg_count}/${e.capacity} registered</span>`
+          ${pct !== null
+            ? `<div class="capacity-bar${full ? ' full' : ''}"><span>${e._reg_count} of ${e.capacity} seats taken</span><i><b style="width:${pct}%"></b></i></div>`
             : ''}
           ${alreadyRegistered
-            ? `<button class="button danger btn-small" onclick="unregister(${e.id})" ${canRegister ? '' : 'disabled'}>Unregister</button>`
+            ? `<button class="button secondary btn-small" onclick="unregister(${e.id})" ${!past && !deadlinePassed ? '' : 'disabled'}>Unregister</button>`
             : `<button class="button primary btn-small" onclick="register(${e.id})" ${!canRegister ? 'disabled' : ''}>${past ? 'Past' : deadlinePassed ? 'Closed' : full ? 'Full' : 'Register'}</button>`}
         </div>
       </div>
-    </div>`;
+    </article>`;
   }).join('');
 }
 
@@ -125,7 +154,7 @@ async function loadMyEvents() {
     myEventsCache = await loadJson('/events/my');
     renderUpcoming(); // re-render to show register/unregister state
     if (!myEventsCache.length) {
-      el.innerHTML = '<div class="empty">You have not registered for any events yet.</div>';
+      el.innerHTML = '<div class="tc-empty"><strong>No registrations yet</strong>Events you sign up for appear here.</div>';
       return;
     }
     el.innerHTML = `

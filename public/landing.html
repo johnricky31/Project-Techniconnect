@@ -3,127 +3,291 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#7a1219">
-<meta name="description" content="TechniConnect is the CIT-U alumni platform: register, get verified, find fellow alumni and see job offers.">
-<title>TechniConnect &mdash; CIT-U Alumni Platform</title>
-<link rel="icon" type="image/png" href="/img/cit-logo.png">
+<meta name="theme-color" content="#55090f">
+<meta name="description" content="TechniConnect is the private, verified alumni directory of Cebu Institute of Technology - University. Find fellow Technologians, see job offers and campus events.">
+<title>TechniConnect &mdash; CIT-U Alumni Directory</title>
+<link rel="icon" type="image/png" href="/img/favicon-64.png">
+<link rel="preload" href="/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/img/campus-aerial-poster.webp" as="image" type="image/webp" fetchpriority="high">
 <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="navbar">
   <a class="navbar-brand" href="/">
-    <img src="/img/cit-logo.png" alt="" width="44" height="44" onerror="this.remove()">
-    <span class="brand-text">TechniConnect<small>CIT-U Alumni Platform</small></span>
+    <img src="/img/cit-logo-192.webp" alt="" width="40" height="40">
+    <span class="brand-text">TechniConnect<small>CIT-U Alumni</small></span>
   </a>
-  <nav class="navbar-links" aria-label="Primary">
-    <a href="#how-it-works">How it works</a>
-    <a href="#faq">FAQ</a>
-    <a href="/register">Register</a>
-    <a href="/login" class="button ghost btn-small">Log In</a>
+  <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+    <svg class="icon icon-open" aria-hidden="true"><use href="/img/icons.svg#menu"/></svg>
+    <svg class="icon icon-close" aria-hidden="true"><use href="/img/icons.svg#x"/></svg>
+  </button>
+  <nav class="navbar-links" id="site-nav" aria-label="Primary">
+    <a href="#features" class="nav-wide">Features</a>
+    <a href="#how-it-works" class="nav-wide">How it works</a>
+    <a href="#faq" class="nav-wide">FAQ</a>
+    <a href="/claim">Claim a record</a>
+    <a href="/login" class="button ghost btn-small">
+      <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#log-in"/></svg>Log in
+    </a>
   </nav>
 </header>
 
 <main id="main">
+  <!-- HERO: slowed aerial of the campus, maroon overlay keeps text at AA contrast -->
   <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-slides" id="hero-slides" aria-hidden="true"></div>
+    <div class="hero-media" aria-hidden="true">
+      <picture>
+        <source srcset="/img/campus-aerial-poster.webp" type="image/webp">
+        <img src="/img/campus-aerial-poster.jpg" alt="" width="1280" height="640" fetchpriority="high" decoding="async">
+      </picture>
+      <video id="heroVideo" data-bg-video muted loop playsinline preload="metadata"
+             poster="/img/campus-aerial-poster.webp" width="1280" height="640" tabindex="-1">
+        <source src="/video/campus-aerial.webm" type="video/webm">
+        <source src="/video/campus-aerial.mp4" type="video/mp4">
+      </video>
+    </div>
     <div class="hero-inner">
-      <h1 id="hero-title">Find CIT-U alumni. See job openings from Alumni Affairs.</h1>
-      <p>Register with a government-issued ID. Staff verify it, then you can look up other alumni and read job offers.</p>
-      <div class="hero-actions">
-        <a href="/register" class="button secondary">Register as alumni</a>
-        <a href="/login" class="button light">Log in</a>
+      <div class="hero-copy">
+        <p class="eyebrow">CIT-U Alumni CIT-U Alumni Directory &middot; Since 1946middot; Since 1946</p>
+        <h1 id="hero-title">Welcome home, <em>Technologian.</em></h1>
+        <p>The private, verified directory of Cebu Institute of Technology &ndash; University alumni. Find your batchmates, see job offers from Alumni Affairs, and come back to campus.</p>
+        <div class="hero-actions">
+          <a href="/register" class="button gold">
+            Register as alumni
+            <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#arrow-right"/></svg>
+          </a>
+          <a href="/login" class="button light">Log in</a>
+        </div>
+        <p class="hero-note">Graduated before TechniConnect? <a href="/claim">Claim your record</a>.</p>
       </div>
-      <p class="hero-note">Graduated before TechniConnect? <a href="/claim">Claim your record</a>.</p>
     </div>
+    <button type="button" class="media-toggle" data-video-toggle="heroVideo" aria-pressed="false" hidden>
+      <svg class="icon icon-pause" aria-hidden="true"><use href="/img/icons.svg#pause"/></svg>
+      <svg class="icon icon-play" aria-hidden="true"><use href="/img/icons.svg#play"/></svg>
+      <span data-label>Pause video</span>
+    </button>
   </section>
 
-  <section class="section" aria-labelledby="features-title">
-    <h2 class="section-heading" id="features-title">What you get after you are verified</h2>
+  <!-- TRUST STRIP -->
+  <div class="trust">
+    <ul class="trust-list" aria-label="Why alumni trust TechniConnect">
+      <li>
+        <span class="icon-wrap"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#shield-check"/></svg></span>
+        <span><strong>Verified by Alumni Affairs</strong><span>Every account is checked against an ID.</span></span>
+      </li>
+      <li>
+        <span class="icon-wrap"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#eye-off"/></svg></span>
+        <span><strong>Opt-in only</strong><span>You are hidden until you choose to be listed.</span></span>
+      </li>
+      <li>
+        <span class="icon-wrap"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#lock"/></svg></span>
+        <span><strong>Members only</strong><span>Nothing is public. Log in to see anyone.</span></span>
+      </li>
+      <li>
+        <span class="icon-wrap"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#file-text"/></svg></span>
+        <span><strong>Data Privacy Act</strong><span>Built around RA 10173 from day one.</span></span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="section" id="features" aria-labelledby="features-title">
+    <div class="section-head">
+      <p class="eyebrow">After you are verified</p>
+      <h2 class="section-heading" id="features-title">Everything a Technologian needs, in one place</h2>
+      <p class="section-intro">One account for the directory, job offers, campus events and the Alumni Affairs office.</p>
+    </div>
     <div class="features">
-      <article class="feature">
-        <div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.2c1.9.7 3.1 2.3 3.5 4.8"/></svg></div>
-        <h3>Alumni directory</h3>
-        <p>Search by name, batch year, college or program. You appear only if you turn it on.</p>
+      <article class="feature card--featured span-2">
+        <span class="icon-wrap"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#users"/></svg></span>
+        <h3>The alumni directory</h3>
+        <p>Search verified alumni by name, college or batch. Each person decides what others see, down to the single field.</p>
+        <div class="feature-preview" aria-hidden="true">
+          <div class="mini-card"><span class="medallion medallion--sm">2008</span><span class="lines"><i></i><i></i></span></div>
+          <div class="mini-card"><span class="medallion medallion--sm">1996</span><span class="lines"><i></i><i></i></span></div>
+          <div class="mini-card"><span class="medallion medallion--sm">2021</span><span class="lines"><i></i><i></i></span></div>
+        </div>
       </article>
       <article class="feature">
-        <div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8h17v11.5h-17z"/><path d="M9 8V4.5h6V8"/><path d="M3.5 13h17"/><path d="M10.5 11.5h3v3h-3z"/></svg></div>
+        <span class="icon-wrap"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#briefcase"/></svg></span>
         <h3>Job offers</h3>
-        <p>Openings posted by Alumni Affairs, filtered to your college or program.</p>
+        <p>Openings posted by Alumni Affairs, matched to your college and program.</p>
       </article>
       <article class="feature">
-        <div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17.5 9.5a4 4 0 0 1 0 5"/></svg></div>
+        <span class="icon-wrap"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#calendar"/></svg></span>
+        <h3>Campus events</h3>
+        <p>Homecomings and talks. Reserve a seat in one tap and see what you signed up for.</p>
+      </article>
+      <article class="feature">
+        <span class="icon-wrap"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#megaphone"/></svg></span>
         <h3>Announcements</h3>
-        <p>Official notices from the university, shown on your home page.</p>
+        <p>Official notices for your college or batch, right on your dashboard.</p>
+      </article>
+      <article class="feature">
+        <span class="icon-wrap"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#qr-code"/></svg></span>
+        <h3>Gate check-in</h3>
+        <p>Visiting campus? Scan the gate QR code and the guard sees you are a verified alumnus.</p>
       </article>
     </div>
   </section>
 
+  <!-- LEGACY: wall of fame -->
+  <section class="section" aria-labelledby="legacy-title">
+    <div class="split">
+      <figure class="framed">
+        <picture>
+          <source type="image/webp" srcset="/img/wall-of-fame-640.webp 640w, /img/wall-of-fame-1080.webp 1080w" sizes="(min-width: 1024px) 600px, 100vw">
+          <img src="/img/wall-of-fame-1080.jpg" alt="The CIT-U Wall of Fame: gold name plates of board topnotchers arranged by decade beside the university seal." width="1080" height="720" loading="lazy" decoding="async">
+        </picture>
+        <figcaption>Wall of Fame, CIT-U campus</figcaption>
+      </figure>
+      <div>
+        <p class="eyebrow">A legacy, decade by decade</p>
+        <h2 class="section-heading" id="legacy-title">Every batch adds a line to the story</h2>
+        <p class="lead">On campus, the Wall of Fame lists board topnotchers year after year. TechniConnect keeps that roll call going online, for every graduate who wants to be found.</p>
+        <ul class="legacy-rail" aria-label="Decades of CIT-U graduates">
+          <li>1950s</li><li>1960s</li><li>1970s</li><li>1980s</li><li>1990s</li><li>2000s</li><li>2010s</li><li>2020s</li>
+        </ul>
+        <p class="quote-tagline">&ldquo;CIT tops again.&rdquo;</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
   <div class="band">
     <section class="section" id="how-it-works" aria-labelledby="steps-title">
-      <h2 class="section-heading" id="steps-title">How it works</h2>
+      <div class="section-head">
+        <p class="eyebrow">Three steps</p>
+        <h2 class="section-heading" id="steps-title">How it works</h2>
+        <p class="section-intro">Verification keeps the directory trustworthy. It only happens once.</p>
+      </div>
       <ol class="steps">
         <li><h3>Register</h3><p>Enter your details and upload a clear government-issued ID.</p></li>
-        <li><h3>Alumni Affairs verifies you</h3><p>Staff review your ID. You get an email with the result.</p></li>
-        <li><h3>Log in</h3><p>Open your dashboard to update your profile, browse alumni and see job offers.</p></li>
+        <li><h3>Alumni Affairs verifies you</h3><p>Staff check your ID against school records. You get an email with the result.</p></li>
+        <li><h3>Reconnect</h3><p>Log in to list yourself in the directory, browse alumni and see job offers.</p></li>
       </ol>
     </section>
   </div>
 
-  <section class="section" id="faq" aria-labelledby="faq-title">
-    <h2 class="section-heading" id="faq-title">FAQ &amp; Help</h2>
-    <div class="faq-list">
-      <details class="faq-item">
-        <summary>How do I register?</summary>
-        <p>Select <strong>Register</strong>, enter your personal and alumni details, and upload a clear government-issued ID. Your registration will remain pending until Alumni Affairs reviews it.</p>
-      </details>
-      <details class="faq-item">
-        <summary>How long does verification take?</summary>
-        <p>Processing time depends on the verification queue. Your dashboard shows whether the request is pending, approved, or rejected. Approval and rejection results are also sent by email.</p>
-      </details>
-      <details class="faq-item">
-        <summary>What can other alumni see?</summary>
-        <p>Other alumni can only see verified profiles that have opted into the directory. You control whether your batch, college, program, email, and contact number are shared.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Why can't I browse the directory or job offers?</summary>
-        <p>Alumni directory and job-offer access is available after Alumni Affairs approves your registration. Check your registration status on the dashboard if access is unavailable.</p>
-      </details>
-      <details class="faq-item">
-        <summary>How do I keep my account information accurate?</summary>
-        <p>Open <strong>My profile</strong> in the alumni dashboard to update your name, batch year, college, program, contact number, address, and shared directory settings.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Who should I contact for account problems?</summary>
-        <p>Contact CIT-U Alumni Affairs for verification corrections, rejected registrations, or an account that cannot be accessed. Do not share passwords or ID documents through email or public posts.</p>
-      </details>
+  <!-- WELCOME HOME BAND: slowed campus video -->
+  <section class="band-media" aria-labelledby="claim-title">
+    <div class="media" aria-hidden="true">
+      <picture>
+        <source srcset="/img/welcome-home-wildcats-poster.webp" type="image/webp">
+        <img src="/img/welcome-home-wildcats-poster.jpg" alt="" width="1280" height="588" loading="lazy" decoding="async">
+      </picture>
+      <video id="bandVideo" data-bg-video muted loop playsinline preload="none"
+             poster="/img/welcome-home-wildcats-poster.webp" width="1280" height="588" tabindex="-1">
+        <source src="/video/welcome-home-wildcats.webm" type="video/webm">
+        <source src="/video/welcome-home-wildcats.mp4" type="video/mp4">
+      </video>
     </div>
+    <div class="wrap">
+      <p class="eyebrow">For pre-system graduates</p>
+      <h2 id="claim-title">Your record may already be waiting for you.</h2>
+      <p>Alumni Affairs has added graduates from the school files. Confirm it is you with your student ID, surname and birthdate, and your account is ready.</p>
+      <div class="hero-actions">
+        <a href="/claim" class="button light">
+          Claim your record
+          <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#arrow-right"/></svg>
+        </a>
+      </div>
+    </div>
+    <button type="button" class="media-toggle" data-video-toggle="bandVideo" aria-pressed="false" hidden>
+      <svg class="icon icon-pause" aria-hidden="true"><use href="/img/icons.svg#pause"/></svg>
+      <svg class="icon icon-play" aria-hidden="true"><use href="/img/icons.svg#play"/></svg>
+      <span data-label>Pause video</span>
+    </button>
   </section>
 
-  <section class="section landing-end" aria-labelledby="privacy-title">
-    <h2 class="section-heading" id="privacy-title">Who can see what</h2>
-    <p class="who-note">Profiles are not visible to people who are not logged in.</p>
+  <!-- PRIVACY -->
+  <section class="section" aria-labelledby="privacy-title">
+    <div class="section-head">
+      <p class="eyebrow">Privacy first</p>
+      <h2 class="section-heading" id="privacy-title">Who can see what</h2>
+      <p class="who-note">Profiles are never visible to people who are not logged in.</p>
+    </div>
     <div class="who-wrap">
-      <table class="who-table">
+      <table class="who-table no-stack">
         <thead>
           <tr><th scope="col"><span class="sr-only">Detail</span></th><th scope="col">Other verified alumni</th><th scope="col">Alumni Affairs staff</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">Name</th><td>Only if you list yourself in the directory</td><td>Yes</td></tr>
-          <tr><th scope="row">Batch, college, program</th><td>Shown once you are listed; you can hide each one</td><td>Yes</td></tr>
-          <tr><th scope="row">Email, contact number</th><td>Hidden unless you choose to show them</td><td>Yes</td></tr>
-          <tr><th scope="row">Address</th><td>Never shown</td><td>Yes</td></tr>
+          <tr><th scope="row">Name</th><td>Only if you list yourself in the directory</td><td class="who-yes">Yes</td></tr>
+          <tr><th scope="row">Batch, college, program</th><td>Shown once you are listed; you can hide each one</td><td class="who-yes">Yes</td></tr>
+          <tr><th scope="row">Email, contact number</th><td>Hidden unless you choose to show them</td><td class="who-yes">Yes</td></tr>
+          <tr><th scope="row">Address</th><td class="who-no">Never shown</td><td class="who-yes">Yes</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="small text-center mt-5 mb-0">Alumni Affairs staff? <a href="/login">Log in here</a>.</p>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section landing-end" id="faq" aria-labelledby="faq-title">
+    <div class="section-head">
+      <p class="eyebrow">Help</p>
+      <h2 class="section-heading" id="faq-title">Frequently asked questions</h2>
+    </div>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>How do I register?</summary>
+        <p>Select <strong>Register</strong>, enter your personal and alumni details, and upload a clear government-issued ID. Your registration stays pending until Alumni Affairs reviews it.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How long does verification take?</summary>
+        <p>It depends on the queue. Your dashboard shows whether the request is pending, approved or rejected, and the result is also sent by email.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What can other alumni see?</summary>
+        <p>Only verified profiles that opted into the directory are shown. You decide whether your batch, college, program, email and contact number are shared.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why can't I browse the directory or job offers yet?</summary>
+        <p>Directory and job-offer access opens once Alumni Affairs approves your registration. Check your status on the dashboard.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do I keep my information accurate?</summary>
+        <p>Open <strong>My profile</strong> in the alumni dashboard to update your name, batch, college, program, contact number and address.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Who should I contact for account problems?</summary>
+        <p>Contact CIT-U Alumni Affairs for verification corrections, rejected registrations, or an account you cannot open. Never share passwords or ID documents through email or public posts.</p>
+      </details>
+    </div>
+    <p class="small mt-5 mb-0">Alumni Affairs staff? <a href="/login">Log in here</a>.</p>
   </section>
 </main>
 
 <footer class="site-footer">
-  <p>Cebu Institute of Technology &ndash; University</p>
-  <p>Alumni Affairs Office &middot; N. Bacalso Avenue, Cebu City</p>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">
+        <img src="/img/cit-logo-192.webp" alt="" width="40" height="40" loading="lazy">
+        <div><strong>TechniConnect</strong><span>The CIT-U alumni directory</span></div>
+      </div>
+      <p class="footer-tagline mt-4">CIT tops again.</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul class="footer-links">
+        <li><a href="/register">Register</a></li>
+        <li><a href="/login">Log in</a></li>
+        <li><a href="/claim">Claim a record</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <div>
+      <p>Alumni Affairs Office</p>
+      <p>Cebu Institute of Technology &ndash; University</p>
+      <p>N. Bacalso Avenue, Cebu City</p>
+    </div>
+    <div class="footer-legal">
+      <p>Your data is handled under the Data Privacy Act of 2012 (RA 10173).</p>
+      <p>&copy; Cebu Institute of Technology &ndash; University</p>
+    </div>
+  </div>
 </footer>
-<script src="/js/hero-slider.js" defer></script>
+<script src="/js/site.js" defer></script>
 </body>
 </html>

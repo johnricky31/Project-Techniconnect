@@ -3,31 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#7a1219">
-<meta name="robots" content="noindex">
-<title>Campus gate log in &mdash; TechniConnect</title>
-<link rel="icon" type="image/png" href="/img/cit-logo.png">
+<meta name="theme-color" content="#55090f">
+<title>Campus Gate Check-in &mdash; TechniConnect</title>
+<link rel="icon" type="image/png" href="/img/favicon-64.png">
+<link rel="preload" href="/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/features.css">
+<script src="/js/site.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="navbar">
   <div class="navbar-brand">
-    <img src="/img/cit-logo.png" alt="" width="44" height="44" onerror="this.remove()">
-    <span class="brand-text">TechniConnect<small>CIT-U Alumni Platform</small></span>
+    <img src="/img/cit-logo-192.webp" alt="" width="40" height="40">
+    <span class="brand-text">TechniConnect<small>Campus gate</small></span>
   </div>
 </header>
 
-<main id="main">
+<main id="main" class="auth-shell">
   <div class="auth-layout">
     <aside class="auth-aside">
-      <img src="/img/cit-logo.png" alt="" width="96" height="96" onerror="this.remove()">
-      <h2>Welcome back, Technologian</h2>
-      <p>Log in so the guard can confirm you are an alumnus or alumna of CIT-U.</p>
-      <ul>
-        <li>Alumni Affairs is notified when you log in</li>
-        <li>The guard sees a confirmation screen</li>
+      <picture>
+        <source type="image/webp" srcset="/img/welcome-home-wildcats-poster.webp">
+        <img src="/img/welcome-home-wildcats-poster.jpg" alt="" width="1280" height="588" decoding="async">
+      </picture>
+      <img class="aside-logo" src="/img/cit-logo-192.webp" alt="" width="56" height="56">
+      <p class="eyebrow">Gate check-in</p>
+      <h2>Welcome home, Technologian</h2>
+      <p>Log in so the guard can confirm you are a verified CIT-U alumnus or alumna.</p>
+      <ul class="aside-points">
+        <li><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#bell"/></svg>Alumni Affairs is told you arrived</li>
+        <li><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#check-circle"/></svg>The guard sees a confirmation code</li>
       </ul>
     </aside>
 
@@ -50,7 +57,7 @@
           </div>
           <button type="submit" class="button primary w-full" id="loginBtn">Log in</button>
         </form>
-        <p class="gate-note">By logging in here, you let Alumni Affairs know you are on campus.</p>
+        <p class="gate-note"><svg class="icon icon--sm" aria-hidden="true"><use href="/img/icons.svg#info"/></svg><span>By logging in here, you let Alumni Affairs know you are on campus.</span></p>
       </div>
 
       <div id="resultView" class="hidden" aria-live="polite"></div>
@@ -59,7 +66,9 @@
 </main>
 
 <footer class="site-footer">
-  <p>Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+  <div class="footer-inner">
+    <p><span class="footer-tagline">CIT tops again.</span> &nbsp;Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+  </div>
 </footer>
 
 <script src="/js/ui.js"></script>
@@ -94,6 +103,7 @@ function show(r) {
     v.innerHTML =
       '<div class="gate-ok"><div class="mark" aria-hidden="true">&#10003;</div>' +
       '<h1 class="page-title">Login successful</h1><p>Verified alumnus / alumna</p>' +
+      (p.batch_year ? '<span class="medallion medallion--lg"><span class="sr-only">Batch </span>' + esc(p.batch_year) + '</span>' : '') +
       '<p class="who">' + esc(p.name) + '</p>' +
       '<p class="meta">' + esc([p.program, p.batch_year ? 'Batch ' + p.batch_year : '', p.college].filter(Boolean).join(' · ')) + '</p>' +
       '<div class="gate-facts"><div><small>Time now</small><b id="clock"></b></div><div><small>Gate</small><b>' + esc(r.gate || GATE) + '</b></div>' +

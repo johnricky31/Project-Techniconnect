@@ -3,34 +3,49 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#7a1219">
+<meta name="theme-color" content="#55090f">
 <title>Staff Dashboard &mdash; TechniConnect</title>
-<link rel="icon" type="image/png" href="/img/cit-logo.png">
+<link rel="icon" type="image/png" href="/img/favicon-64.png">
+<link rel="preload" href="/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
+<script src="/js/site.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="navbar">
-  <div class="navbar-brand">
-    <img src="/img/cit-logo.png" alt="" width="44" height="44" onerror="this.remove()">
+  <a class="navbar-brand" href="/staff/dashboard">
+    <img src="/img/cit-logo-192.webp" alt="" width="40" height="40">
     <span class="brand-text">TechniConnect<small>Alumni Affairs</small></span>
-  </div>
-  <div class="navbar-links">
-    <span class="navbar-user">Staff account</span>
-    <a href="/logout" class="button ghost btn-small">Log out</a>
-  </div>
+  </a>
+  <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+    <svg class="icon icon-open" aria-hidden="true"><use href="/img/icons.svg#menu"/></svg>
+    <svg class="icon icon-close" aria-hidden="true"><use href="/img/icons.svg#x"/></svg>
+  </button>
+  <nav class="navbar-links" id="site-nav" aria-label="Staff">
+    <a href="/staff/dashboard" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#home"/></svg>Dashboard</a>
+    <a href="/staff/events"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#calendar"/></svg>Events</a>
+    <a href="/staff/gate"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#qr-code"/></svg>Gate scanner</a>
+    <span class="navbar-user"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#user"/></svg>Staff account</span>
+    <a href="/logout" class="button ghost btn-small"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#log-out"/></svg>Log out</a>
+  </nav>
 </header>
 
-<main id="main" class="container">
-  <h1 class="page-title">Alumni Affairs Dashboard</h1>
-
-  <div class="stats" aria-label="Summary">
-    <div class="stat"><span class="stat-value" id="statPending">&ndash;</span><span class="stat-label">Pending registration requests</span></div>
-    <div class="stat"><span class="stat-value" id="statAnn">&ndash;</span><span class="stat-label">Published announcements</span></div>
-    <div class="stat"><span class="stat-value" id="statJobs">&ndash;</span><span class="stat-label">Published job offers</span></div>
+<main id="main" class="container dash">
+  <div class="dash-hero">
+    <div>
+      <p class="eyebrow">Alumni Affairs Office</p>
+      <h1 class="page-title">Staff dashboard</h1>
+      <p>Verify alumni, publish news and jobs, and keep the graduate records accurate.</p>
+    </div>
+    <div class="stats" aria-label="Summary">
+      <div class="stat"><span class="stat-value" id="statPending">&ndash;</span><span class="stat-label">Pending registration requests</span></div>
+      <div class="stat"><span class="stat-value" id="statAnn">&ndash;</span><span class="stat-label">Published announcements</span></div>
+      <div class="stat"><span class="stat-value" id="statJobs">&ndash;</span><span class="stat-label">Published job offers</span></div>
+    </div>
   </div>
 
-  <nav class="subnav" aria-label="Dashboard sections">
+  <nav class="subnav" aria-label="Dashboard sections" data-label="Workspace">
     <a href="#sec-queue">Verification queue</a>
     <a href="#sec-announcements">Announcements</a>
     <a href="#sec-jobs">Job offers</a>
@@ -40,7 +55,7 @@
 
   <!-- Staff help and guidelines -->
   <section class="card" id="sec-guidelines" aria-labelledby="guidelinesTitle">
-    <h2 class="section-title" id="guidelinesTitle">Staff Help &amp; Guidelines</h2>
+    <h2 class="section-title" id="guidelinesTitle"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#info"/></svg>Staff Help &amp; Guidelines</h2>
     <div class="guideline-grid">
       <article>
         <h3>Verify accounts</h3>
@@ -74,17 +89,17 @@
 
   <!-- Verification Queue -->
   <section class="card" id="sec-queue" aria-labelledby="queueTitle">
-    <h2 class="section-title" id="queueTitle">Verification queue</h2>
+    <h2 class="section-title" id="queueTitle"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#shield-check"/></svg>Verification queue</h2>
     <div class="filter-row">
       <input type="search" id="qSearch" class="search-input" aria-label="Filter the queue" placeholder="Filter by name, email or status" oninput="filterQueue()">
-      <button class="button primary btn-small" onclick="loadQueue()">Refresh</button>
+      <button class="button secondary btn-small" onclick="loadQueue()"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#refresh"/></svg>Refresh</button>
     </div>
     <div id="queue" class="empty" aria-live="polite">Loading...</div>
   </section>
 
   <!-- Announcements -->
   <section class="card" id="sec-announcements" aria-labelledby="annTitle">
-    <h2 class="section-title" id="annTitle">Announcements</h2>
+    <h2 class="section-title" id="annTitle"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#megaphone"/></svg>Announcements</h2>
     <form id="announcementForm" class="mb-4">
       <div class="form-group">
         <label for="ann-title">Title <span class="require">*</span></label>
@@ -94,14 +109,14 @@
         <label for="ann-content">Content <span class="require">*</span></label>
         <textarea id="ann-content" rows="3" placeholder="Write the announcement" required></textarea>
       </div>
-      <button type="submit" class="button primary btn-small" id="annBtn">Post announcement</button>
+      <button type="submit" class="button primary" id="annBtn">Post announcement</button>
     </form>
     <div id="announcementList"><div class="empty">Loading announcements...</div></div>
   </section>
 
   <!-- Job Offers -->
   <section class="card" id="sec-jobs" aria-labelledby="jobsTitle">
-    <h2 class="section-title" id="jobsTitle">Job offers</h2>
+    <h2 class="section-title" id="jobsTitle"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#briefcase"/></svg>Job offers</h2>
     <p class="small">
       Post openings for alumni. Leave the audience on "All alumni", or limit an offer to specific colleges or programs.
       Alumni see only the offers that match the college or program on their profile.
@@ -177,17 +192,17 @@
         </select>
       </div>
       <div class="audience-box" id="audienceBox">
-  <div class="form-group">
-    <label>Colleges / departments</label>
-    <div id="colBoxes"></div>
-  </div>
-  <div class="form-group mb-0">
-    <label>Programs</label>
-    <div id="progBoxes"></div>
-  </div>
-</div>
+        <div class="form-group">
+          <label>Colleges / departments</label>
+          <div id="colBoxes"></div>
+        </div>
+        <div class="form-group mb-0">
+          <label>Programs</label>
+          <div id="progBoxes"></div>
+        </div>
+      </div>
 
-      <button type="submit" class="button primary btn-small" id="jobBtn">Post job offer</button>
+      <button type="submit" class="button primary" id="jobBtn">Post job offer</button>
     </form>
 
     <div id="jobList"><div class="empty">Loading job offers...</div></div>
@@ -195,18 +210,18 @@
 
   <!-- Alumni Records -->
   <section class="card" id="sec-records" aria-labelledby="recTitle">
-    <h2 class="section-title" id="recTitle">Alumni records (staff only)</h2>
+    <h2 class="section-title" id="recTitle"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#users"/></svg>Alumni records (staff only)</h2>
     <div class="filter-row">
       <input type="search" id="rSearch" class="search-input" aria-label="Search alumni records" placeholder="Search name, email, student ID, college, program"
         onkeydown="if(event.key==='Enter')loadRecords()">
-      <input type="text" id="rCollege" aria-label="Filter by college" placeholder="Filter by college" style="width:180px;">
-      <input type="number" id="rBatch" aria-label="Filter by batch year" placeholder="Batch year" inputmode="numeric" style="width:130px;">
+      <input type="text" id="rCollege" aria-label="Filter by college" placeholder="Filter by college">
+      <input type="number" id="rBatch" aria-label="Filter by batch year" placeholder="Batch year" inputmode="numeric">
       <select id="rVerified" aria-label="Filter by verification status">
         <option value="">All statuses</option>
         <option value="true">Verified</option>
         <option value="false">Not verified</option>
       </select>
-      <button class="button secondary btn-small" onclick="loadRecords()">Search</button>
+      <button class="button primary btn-small" onclick="loadRecords()"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#search"/></svg>Search</button>
       <button class="button ghost btn-small" onclick="resetRecordFilters()">Reset</button>
     </div>
     <div class="filter-row">
@@ -233,6 +248,14 @@
   </section>
 </main>
 
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p><span class="footer-tagline">CIT tops again.</span> &nbsp;Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+  </div>
+</footer>
+
+
+
 <!-- Record edit modal -->
 <div id="modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editTitle" onclick="if(event.target===this)closeModal()">
   <div class="card" style="max-width:560px;">
@@ -249,7 +272,7 @@
         <div class="form-group"><label for="ed-batch">Batch year</label><input id="ed-batch" name="batch_year" type="number" inputmode="numeric"></div>
         <div class="form-group"><label for="ed-college">College</label><select id="ed-college" name="college"></select></div>
       </div>
-            <div class="form-group"><label for="ed-program">Program</label><select id="ed-program" name="program"></select></div>
+      <div class="form-group"><label for="ed-program">Program</label><select id="ed-program" name="program"></select></div>
       <div class="grid-2">
         <div class="form-group"><label for="ed-email">Email</label><input id="ed-email" name="email" type="email"></div>
         <div class="form-group"><label for="ed-contact">Contact number</label><input id="ed-contact" name="contact_number" type="tel"></div>

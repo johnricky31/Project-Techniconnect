@@ -129,6 +129,36 @@
     });
   }
 
+  // On phones, CSS turns table rows into labelled cards. The labels come from the
+  // column headings, so copy each heading into data-label on its cells. Tables are
+  // built by page scripts at any time, so watch the page and label new ones.
+  function labelTables(root) {
+    var tables = (root || document).querySelectorAll('table');
+    Array.prototype.forEach.call(tables, function (table) {
+      var heads = table.querySelectorAll('thead th');
+      if (!heads.length) return;
+      var names = Array.prototype.map.call(heads, function (th) { return th.textContent.replace(/[↑↓▲▼]/g, '').trim(); });
+      Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function (tr) {
+        Array.prototype.forEach.call(tr.children, function (cell, i) {
+          if (names[i] && !cell.hasAttribute('data-label')) cell.setAttribute('data-label', names[i]);
+        });
+      });
+    });
+  }
+  var labelQueued = false;
+  function queueLabels() {
+    if (labelQueued) return;
+    labelQueued = true;
+    (window.requestAnimationFrame || setTimeout)(function () { labelQueued = false; labelTables(); });
+  }
+  if ('MutationObserver' in window) {
+    var startLabels = function () {
+      labelTables();
+      new MutationObserver(queueLabels).observe(document.body, { childList: true, subtree: true });
+    };
+    if (document.body) startLabels(); else document.addEventListener('DOMContentLoaded', startLabels);
+  }
+
   window.escapeHtml = escapeHtml;
   window.askText = askText;
   window.initials = initials;

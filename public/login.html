@@ -3,38 +3,51 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#7a1219">
+<meta name="theme-color" content="#55090f">
 <title>Log In &mdash; TechniConnect</title>
-<link rel="icon" type="image/png" href="/img/cit-logo.png">
+<link rel="icon" type="image/png" href="/img/favicon-64.png">
+<link rel="preload" href="/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
+<script src="/js/site.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="navbar">
   <a class="navbar-brand" href="/">
-    <img src="/img/cit-logo.png" alt="" width="44" height="44" onerror="this.remove()">
-    <span class="brand-text">TechniConnect<small>CIT-U Alumni Platform</small></span>
+    <img src="/img/cit-logo-192.webp" alt="" width="40" height="40">
+    <span class="brand-text">TechniConnect<small>CIT-U Alumni</small></span>
   </a>
-  <nav class="navbar-links" aria-label="Primary">
-    <a href="/">Back to home</a>
+  <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+    <svg class="icon icon-open" aria-hidden="true"><use href="/img/icons.svg#menu"/></svg>
+    <svg class="icon icon-close" aria-hidden="true"><use href="/img/icons.svg#x"/></svg>
+  </button>
+  <nav class="navbar-links" id="site-nav" aria-label="Primary">
+    <a href="/"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#arrow-left"/></svg>Back to home</a>
+    <a href="/register" class="button ghost btn-small">Register</a>
   </nav>
 </header>
 
-<main id="main">
+<main id="main" class="auth-shell">
   <div class="auth-layout">
     <aside class="auth-aside">
-      <img src="/img/cit-logo.png" alt="" width="96" height="96" onerror="this.remove()">
-      <h1>Welcome back, Technologian</h1>
-      <p>Log in to update your profile, browse the alumni directory and see job offers.</p>
-      <ul>
-        <li>Read official announcements</li>
-        <li>Choose what other alumni can see</li>
-        <li>Track your registration request</li>
+      <picture>
+        <source type="image/webp" srcset="/img/graduation-medals-720.webp 720w, /img/graduation-medals-1200.webp 1200w" sizes="(min-width: 1024px) 520px, 100vw">
+        <img src="/img/graduation-medals-720.jpg" alt="" width="720" height="540" decoding="async">
+      </picture>
+      <img class="aside-logo" src="/img/cit-logo-192.webp" alt="" width="56" height="56">
+      <p class="eyebrow">Alumni portal</p>
+      <h2>Welcome back, Technologian</h2>
+      <p>Log in to update your profile, find fellow alumni and see job offers.</p>
+      <ul class="aside-points">
+        <li><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#megaphone"/></svg>Read official announcements</li>
+        <li><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#eye-off"/></svg>Choose what other alumni can see</li>
+        <li><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#shield-check"/></svg>Track your verification</li>
       </ul>
     </aside>
 
     <div class="card auth-card">
-      <h2 class="page-title">Log in</h2>
+      <h1 class="page-title">Log in</h1>
       <div class="flash error hidden" id="error" role="alert"></div>
 
       <form id="loginForm" novalidate>
@@ -43,7 +56,10 @@
           <input type="email" id="login-email" name="email" required placeholder="you@gmail.com" autocomplete="email" inputmode="email">
         </div>
         <div class="form-group">
-          <label for="login-password">Password</label>
+          <div class="flex-between">
+            <label for="login-password">Password</label>
+            <a href="/forgot-password" class="small">Forgot password?</a>
+          </div>
           <div class="password-wrap">
             <input type="password" id="login-password" name="password" required autocomplete="current-password">
             <button type="button" class="toggle-pw" id="togglePw" aria-label="Show or hide password" aria-pressed="false">Show</button>
@@ -59,14 +75,18 @@
         </div>
         <button type="submit" class="button primary w-full" id="loginBtn">Log in</button>
       </form>
-      <p class="small text-center mt-4 mb-0">New alumni? <a href="/register">Register here</a>. <a href="/forgot-password">Forgot password?</a></p>
-      <p class="small text-center mb-0">Graduated before TechniConnect? <a href="/claim">Claim your record</a>.</p>
+      <div class="auth-links small">
+        <p>New alumni? <a href="/register">Create an account</a></p>
+        <p>Graduated before TechniConnect? <a href="/claim">Claim your record</a></p>
+      </div>
     </div>
   </div>
 </main>
 
 <footer class="site-footer">
-  <p>Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+  <div class="footer-inner">
+    <p><span class="footer-tagline">CIT tops again.</span> &nbsp;Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+  </div>
 </footer>
 
 <script src="/js/ui.js"></script>

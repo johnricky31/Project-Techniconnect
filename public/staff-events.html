@@ -3,37 +3,57 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#7a1219">
-<title>Events &mdash; TechniConnect</title>
-<link rel="icon" type="image/png" href="/img/cit-logo.png">
+<meta name="theme-color" content="#55090f">
+<title>Staff Events &mdash; TechniConnect</title>
+<link rel="icon" type="image/png" href="/img/favicon-64.png">
+<link rel="preload" href="/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/features.css">
+<script src="/js/site.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="navbar">
-  <div class="navbar-brand">
-    <img src="/img/cit-logo.png" alt="" width="44" height="44" onerror="this.remove()">
+  <a class="navbar-brand" href="/staff/dashboard">
+    <img src="/img/cit-logo-192.webp" alt="" width="40" height="40">
     <span class="brand-text">TechniConnect<small>Alumni Affairs</small></span>
-  </div>
-  <div class="navbar-links">
-    <span class="navbar-user">Staff account</span>
-    <a href="/staff/dashboard" class="button ghost btn-small">Dashboard</a>
-    <a href="/logout" class="button ghost btn-small">Log out</a>
-  </div>
+  </a>
+  <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+    <svg class="icon icon-open" aria-hidden="true"><use href="/img/icons.svg#menu"/></svg>
+    <svg class="icon icon-close" aria-hidden="true"><use href="/img/icons.svg#x"/></svg>
+  </button>
+  <nav class="navbar-links" id="site-nav" aria-label="Staff">
+    <a href="/staff/dashboard"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#home"/></svg>Dashboard</a>
+    <a href="/staff/events" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#calendar"/></svg>Events</a>
+    <a href="/staff/gate"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#qr-code"/></svg>Gate scanner</a>
+    <span class="navbar-user"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#user"/></svg>Staff account</span>
+    <a href="/logout" class="button ghost btn-small"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#log-out"/></svg>Log out</a>
+  </nav>
 </header>
 
 <main id="main" class="container">
-  <h1 class="page-title">Campus Events</h1>
+  <div class="dash-hero has-media">
+    <picture>
+      <source type="image/webp" srcset="/img/wildcats-bus-850.webp">
+      <img src="/img/wildcats-bus-850.jpg" alt="" width="850" height="680" decoding="async">
+    </picture>
+    <div>
+      <p class="eyebrow">Alumni Affairs</p>
+      <h1 class="page-title">Campus Events</h1>
+      <p>Post homecomings, talks and reunions. See who registered and manage capacity.</p>
+    </div>
+  </div>
 
   <!-- Create event form -->
   <section class="card" aria-labelledby="createTitle">
-    <h2 class="section-title" id="createTitle">Post a new event</h2>
+    <h2 class="section-title" id="createTitle"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#plus"/></svg>Post a new event</h2>
     <div class="flash error hidden" id="createError" role="alert"></div>
     <form id="createForm" class="mb-4">
       <div class="grid-2">
         <div class="form-group">
           <label for="ev-title">Event title <span class="require">*</span></label>
-          <input type="text" id="ev-title" name="title" required placeholder="e.g. Alumni Homecoming 2025">
+          <input type="text" id="ev-title" name="title" required placeholder="e.g. Alumni Homecoming 2026">
         </div>
         <div class="form-group">
           <label for="ev-date">Event date &amp; time <span class="require">*</span></label>
@@ -60,24 +80,27 @@
         <label for="ev-desc">Description</label>
         <textarea id="ev-desc" name="description" rows="3" placeholder="Describe the event, what to expect, and anything alumni should bring."></textarea>
       </div>
-      <button type="submit" class="button primary btn-small" id="createBtn">Create event</button>
+      <button type="submit" class="button primary" id="createBtn">Create event</button>
     </form>
   </section>
 
-  <!-- Events list -->
+    <!-- Events list -->
   <section class="card" aria-labelledby="eventsTitle">
     <h2 class="section-title" id="eventsTitle">All events</h2>
     <div class="filter-row">
       <input type="search" id="evSearch" class="search-input" aria-label="Filter events" placeholder="Filter by title, location" oninput="renderEvents()">
-      <button class="button ghost btn-small" onclick="loadEvents()">Refresh</button>
+      <button class="button secondary btn-small" onclick="loadEvents()"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#refresh"/></svg>Refresh</button>
     </div>
     <div id="eventsList"><div class="empty">Loading events...</div></div>
   </section>
 </main>
 
 <footer class="site-footer">
-  <p>Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+  <div class="footer-inner">
+    <p><span class="footer-tagline">CIT tops again.</span> &nbsp;Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+  </div>
 </footer>
+
 
 <!-- Edit event modal -->
 <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editTitle" onclick="if(event.target===this)closeEditModal()">
