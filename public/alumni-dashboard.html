@@ -3,28 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#7a1219">
-<title>Alumni Dashboard &mdash; TechniConnect</title>
-<link rel="icon" type="image/png" href="/img/cit-logo.png">
+<meta name="description" content="Your TechniConnect dashboard: status, announcements, directory and job offers.">
+<meta name="theme-color" content="#3a0509">
+<title>Alumni Dashboard | TechniConnect</title>
+<link rel="icon" type="image/png" href="/img/favicon-64.png">
+<link rel="preload" href="/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/features.css">
+<script src="/js/site.js" defer></script>
 </head>
-<body>
+<body class="app">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="navbar">
-  <div class="navbar-brand">
-    <img src="/img/cit-logo.png" alt="" width="44" height="44" onerror="this.remove()">
-    <span class="brand-text">TechniConnect<small>Alumni Portal</small></span>
-  </div>
-  <div class="navbar-links">
-    <span id="userEmail" class="navbar-user"></span>
-    <a href="/logout" class="button ghost btn-small">Log out</a>
-  </div>
+  <a class="navbar-brand" href="/alumni/dashboard">
+    <img src="/img/cit-logo-192.webp" alt="" width="40" height="40">
+    <span class="brand-text">TechniConnect<small>Alumni portal</small></span>
+  </a>
+  <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+    <svg class="icon icon-open" aria-hidden="true"><use href="/img/icons.svg#menu"/></svg>
+    <svg class="icon icon-close" aria-hidden="true"><use href="/img/icons.svg#x"/></svg>
+  </button>
+  <nav class="navbar-links" id="site-nav" aria-label="Alumni">
+    <a href="/alumni/dashboard" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#home"/></svg>Dashboard</a>
+    <a href="/alumni/dashboard#directory"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#users"/></svg>Directory</a>
+    <a href="/alumni/events"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#calendar"/></svg>Events</a>
+    <span class="navbar-user"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#user"/></svg><span id="userEmail"></span></span>
+    <a href="/logout" class="button ghost btn-small"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#log-out"/></svg>Log out</a>
+  </nav>
 </header>
 
-<main id="main" class="container">
-  <h1 class="page-title">Alumni Dashboard</h1>
+<main id="main" class="container dash">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title" id="welcomeTitle">Welcome back</h1>
+      <p>Your registration, notices from Alumni Affairs and the alumni directory.</p>
+    </div>
+    <span id="verifyBadge" class="badge pending hidden"></span>
+  </div>
 
-  <!-- Tab bar -->
+  <!-- Tab bar (a left rail on desktop) -->
   <div class="tab-bar" role="tablist" aria-label="Dashboard sections">
     <button class="tab-btn active" role="tab" id="tabbtn-home" aria-selected="true" aria-controls="tab-home" onclick="switchTab('home')">Home</button>
     <button class="tab-btn" role="tab" id="tabbtn-profile" aria-selected="false" aria-controls="tab-profile" tabindex="-1" onclick="switchTab('profile')">My profile</button>
@@ -33,81 +51,93 @@
     <button class="tab-btn" role="tab" id="tabbtn-help" aria-selected="false" aria-controls="tab-help" tabindex="-1" onclick="switchTab('help')">Help &amp; Guidelines</button>
   </div>
 
-  <!-- HOME TAB -->
+  <!-- HOME TAB: status first, then the notices, then where to go next -->
   <div class="tab-panel active" id="tab-home" role="tabpanel" aria-labelledby="tabbtn-home">
-    <section class="card welcome" aria-labelledby="welcomeTitle">
-      <div>
-        <h2 id="welcomeTitle">Welcome back</h2>
-        <p class="small">Here is what is happening with your alumni account.</p>
-      </div>
-      <span id="verifyBadge" class="badge pending hidden"></span>
-    </section>
-
-    <section class="card" aria-labelledby="quickTitle">
-      <h2 class="section-title" id="quickTitle">Quick actions</h2>
-      <div class="quick-actions">
-        <button type="button" class="quick" onclick="switchTab('profile')">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="shade" transform="translate(1.5 1.5)" d="M3.5 5.5h17v13h-17z"/><path d="M3.5 5.5h17v13h-17z"/><circle cx="9" cy="10.5" r="2"/><path d="M5.5 16c.5-1.7 1.8-2.5 3.5-2.5s3 .8 3.5 2.5"/><path d="M14.5 10h4M14.5 13.5h3"/></svg>
-          Update my profile
-        </button>
-        <button type="button" class="quick" onclick="switchTab('directory')">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="shade" transform="translate(1.5 1.5)" d="M5 3.5h13v17H5z"/><path d="M5 3.5h13v17H5z"/><circle cx="11.5" cy="9" r="2.25"/><path d="M7.5 16.5c0-2.2 1.8-3.5 4-3.5s4 1.3 4 3.5"/><path d="M18 7h2.5M18 11h2.5M18 15h2.5"/></svg>
-          Browse the directory
-        </button>
-        <button type="button" class="quick" onclick="switchTab('jobs')">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="shade" transform="translate(1.5 1.5)" d="M3.5 8h17v11.5h-17z"/><path d="M3.5 8h17v11.5h-17z"/><path d="M9 8V4.5h6V8"/><path d="M3.5 13h17"/><path d="M10.5 11.5h3v3h-3z"/></svg>
-          See job offers
-        </button>
-      </div>
+    <section class="card" aria-labelledby="statusTitle">
+      <h2 class="section-title" id="statusTitle"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#shield-check"/></svg>Your registration status</h2>
+      <div id="requestStatus" aria-live="polite"><div class="tc-skeleton"></div></div>
     </section>
 
     <section class="card" aria-labelledby="annTitle">
-      <h2 class="section-title" id="annTitle">Official announcements</h2>
+      <h2 class="section-title" id="annTitle"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#megaphone"/></svg>Official announcements</h2>
       <div class="dir-search-row">
-        <input type="search" id="annSearch" aria-label="Search announcements" placeholder="Search announcements" oninput="searchAnnouncements()" style="flex:2;">
+        <input type="search" id="annSearch" aria-label="Search announcements" placeholder="Search announcements" oninput="searchAnnouncements()">
       </div>
-      <div id="announcements" class="empty" aria-live="polite">Loading announcements...</div>
+      <div id="announcements" aria-live="polite"><div class="tc-skeleton"></div><div class="tc-skeleton"></div></div>
     </section>
 
-    <section class="card" aria-labelledby="statusTitle">
-      <h2 class="section-title" id="statusTitle">Your registration status</h2>
-      <div id="requestStatus" class="empty" aria-live="polite">Loading...</div>
+    <section class="card" aria-labelledby="quickTitle">
+      <h2 class="section-title" id="quickTitle">Go to</h2>
+      <ul class="quick-list">
+        <li><button type="button" class="quick" onclick="switchTab('directory')"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#users"/></svg><span>Find alumni</span><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#chevron-right"/></svg></button></li>
+        <li><button type="button" class="quick" onclick="switchTab('profile')"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#id-card"/></svg><span>Update my profile</span><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#chevron-right"/></svg></button></li>
+        <li><button type="button" class="quick" onclick="switchTab('jobs')"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#briefcase"/></svg><span>See job offers</span><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#chevron-right"/></svg></button></li>
+        <li><a class="quick" href="/alumni/events"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#calendar"/></svg><span>Campus events</span><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#chevron-right"/></svg></a></li>
+      </ul>
     </section>
   </div>
 
   <!-- PROFILE TAB -->
   <div class="tab-panel" id="tab-profile" role="tabpanel" aria-labelledby="tabbtn-profile">
     <section class="card" aria-labelledby="profileTitle">
-      <h2 class="section-title" id="profileTitle">Your profile</h2>
-      <div id="profileView"><div class="empty">Loading profile...</div></div>
+      <h2 class="section-title" id="profileTitle"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#id-card"/></svg>Your profile</h2>
+      <div id="profileView"><div class="tc-skeleton"></div><div class="tc-skeleton"></div><div class="tc-skeleton"></div></div>
     </section>
   </div>
 
   <!-- DIRECTORY TAB -->
   <div class="tab-panel" id="tab-directory" role="tabpanel" aria-labelledby="tabbtn-directory">
-    <section class="card" aria-labelledby="dirTitle">
-      <h2 class="section-title" id="dirTitle">Alumni directory</h2>
-      <p class="small">
-        A searchable list of verified alumni who chose to appear here.
-        Your information is <strong>never shown</strong> unless you opt in below.
-      </p>
+    <section class="dir-section" aria-labelledby="dirTitle">
+      <div class="dir-head">
+        <h2 class="section-title" id="dirTitle"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#users"/></svg>Find your fellow Technologians</h2>
+        <p>Verified alumni who chose to be listed. You only see the details each person decided to share.</p>
+        <p class="dir-live" id="dirTotal"></p>
+      </div>
 
       <!-- Opt-in toggle (verified alumni only) -->
       <div class="opt-in-bar hidden" id="optInBar">
         <span id="optInLabel">
           <strong>Appear in directory</strong>
-          <span class="small" style="display:block;">Let other verified alumni find you. Turn this off to hide everything, including your name.</span>
+          <span class="small tc-block">Let other verified alumni find you. Off by default. Turning it off hides everything, including your name.</span>
         </span>
-        <label class="toggle-switch" title="Toggle directory visibility">
+        <label class="toggle-switch">
+          <span class="sr-only">Appear in directory</span>
           <input type="checkbox" id="optInToggle" role="switch" aria-labelledby="optInLabel" onchange="toggleOptIn(this.checked)">
           <span class="toggle-slider"></span>
         </label>
       </div>
 
-      <!-- Per-field privacy (verified alumni only) -->
+
+      <div class="dir-toolbar">
+        <div class="dir-search-row" role="search" aria-label="Directory filters">
+          <input type="search" id="dirSearch" aria-label="Search the directory" placeholder="Search by name, program or college" oninput="searchDirectory()" autocomplete="off">
+          <select id="dirCollege" aria-label="Filter by college" onchange="searchDirectory()"></select>
+          <input type="number" id="dirBatch" aria-label="Filter by exact batch year" placeholder="Batch year" inputmode="numeric" min="1946" max="2100" oninput="searchDirectory()">
+        </div>
+        <ul class="decade-rail" id="dirDecades" aria-label="Filter by decade"></ul>
+        <div class="dir-controls">
+          <p class="dir-count hidden" id="dirCount" aria-live="polite"></p>
+          <div class="dir-view">
+            <button type="button" class="link-button hidden" id="dirClear" onclick="clearDirFilters()">Clear filters</button>
+            <label class="sr-only" for="dirSort">Sort alumni</label>
+            <select id="dirSort" onchange="renderDirectory()">
+              <option value="name">Sort: Name A to Z</option>
+              <option value="batch_desc">Sort: Newest batch</option>
+              <option value="batch_asc">Sort: Oldest batch</option>
+            </select>
+            <div class="seg" role="group" aria-label="Layout">
+              <button type="button" id="dirViewGrid" aria-pressed="true" aria-label="Grid view" onclick="setDirView('grid')"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#grid"/></svg></button>
+              <button type="button" id="dirViewList" aria-pressed="false" aria-label="List view" onclick="setDirView('list')"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#list"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="directoryList" class="dir-grid"></div>
+
+      <!-- Per-field privacy (verified alumni only), after the results -->
       <div class="privacy-box hidden" id="privacyBox">
         <strong>What other alumni can see</strong>
-        <div class="small">Your name is always shown while you appear in the directory. Choose which other details to share.</div>
+        <div class="small">Your name is always shown while you are listed. Choose which other details to share.</div>
         <div class="privacy-grid">
           <label><input type="checkbox" id="priv-batch_year"> Batch year</label>
           <label><input type="checkbox" id="priv-college"> College</label>
@@ -115,37 +145,35 @@
           <label><input type="checkbox" id="priv-email"> Email</label>
           <label><input type="checkbox" id="priv-contact_number"> Contact number</label>
         </div>
-        <button class="button primary btn-small" id="savePrivacyBtn" onclick="savePrivacy()">Save privacy settings</button>
+        <div class="privacy-preview" id="privPreview" aria-live="polite"></div>
+        <button class="button secondary btn-small" id="savePrivacyBtn" onclick="savePrivacy()">Save privacy settings</button>
       </div>
-
-      <div class="dir-search-row">
-        <input type="search" id="dirSearch" aria-label="Search the directory" placeholder="Search by name, batch year, college or program" oninput="searchDirectory()" style="flex:2;">
-        <input type="number" id="dirBatch" aria-label="Filter by batch year" placeholder="Batch year" inputmode="numeric" oninput="searchDirectory()">
-        <input type="text" id="dirCollege" aria-label="Filter by college" placeholder="College" oninput="searchDirectory()">
-      </div>
-      <div class="dir-count hidden" id="dirCount" aria-live="polite"></div>
-      <div id="directoryList"><div class="empty">Loading directory...</div></div>
     </section>
   </div>
 
   <!-- JOB OFFERS TAB -->
   <div class="tab-panel" id="tab-jobs" role="tabpanel" aria-labelledby="tabbtn-jobs">
     <section class="card" aria-labelledby="jobsTitle">
-      <h2 class="section-title" id="jobsTitle">Job offers</h2>
-      <p class="small">
-        Openings posted by Alumni Affairs. You see offers open to all alumni or meant for your college or program.
-      </p>
+      <h2 class="section-title" id="jobsTitle"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#briefcase"/></svg>Job offers</h2>
+      <p class="small">Openings posted by Alumni Affairs. You see offers open to all alumni or meant for your college or program.</p>
       <div class="dir-search-row">
         <input type="search" id="jobSearch" aria-label="Filter job offers" placeholder="Filter by job title, company or location" oninput="renderJobs()">
+        <label class="sr-only" for="jobSort">Sort job offers</label>
+        <select id="jobSort" onchange="renderJobs()">
+          <option value="new">Sort: Newest first</option>
+          <option value="deadline">Sort: Closing soonest</option>
+        </select>
       </div>
-      <div id="jobList"><div class="empty">Loading job offers...</div></div>
+      <ul class="decade-rail mb-4" id="jobChips" aria-label="Filter by type"></ul>
+      <p class="dir-count" id="jobCount" aria-live="polite"></p>
+      <div id="jobList"><div class="tc-skeleton"></div><div class="tc-skeleton"></div></div>
     </section>
   </div>
 
   <!-- HELP AND GUIDELINES TAB -->
   <div class="tab-panel" id="tab-help" role="tabpanel" aria-labelledby="tabbtn-help">
     <section class="card" aria-labelledby="helpTitle">
-      <h2 class="section-title" id="helpTitle">Help &amp; Guidelines</h2>
+      <h2 class="section-title" id="helpTitle"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#life-buoy"/></svg>Help &amp; Guidelines</h2>
       <p class="small">Use these guidelines to keep your account secure and your alumni profile accurate.</p>
       <div class="guideline-grid">
         <article>
@@ -202,12 +230,32 @@
   </div>
 </main>
 
-<!-- Alumni profile modal -->
-<div id="profileModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pmName" onclick="if(event.target===this)closeProfileModal()">
-  <div class="card" style="max-width:480px;">
-    <button type="button" class="modal-close" aria-label="Close profile" onclick="closeProfileModal()">&times;</button>
-    <h2 class="section-title" id="pmName" style="margin-top:0;"></h2>
-    <div id="pmBody"></div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p><span class="footer-tagline">CIT tops again.</span> Alumni Affairs Office, Cebu Institute of Technology University</p>
+  </div>
+</footer>
+
+
+
+<!-- Alumni profile drawer -->
+<div id="profileModal" class="modal-backdrop drawer hidden" role="dialog" aria-modal="true" aria-labelledby="pmName" onclick="if(event.target===this)closeProfileModal()">
+  <div class="card">
+    <div class="profile-sheet-head">
+      <button type="button" class="modal-close" aria-label="Close profile" onclick="closeProfileModal()">&times;</button>
+      <span id="pmMedal"></span>
+      <h2 class="section-title" id="pmName"></h2>
+      <span class="seal"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#badge-check"/></svg>Verified alumni</span>
+    </div>
+    <div class="profile-sheet-body">
+      <div id="pmBody"></div>
+      <div class="sheet-nav" id="pmNav" hidden>
+        <button type="button" class="button secondary btn-small" id="pmPrev" onclick="stepProfile(-1)"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#chevron-left"/></svg>Previous</button>
+        <span class="small" id="pmPos" aria-live="polite"></span>
+        <button type="button" class="button secondary btn-small" id="pmNext" onclick="stepProfile(1)">Next<svg class="icon" aria-hidden="true"><use href="/img/icons.svg#chevron-right"/></svg></button>
+      </div>
+      <p class="privacy-note-inline"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#lock"/></svg><span>Only the details this alumnus chose to share are shown.</span></p>
+    </div>
   </div>
 </div>
 
@@ -241,7 +289,7 @@ function switchTab(tab) {
   });
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.getElementById('tab-' + tab).classList.add('active');
-  history.replaceState(null, '', '#' + tab);
+  history.replaceState(null, '', location.pathname + location.search + '#' + tab);
 
   if (tab === 'directory') loadDirectory();
   if (tab === 'jobs') { jobsLoaded = false; loadJobs(); }
@@ -249,10 +297,10 @@ function switchTab(tab) {
 
 // Arrow keys move between tabs
 document.querySelector('.tab-bar').addEventListener('keydown', (e) => {
-  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
   let i = TABS.indexOf(currentTab);
-  if (e.key === 'ArrowRight') i = (i + 1) % TABS.length;
-  else if (e.key === 'ArrowLeft') i = (i - 1 + TABS.length) % TABS.length;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') i = (i + 1) % TABS.length;
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') i = (i - 1 + TABS.length) % TABS.length;
   else if (e.key === 'Home') i = 0;
   else i = TABS.length - 1;
   e.preventDefault();
@@ -279,15 +327,49 @@ async function init() {
 
   function renderAnnouncements() {
     const el = document.getElementById('announcements');
-    if (!announcementsCache.length) { el.className = 'empty'; el.innerHTML = 'No announcements right now. Check back soon.'; }
-    else { el.className = ''; el.innerHTML = announcementsCache.map(a => `
-      <article class="ann-item">
-        <div class="ann-item-title">${escapeHtml(a.title)}</div>
-        <div class="ann-item-date">${new Date(a.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</div>
+    if (!announcementsCache.length) { el.className = ''; el.innerHTML = '<div class="tc-empty"><strong>No announcements right now</strong>Check back soon.</div>'; }
+    else {
+      const seen = readAnn();
+      const unread = announcementsCache.filter(a => !seen.includes(annKey(a))).length;
+      el.className = '';
+      el.innerHTML = (unread ? `<div class="ann-bar"><span>${unread} new since your last visit</span><button type="button" class="link-button" data-ann-all>Mark all as read</button></div>` : '') +
+        announcementsCache.map(a => {
+          const isNew = !seen.includes(annKey(a));
+          const long = (a.content || '').length > 280;
+          return `
+      <article class="ann-item${isNew ? ' is-new' : ''}${long ? ' is-clamped' : ''}" data-ann="${escapeHtml(annKey(a))}">
+        <div class="ann-item-title">${isNew ? '<span class="badge pending">New</span> ' : ''}${escapeHtml(a.title)}</div>
+        <div class="ann-item-date">${new Date(a.created_at).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
         <p>${escapeHtml(a.content)}</p>
-      </article>
-    `).join(''); }
+        ${long ? '<button type="button" class="link-button" data-ann-more aria-expanded="false">Read more</button>' : ''}
+      </article>`;
+        }).join('');
+    }
   }
+
+  // Which notices were already read is kept on this device only
+  const ANN_KEY = 'tc-read-ann';
+  function annKey(a) { return String(a.id != null ? a.id : a.created_at); }
+  function readAnn() { try { return JSON.parse(localStorage.getItem(ANN_KEY) || '[]'); } catch (e) { return []; } }
+  function markRead(keys) {
+    const list = [...new Set([...readAnn(), ...keys])].slice(-300);
+    try { localStorage.setItem(ANN_KEY, JSON.stringify(list)); } catch (e) { /* storage blocked */ }
+  }
+  document.getElementById('announcements').addEventListener('click', (ev) => {
+    if (ev.target.closest('[data-ann-all]')) {
+      markRead(announcementsCache.map(annKey));
+      renderAnnouncements();
+      return;
+    }
+    const more = ev.target.closest('[data-ann-more]');
+    if (more) {
+      const item = more.closest('.ann-item');
+      const open = item.classList.toggle('is-clamped') === false;
+      more.setAttribute('aria-expanded', String(open));
+      more.textContent = open ? 'Show less' : 'Read more';
+      if (open) markRead([item.dataset.ann]);
+    }
+  });
 
   let annDebounce = null;
   function searchAnnouncements() {
@@ -295,6 +377,7 @@ async function init() {
     annDebounce = setTimeout(loadAnnouncements, 300);
   }
 
+  window.searchAnnouncements = searchAnnouncements; // the search box calls this from HTML
   loadAnnouncements();
 
   // Load request status
@@ -302,7 +385,7 @@ async function init() {
     const req = await loadJson('/alumni/request-status');
     const el = document.getElementById('requestStatus');
     if (req.status === 'none') {
-      el.innerHTML = '<div class="empty">No registration request on file.</div>';
+      el.innerHTML = '<div class="tc-empty"><strong>No registration request on file</strong>If you claimed a record from the school files, there is nothing to track here.</div>';
     } else {
       el.className = '';
       const steps = ['pending', 'approved'];
@@ -337,6 +420,7 @@ async function init() {
   try {
     const profile = await loadJson('/alumni/profile');
     currentProfile = profile;
+    if (dirRows.length) renderDecades(); // the My batch chip needs the profile
     document.getElementById('userEmail').textContent = profile.users?.email || 'Alumni account';
     renderProfile(profile);
 
@@ -364,6 +448,10 @@ async function init() {
 function renderProfile(p) {
   const el = document.getElementById('profileView');
   el.innerHTML = `
+    <div class="meter" id="pfMeter">
+      <div class="meter-head"><strong id="pfMeterLabel"></strong><span class="small" id="pfMeterHint"></span></div>
+      <div class="capacity-bar"><i><b id="pfMeterBar"></b></i></div>
+    </div>
     <form id="profileForm">
       <div class="grid-2">
         <div class="form-group"><label for="pf-first">First name <span class="require">*</span></label><input id="pf-first" name="first_name" required autocomplete="given-name" value="${escapeHtml(p.first_name||'')}"></div>
@@ -380,15 +468,32 @@ function renderProfile(p) {
         <div class="form-group"><label for="pf-contact">Contact number</label><input id="pf-contact" name="contact_number" type="tel" autocomplete="tel" value="${escapeHtml(p.contact_number||'')}"></div>
       </div>
       <div class="form-group"><label for="pf-address">Address</label><textarea id="pf-address" name="address" rows="3" autocomplete="street-address">${escapeHtml(p.address||'')}</textarea></div>
-      <button type="submit" class="button primary">Save changes</button>
-      <button type="button" class="button ghost" onclick="location.reload()">Cancel</button>
+      <div class="tc-actions">
+        <button type="submit" class="button primary">Save changes</button>
+        <button type="button" class="button ghost" onclick="location.reload()">Cancel</button>
+        ${p.is_verified ? '<button type="button" class="link-button" onclick="showMyPreview()">See how other alumni see you</button>' : ''}
+      </div>
     </form>
   `;
-  document.getElementById('profileForm').addEventListener('submit', async (ev) => {
+  const form = document.getElementById('profileForm');
+  // Only list programs that belong to the chosen college
+  const college = form.elements.college, program = form.elements.program;
+  const narrow = () => {
+    const keep = program.value;
+    const list = programsFor(college.value);
+    program.innerHTML = optionsHtml(list, list.includes(keep) ? keep : '', 'Select program');
+  };
+  if (typeof programsFor === 'function') { college.addEventListener('change', narrow); if (college.value) narrow(); }
+  const saved = new FormData(form);
+  const isDirty = () => [...new FormData(form).entries()].some(([k, v]) => saved.get(k) !== v);
+  form.addEventListener('input', () => { updateMeter(form); profileDirty = isDirty(); });
+  form.addEventListener('change', () => { updateMeter(form); profileDirty = isDirty(); });
+  updateMeter(form);
+  form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const btn = ev.target.querySelector('button[type="submit"]');
     btn.disabled = true;
-    btn.textContent = 'Saving...';
+    btn.textContent = 'Saving…';
     const body = Object.fromEntries(new FormData(ev.target).entries());
     try {
       const res = await fetch('/alumni/profile', {
@@ -396,6 +501,8 @@ function renderProfile(p) {
       });
       if (!res.ok) throw new Error(await res.text());
       jobsLoaded = false; // college or program may have changed, so refresh job matches
+      for (const [k, v] of new FormData(ev.target).entries()) saved.set(k, v);
+      profileDirty = false;
       showFlash('Profile saved.');
     } catch (err) {
       showFlash(err.message || 'Could not save your profile. Try again.', 'error');
@@ -405,6 +512,22 @@ function renderProfile(p) {
     }
   });
 }
+
+// Completeness meter: counts the fields that help Alumni Affairs reach you
+const METER_FIELDS = [['first_name', 'first name'], ['last_name', 'last name'], ['batch_year', 'batch year'], ['college', 'college'],
+  ['program', 'program'], ['email', 'email'], ['contact_number', 'contact number'], ['address', 'address']];
+function updateMeter(form) {
+  const missing = METER_FIELDS.filter(([k]) => !String(form.elements[k] ? form.elements[k].value : '').trim());
+  const pct = Math.round((METER_FIELDS.length - missing.length) / METER_FIELDS.length * 100);
+  document.getElementById('pfMeterBar').style.width = pct + '%';
+  document.getElementById('pfMeterLabel').textContent = 'Profile ' + pct + '% complete';
+  document.getElementById('pfMeterHint').textContent = missing.length
+    ? 'Add your ' + missing.slice(0, 2).map(m => m[1]).join(' and ') + (missing.length > 2 ? ' and ' + (missing.length - 2) + ' more' : '')
+    : 'Everything Alumni Affairs needs is here.';
+}
+// Warn before leaving the page with unsaved profile edits
+let profileDirty = false;
+window.addEventListener('beforeunload', (ev) => { if (profileDirty) { ev.preventDefault(); ev.returnValue = ''; } });
 
 // --- Directory opt-in toggle ---
 async function toggleOptIn(checked) {
@@ -425,6 +548,57 @@ async function toggleOptIn(checked) {
 
 // --- Privacy settings ---
 const PRIVACY_FIELDS = ['batch_year', 'college', 'program', 'email', 'contact_number'];
+let savedPrivacy = null; // the settings last saved on the server, to flag unsaved changes
+
+// "How other alumni see you": your own card, built from your profile and the boxes as they are now
+function renderPrivacyPreview() {
+  const el = document.getElementById('privPreview');
+  const p = currentProfile;
+  if (!el || !p) return;
+  const listed = document.getElementById('optInToggle').checked;
+  const show = {};
+  PRIVACY_FIELDS.forEach(f => { show[f] = document.getElementById('priv-' + f).checked; });
+  const unsaved = savedPrivacy && PRIVACY_FIELDS.some(f => show[f] !== !!savedPrivacy[f]);
+  const name = [p.first_name, p.last_name].filter(Boolean).join(' ');
+  const line = (label, value, on) => `<div class="profile-row"><span class="lbl">${label}</span><span>${
+    on && value ? escapeHtml(value) : '<span class="hiddenval"><svg class="icon icon--sm" aria-hidden="true"><use href="/img/icons.svg#eye-off"/></svg>' + (value ? 'Hidden' : 'Not on your profile') + '</span>'}</span></div>`;
+  el.innerHTML = `
+    <div class="privacy-preview-head">
+      <strong>How other alumni see you</strong>
+      ${unsaved ? '<span class="badge pending">Not saved yet</span>' : ''}
+    </div>
+    ${!listed ? '<p class="small">You are hidden. Other alumni cannot find you, not even your name.</p>' : `
+    <div class="dir-card is-preview" aria-hidden="true">
+      <span class="avatar">${escapeHtml(initials(p.first_name, p.last_name))}</span>
+      <span class="dir-main">
+        <span class="dir-name tc-block">${escapeHtml(name)}</span>
+        ${show.program && p.program ? `<span class="dir-meta tc-block">${escapeHtml(p.program)}</span>` : ''}
+        ${show.college && p.college ? `<span class="dir-tags"><span class="tag chip-college">${escapeHtml(p.college)}</span></span>` : ''}
+      </span>
+      ${show.batch_year && p.batch_year
+        ? `<span class="medallion medallion--sm">${escapeHtml(p.batch_year)}</span>`
+        : '<span class="medallion medallion--sm is-hidden"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#eye-off"/></svg></span>'}
+    </div>
+    <div class="privacy-preview-rows">
+      ${line('Batch year', p.batch_year, show.batch_year)}
+      ${line('College', p.college, show.college)}
+      ${line('Program', p.program, show.program)}
+      ${line('Email', p.email, show.email)}
+      ${line('Contact number', p.contact_number, show.contact_number)}
+      ${line('Address', p.address, false)}
+    </div>`}`;
+}
+PRIVACY_FIELDS.forEach(f => document.getElementById('priv-' + f).addEventListener('change', renderPrivacyPreview));
+document.getElementById('optInToggle').addEventListener('change', renderPrivacyPreview);
+
+// From the profile tab: jump to the preview
+function showMyPreview() {
+  switchTab('directory');
+  const box = document.getElementById('privacyBox');
+  box.scrollIntoView({ block: 'start' });
+  const head = box.querySelector('strong');
+  if (head) { head.setAttribute('tabindex', '-1'); head.focus(); }
+}
 
 function syncPrivacyState(listed) {
   document.getElementById('privacyBox').classList.toggle('disabled', !listed);
@@ -436,7 +610,9 @@ async function loadPrivacy() {
     PRIVACY_FIELDS.forEach(f => {
       document.getElementById('priv-' + f).checked = !!data.fields[f];
     });
+    savedPrivacy = Object.assign({}, data.fields);
     syncPrivacyState(data.show_in_directory);
+    renderPrivacyPreview();
   } catch {
     showFlash('Could not load your privacy settings.', 'error');
   }
@@ -447,13 +623,15 @@ async function savePrivacy() {
   const fields = {};
   PRIVACY_FIELDS.forEach(f => { fields[f] = document.getElementById('priv-' + f).checked; });
   btn.disabled = true;
-  btn.textContent = 'Saving...';
+  btn.textContent = 'Saving…';
   try {
     const res = await fetch('/alumni/privacy', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ fields })
     });
     if (!res.ok) throw new Error(await res.text());
+    savedPrivacy = fields;
+    renderPrivacyPreview();
     showFlash('Privacy settings saved.');
     loadDirectory();
   } catch (err) {
@@ -465,9 +643,61 @@ async function savePrivacy() {
 }
 
 // --- Directory load & search ---
+// The server already hides fields each owner chose not to share. This code only
+// lays out what came back; it never tries to fill in a hidden field.
+let dirRows = [];
+let dirDecade = '';
+let dirTotalShown = false;
+let dirShown = [];      // the rows on screen, in their sorted order (the drawer steps through these)
+let dirOpenIndex = -1;  // which of them the drawer shows
+
+// Filters live in the address bar, so a reload, the Back button or a shared link keeps them
+function writeDirState() {
+  const p = new URLSearchParams();
+  const q = document.getElementById('dirSearch').value.trim();
+  const college = document.getElementById('dirCollege').value;
+  const batch = document.getElementById('dirBatch').value.trim();
+  const sort = document.getElementById('dirSort').value;
+  if (q) p.set('q', q);
+  if (college) p.set('college', college);
+  if (batch) p.set('batch', batch);
+  if (dirDecade) p.set('decade', dirDecade);
+  if (sort && sort !== 'name') p.set('sort', sort);
+  if (document.getElementById('directoryList').classList.contains('is-list')) p.set('view', 'list');
+  const qs = p.toString();
+  history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+}
+function readDirState() {
+  const p = new URLSearchParams(location.search);
+  if (p.get('q')) document.getElementById('dirSearch').value = p.get('q').slice(0, 100);
+  if (p.get('batch') && /^\d{4}$/.test(p.get('batch'))) document.getElementById('dirBatch').value = p.get('batch');
+  if (p.get('decade') && /^\d{4}$/.test(p.get('decade'))) dirDecade = Number(p.get('decade'));
+  if (['batch_desc', 'batch_asc'].includes(p.get('sort'))) document.getElementById('dirSort').value = p.get('sort');
+  return p;
+}
+
 function searchDirectory() {
   clearTimeout(dirDebounce);
-  dirDebounce = setTimeout(loadDirectory, 300);
+  dirDebounce = setTimeout(loadDirectory, 250);
+}
+
+function dirFiltersActive() {
+  return !!(document.getElementById('dirSearch').value.trim() ||
+    document.getElementById('dirBatch').value.trim() ||
+    document.getElementById('dirCollege').value || dirDecade);
+}
+
+function clearDirFilters() {
+  document.getElementById('dirSearch').value = '';
+  document.getElementById('dirBatch').value = '';
+  document.getElementById('dirCollege').value = '';
+  dirDecade = '';
+  loadDirectory();
+  document.getElementById('dirSearch').focus();
+}
+
+function dirSkeleton() {
+  return Array.from({ length: 6 }, () => '<div class="tc-skeleton"></div>').join('');
 }
 
 async function loadDirectory() {
@@ -476,64 +706,167 @@ async function loadDirectory() {
   const college = document.getElementById('dirCollege').value.trim();
   const el = document.getElementById('directoryList');
   const countEl = document.getElementById('dirCount');
-  el.innerHTML = '<div class="empty">Loading...</div>';
+  el.setAttribute('aria-busy', 'true');
+  el.innerHTML = dirSkeleton();
   try {
     const params = new URLSearchParams();
     if (q) params.set('q', q);
     if (batch) params.set('batch_year', batch);
     if (college) params.set('college', college);
     const qs = params.toString();
-    const rows = await loadJson('/alumni/directory' + (qs ? '?' + qs : ''));
-    countEl.textContent = rows.length + (rows.length === 1 ? ' alumnus found' : ' alumni found');
-    countEl.classList.remove('hidden');
-    if (!rows.length) {
-      el.innerHTML = '<div class="empty">No alumni found' + (q ? ' matching "' + escapeHtml(q) + '"' : '') + '. Try a different search.</div>';
-      return;
+    dirRows = await loadJson('/alumni/directory' + (qs ? '?' + qs : ''));
+    // The unfiltered list gives the headline count for the band
+    if (!qs) {
+      document.getElementById('dirTotal').textContent = dirRows.length.toLocaleString() +
+        (dirRows.length === 1 ? ' verified alumnus chose to be listed' : ' verified alumni chose to be listed');
+      dirTotalShown = true;
     }
-    el.innerHTML = rows.map(r => {
-      const meta = [
-        r.batch_year ? 'Batch ' + r.batch_year : '',
-        r.college || '',
-        r.program || ''
-      ].filter(Boolean).map(escapeHtml).join(' &middot; ');
-      return `
-      <div class="dir-card" role="button" tabindex="0"
-           onclick="viewAlumni(${r.id})"
-           onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();viewAlumni(${r.id})}">
-        <span class="avatar" aria-hidden="true">${escapeHtml(initials(r.first_name, r.last_name))}</span>
-        <div class="dir-main">
-          <div class="dir-name">${escapeHtml(r.first_name || '')} ${escapeHtml(r.last_name || '')}</div>
-          <div class="dir-meta">${meta}</div>
-        </div>
-        <span class="small">View profile</span>
-      </div>`;
-    }).join('');
+    renderDecades();
+    renderDirectory();
   } catch (err) {
-    el.innerHTML = '<div class="empty">' +
-      (err.message && err.message.indexOf('verified') !== -1
-        ? 'Only verified alumni can browse the directory. You will get access once Alumni Affairs approves your registration.'
-        : 'Could not load the directory. Try again in a moment.') + '</div>';
+    const notVerified = err.message && err.message.indexOf('verified') !== -1;
+    el.innerHTML = notVerified
+      ? '<div class="tc-empty"><span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#lock"/></svg></span><strong>Available after verification</strong>You can browse the directory once Alumni Affairs approves your registration.</div>'
+      : '<div class="tc-empty"><span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#alert"/></svg></span><strong>Could not load the directory</strong>Check your connection, then try again.<br><button type="button" class="button secondary btn-small" onclick="loadDirectory()">Try again</button></div>';
     countEl.classList.add('hidden');
+    document.getElementById('dirDecades').innerHTML = '';
+  } finally {
+    el.removeAttribute('aria-busy');
   }
 }
 
-// --- View another alumnus profile ---
+// Decade rail: built from the batch years people chose to share
+function renderDecades() {
+  const counts = {};
+  dirRows.forEach(r => { if (r.batch_year) { const d = Math.floor(r.batch_year / 10) * 10; counts[d] = (counts[d] || 0) + 1; } });
+  const decades = Object.keys(counts).map(Number).sort((a, b) => a - b);
+  if (dirDecade && !counts[dirDecade]) dirDecade = '';
+  const rail = document.getElementById('dirDecades');
+  if (!decades.length) { rail.innerHTML = ''; return; }
+  const chip = (val, label, n) =>
+    `<li><button type="button" class="decade-chip" data-decade="${val}" aria-pressed="${String(dirDecade) === String(val)}">${label}<span class="count">${n}</span></button></li>`;
+  const myBatch = currentProfile && currentProfile.batch_year;
+  const mine = myBatch
+    ? `<li><button type="button" class="decade-chip mine" data-my-batch="${Number(myBatch)}" aria-pressed="${document.getElementById('dirBatch').value === String(myBatch)}">My batch, ${Number(myBatch)}</button></li><li class="rail-line" aria-hidden="true"></li>`
+    : '';
+  rail.innerHTML = mine + chip('', 'All', dirRows.length) +
+    decades.map(d => chip(d, d + 's', counts[d])).join('');
+}
+
+document.getElementById('dirDecades').addEventListener('click', (e) => {
+  const b = e.target.closest('.decade-chip');
+  if (!b) return;
+  if (b.dataset.myBatch) {
+    // One tap shows your own batch; a second tap clears it
+    const input = document.getElementById('dirBatch');
+    input.value = input.value === b.dataset.myBatch ? '' : b.dataset.myBatch;
+    dirDecade = '';
+    loadDirectory();
+    return;
+  }
+  dirDecade = b.dataset.decade ? Number(b.dataset.decade) : '';
+  renderDecades();
+  renderDirectory();
+});
+
+function renderDirectory() {
+  const el = document.getElementById('directoryList');
+  const countEl = document.getElementById('dirCount');
+  const sort = document.getElementById('dirSort').value;
+  let rows = dirRows.filter(r => !dirDecade || (r.batch_year && Math.floor(r.batch_year / 10) * 10 === dirDecade));
+  const byName = (a, b) => ((a.last_name || '') + ' ' + (a.first_name || '')).localeCompare((b.last_name || '') + ' ' + (b.first_name || ''));
+  if (sort === 'batch_desc') rows = rows.slice().sort((a, b) => (b.batch_year || 0) - (a.batch_year || 0) || byName(a, b));
+  else if (sort === 'batch_asc') rows = rows.slice().sort((a, b) => (a.batch_year || 9999) - (b.batch_year || 9999) || byName(a, b));
+  else rows = rows.slice().sort(byName);
+
+  dirShown = rows;
+  writeDirState();
+  countEl.textContent = 'Showing ' + rows.length + (rows.length === 1 ? ' alumnus' : ' alumni');
+  countEl.classList.remove('hidden');
+  document.getElementById('dirClear').classList.toggle('hidden', !dirFiltersActive());
+
+  if (!rows.length) {
+    el.innerHTML = '<div class="tc-empty"><span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#search"/></svg></span><strong>No alumni match these filters</strong>Try a different name, college or decade.' +
+      (dirFiltersActive() ? '<br><button type="button" class="button secondary btn-small" onclick="clearDirFilters()">Clear filters</button>' : '') + '</div>';
+    return;
+  }
+  el.innerHTML = rows.map(r => {
+    const name = [r.first_name, r.last_name].filter(Boolean).join(' ');
+    const medal = r.batch_year
+      ? `<span class="medallion medallion--sm" title="Batch ${escapeHtml(r.batch_year)}"><span class="sr-only">Batch </span>${escapeHtml(r.batch_year)}</span>`
+      : '<span class="medallion medallion--sm is-hidden" title="Batch not shared"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#eye-off"/></svg><span class="sr-only">Batch not shared</span></span>';
+    return `
+      <button type="button" class="dir-card" data-id="${Number(r.id)}">
+        <span class="avatar" aria-hidden="true">${escapeHtml(initials(r.first_name, r.last_name))}</span>
+        <span class="dir-main">
+          <span class="dir-name tc-block">${escapeHtml(name)}</span>
+          ${r.program ? `<span class="dir-meta tc-block">${escapeHtml(r.program)}</span>` : ''}
+          ${r.college ? `<span class="dir-tags"><span class="tag chip-college">${escapeHtml(r.college)}</span></span>` : ''}
+        </span>
+        ${medal}
+        <span class="dir-foot">
+          <span class="seal"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#badge-check"/></svg>Verified</span>
+          <span class="go"><span>View profile</span><svg class="icon icon--sm" aria-hidden="true"><use href="/img/icons.svg#arrow-right"/></svg></span>
+        </span>
+      </button>`;
+  }).join('');
+}
+
+document.getElementById('directoryList').addEventListener('click', (e) => {
+  const card = e.target.closest('.dir-card');
+  if (card) { dirOpenIndex = dirShown.findIndex(r => String(r.id) === card.dataset.id); viewAlumni(card.dataset.id); }
+});
+
+// Grid or list, remembered for this browser tab only
+function setDirView(view) {
+  const list = view === 'list';
+  document.getElementById('directoryList').classList.toggle('is-list', list);
+  document.getElementById('dirViewGrid').setAttribute('aria-pressed', String(!list));
+  document.getElementById('dirViewList').setAttribute('aria-pressed', String(list));
+  try { sessionStorage.setItem('tc-dir-view', list ? 'list' : 'grid'); } catch (e) { /* storage blocked: fine */ }
+  if (dirShown.length) writeDirState();
+}
+document.getElementById('dirCollege').innerHTML = optionsHtml(COLLEGES, '', 'All colleges');
+(function () {
+  const p = readDirState();
+  if (p.get('college') && COLLEGES.includes(p.get('college'))) document.getElementById('dirCollege').value = p.get('college');
+  let view = p.get('view');
+  if (!view) { try { view = sessionStorage.getItem('tc-dir-view'); } catch (e) { view = null; } }
+  setDirView(view === 'list' ? 'list' : 'grid');
+})();
+
+// "/" jumps to the directory search from anywhere on the dashboard (not while typing)
+document.addEventListener('keydown', (e) => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if (t.closest('input, textarea, select, [contenteditable="true"]')) return;
+  if (document.querySelector('.modal-backdrop:not(.hidden)')) return;
+  e.preventDefault();
+  if (currentTab !== 'directory') switchTab('directory');
+  document.getElementById('dirSearch').focus();
+});
+
+// --- View another alumnus profile (drawer) ---
 async function viewAlumni(id) {
   try {
-    const p = await loadJson('/alumni/directory/' + id);
-    document.getElementById('pmName').textContent = (p.first_name || '') + ' ' + (p.last_name || '');
-    const row = (label, key, value) => {
-      const shown = value !== undefined && value !== null && value !== '';
-      return `<div class="profile-row"><span class="lbl">${label}</span>` +
-        (shown ? escapeHtml(value) : '<span class="hiddenval">Not shared</span>') + '</div>';
-    };
+    const p = await loadJson('/alumni/directory/' + encodeURIComponent(id));
+    document.getElementById('pmName').textContent = [p.first_name, p.last_name].filter(Boolean).join(' ');
+    document.getElementById('pmMedal').innerHTML = p.batch_year
+      ? `<span class="medallion medallion--lg"><span class="sr-only">Batch </span>${escapeHtml(p.batch_year)}</span>`
+      : '<span class="medallion medallion--lg"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#graduation-cap"/></svg></span>';
+    const shown = (v) => v !== undefined && v !== null && v !== '';
+    const hidden = '<span class="hiddenval"><svg class="icon icon--sm" aria-hidden="true"><use href="/img/icons.svg#eye-off"/></svg>Not shared</span>';
+    const row = (label, value, link) => `<div class="profile-row"><span class="lbl">${label}</span><span>` +
+      (shown(value) ? (link ? `<a href="${link}${escapeHtml(value)}">${escapeHtml(value)}</a>` : escapeHtml(value)) : hidden) + '</span></div>';
     document.getElementById('pmBody').innerHTML =
-      row('Batch year', 'batch_year', p.batch_year) +
-      row('College', 'college', p.college) +
-      row('Program', 'program', p.program) +
-      row('Email', 'email', p.email) +
-      row('Contact number', 'contact_number', p.contact_number);
-    openModal(document.getElementById('profileModal'), document.querySelector('#profileModal .modal-close'));
+      row('Batch year', p.batch_year) +
+      row('College', p.college) +
+      row('Program', p.program) +
+      row('Email', p.email, 'mailto:') +
+      row('Contact number', p.contact_number, 'tel:');
+    updateSheetNav();
+    const modal = document.getElementById('profileModal');
+    if (modal.classList.contains('hidden')) openModal(modal, document.querySelector('#profileModal .modal-close'));
   } catch (err) {
     showFlash(err.message || 'This profile is no longer available.', 'error');
     loadDirectory();
@@ -542,11 +875,33 @@ async function viewAlumni(id) {
 
 function closeProfileModal() { closeModalEl(document.getElementById('profileModal')); }
 
+// Previous and next in the drawer follow the order of the results on screen
+function updateSheetNav() {
+  const total = dirShown.length;
+  const has = dirOpenIndex >= 0 && total > 1;
+  document.getElementById('pmNav').hidden = !has;
+  if (!has) return;
+  document.getElementById('pmPos').textContent = (dirOpenIndex + 1) + ' of ' + total;
+  document.getElementById('pmPrev').disabled = dirOpenIndex === 0;
+  document.getElementById('pmNext').disabled = dirOpenIndex === total - 1;
+}
+function stepProfile(delta) {
+  const i = dirOpenIndex + delta;
+  if (i < 0 || i >= dirShown.length) return;
+  dirOpenIndex = i;
+  viewAlumni(dirShown[i].id);
+}
+document.getElementById('profileModal').addEventListener('keydown', (e) => {
+  if (e.target.closest('input, textarea, select')) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); stepProfile(1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); stepProfile(-1); }
+});
+
 // --- Job offers ---
 async function loadJobs() {
   if (jobsLoaded) return;
   const el = document.getElementById('jobList');
-  el.innerHTML = '<div class="empty">Loading job offers...</div>';
+  el.innerHTML = '<div class="empty">Loading job offers…</div>';
   try {
     jobsCache = await loadJson('/alumni/job-offers');
     jobsLoaded = true;
@@ -559,42 +914,133 @@ async function loadJobs() {
   }
 }
 
+// Saved jobs stay on this device only; nothing new is stored on the server
+const SAVED_KEY = 'tc-saved-jobs';
+let jobFilter = '';
+function savedJobs() { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch (e) { return []; } }
+function jobKey(j) { return String(j.id != null ? j.id : (j.job_title || '') + '|' + (j.company_name || '')); }
+function toggleSaved(key) {
+  const list = savedJobs();
+  const i = list.indexOf(key);
+  if (i >= 0) list.splice(i, 1); else list.push(key);
+  try { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); } catch (e) { /* storage blocked */ }
+  renderJobs();
+}
+// Days left before a YYYY-MM-DD deadline, counted in Philippine time
+function daysLeft(deadline) {
+  if (!deadline) return null;
+  const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Manila' }));
+  today.setHours(0, 0, 0, 0);
+  const end = new Date(String(deadline).slice(0, 10) + 'T00:00:00');
+  return Math.round((end - today) / 86400000);
+}
+async function copyText(text, label) {
+  try { await navigator.clipboard.writeText(text); notify(label + ' copied.'); }
+  catch (e) { notify('Could not copy. Select the text and copy it instead.', 'error'); }
+}
+
 function renderJobs() {
   const el = document.getElementById('jobList');
   const needle = document.getElementById('jobSearch').value.trim().toLowerCase();
-  const rows = jobsCache.filter(j =>
-    !needle || [j.job_title, j.company_name, j.location].join(' ').toLowerCase().includes(needle)
+  const sort = document.getElementById('jobSort').value;
+  const saved = savedJobs();
+
+  // The chips come from the offers themselves: their types, plus Saved
+  const types = [...new Set(jobsCache.map(j => j.employment_type).filter(Boolean))];
+  const chip = (val, label, n) => `<li><button type="button" class="decade-chip" data-job-filter="${escapeHtml(val)}" aria-pressed="${jobFilter === val}">${escapeHtml(label)}<span class="count">${n}</span></button></li>`;
+  document.getElementById('jobChips').innerHTML = jobsCache.length
+    ? chip('', 'All', jobsCache.length) +
+      types.map(t => chip('type:' + t, t, jobsCache.filter(j => j.employment_type === t).length)).join('') +
+      chip('saved', 'Saved', jobsCache.filter(j => saved.includes(jobKey(j))).length)
+    : '';
+
+  let rows = jobsCache.filter(j =>
+    (!needle || [j.job_title, j.company_name, j.location].join(' ').toLowerCase().includes(needle)) &&
+    (!jobFilter || (jobFilter === 'saved' ? saved.includes(jobKey(j)) : 'type:' + j.employment_type === jobFilter))
   );
+  if (sort === 'deadline') {
+    rows = rows.slice().sort((a, b) => {
+      const da = daysLeft(a.application_deadline), db = daysLeft(b.application_deadline);
+      return (da == null ? 9e9 : da) - (db == null ? 9e9 : db);
+    });
+  }
+  document.getElementById('jobCount').textContent = jobsCache.length ? 'Showing ' + rows.length + ' of ' + jobsCache.length + ' offers' : '';
+
   if (!rows.length) {
-    el.innerHTML = '<div class="empty">' +
-      (jobsCache.length ? 'No job offers match your filter.' : 'No job offers for you right now. New openings appear here as Alumni Affairs posts them.') + '</div>';
+    el.innerHTML = '<div class="tc-empty"><strong>' +
+      (jobFilter === 'saved' && !saved.length ? 'No saved offers yet' : jobsCache.length ? 'No job offers match' : 'No job offers for you right now') + '</strong>' +
+      (jobFilter === 'saved' && !saved.length ? 'Select Save on an offer to keep it here.' : jobsCache.length ? 'Try another word or filter.' : 'New openings appear here as Alumni Affairs posts them.') + '</div>';
     return;
   }
+  const me = currentProfile || {};
   el.innerHTML = rows.map(j => {
+    const key = jobKey(j);
+    const isSaved = saved.includes(key);
+    const left = daysLeft(j.application_deadline);
+    const closing = left == null ? '' : left < 0 ? '<span class="badge rejected">Closed</span>'
+      : left <= 7 ? `<span class="badge pending">${left === 0 ? 'Closes today' : 'Closes in ' + left + (left === 1 ? ' day' : ' days')}</span>` : '';
     const meta = [j.location, j.employment_type, j.salary_range,
       j.application_deadline ? 'Apply by ' + j.application_deadline : null]
-      .filter(Boolean).map(escapeHtml).join(' &middot; ');
-    const targets = [...(j.target_colleges || []), ...(j.target_programs || [])];
+      .filter(Boolean).map(escapeHtml).join(', ');
+    const tc = j.target_colleges || [], tp = j.target_programs || [];
+    // Why this offer is here: open to everyone, or matched to the profile
+    const why = !tc.length && !tp.length ? 'Open to all alumni'
+      : tp.includes(me.program) ? 'Open to ' + me.program
+      : tc.includes(me.college) ? 'Open to ' + me.college
+      : 'Open to ' + [...tc, ...tp].slice(0, 2).join(', ');
+    const contacts = [
+      j.contact_email ? `<span class="copy-row"><span>${escapeHtml(j.contact_email)}</span><button type="button" class="link-button" data-copy="${escapeHtml(j.contact_email)}" data-copy-label="Email">Copy<span class="sr-only"> email</span></button></span>` : '',
+      j.contact_numbers ? `<span class="copy-row"><span>${escapeHtml(j.contact_numbers)}</span><button type="button" class="link-button" data-copy="${escapeHtml(j.contact_numbers)}" data-copy-label="Number">Copy<span class="sr-only"> number</span></button></span>` : ''
+    ].join('');
     return `
     <details class="job-card">
       <summary>
-        <div class="job-title">${escapeHtml(j.job_title)}</div>
+        <div class="job-title">${escapeHtml(j.job_title)} ${closing}</div>
         <div class="job-company">${escapeHtml(j.company_name)}</div>
         <div class="job-meta">${meta}</div>
+        <div class="job-why"><svg class="icon icon--sm" aria-hidden="true"><use href="/img/icons.svg#info"/></svg>${escapeHtml(why)}</div>
       </summary>
       <div class="job-body">
         ${j.description ? `<div class="sec"><strong>Description</strong>${escapeHtml(j.description)}</div>` : ''}
         <div class="sec"><strong>Requirements</strong>${escapeHtml(j.requirements)}</div>
         <div class="sec"><strong>Qualifications</strong>${escapeHtml(j.qualifications)}</div>
-        <div class="sec"><strong>Contact for inquiries</strong>${escapeHtml(j.contact_numbers)}${j.contact_email ? '<br>' + escapeHtml(j.contact_email) : ''}</div>
-        ${targets.length ? `<div>${targets.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
-        <div class="small">Posted ${new Date(j.created_at).toLocaleDateString()}</div>
+        <div class="sec"><strong>Contact for inquiries</strong>${contacts || 'Not given'}</div>
+        <div class="tc-actions">
+          <button type="button" class="button secondary btn-small" data-save="${escapeHtml(key)}" aria-pressed="${isSaved}">
+            <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#${isSaved ? 'check' : 'plus'}"/></svg>${isSaved ? 'Saved' : 'Save'}<span class="sr-only"> ${escapeHtml(j.job_title)}</span>
+          </button>
+          <span class="small">Posted ${new Date(j.created_at).toLocaleDateString('en-PH', { dateStyle: 'medium' })}</span>
+        </div>
       </div>
     </details>`;
   }).join('');
 }
 
+document.getElementById('jobChips').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-job-filter]');
+  if (!b) return;
+  jobFilter = b.dataset.jobFilter;
+  renderJobs();
+});
+document.getElementById('jobList').addEventListener('click', (e) => {
+  const save = e.target.closest('[data-save]');
+  if (save) { const open = save.closest('details'); toggleSaved(save.dataset.save); if (open) reopenJob(save.dataset.save); return; }
+  const copy = e.target.closest('[data-copy]');
+  if (copy) copyText(copy.dataset.copy, copy.dataset.copyLabel);
+});
+// After re-rendering, keep the offer someone was reading open
+function reopenJob(key) {
+  const btn = document.querySelector('#jobList [data-save="' + CSS.escape(key) + '"]');
+  if (btn) { btn.closest('details').open = true; btn.focus(); }
+}
+
 init();
+
+// Links like /alumni/dashboard#directory switch tabs without a reload
+window.addEventListener('hashchange', () => {
+  const h = location.hash.slice(1);
+  if (TABS.includes(h)) switchTab(h);
+});
 
 // Open the tab named in the URL (so Cancel / reload keeps your place)
 (function () {

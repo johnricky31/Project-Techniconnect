@@ -36,7 +36,7 @@ const likeExact = (s) => String(s || '').replace(/[%_\\]/g, '\\$&');
 // ---------- validation shared by "create one" and "import" ----------
 function validateRecord(r) {
   const out = {
-    student_id: String(r.student_id || '').trim(),
+    student_id: H.formatStudentId(r.student_id),
     first_name: String(r.first_name || '').trim(),
     middle_name: String(r.middle_name || '').trim() || null,
     last_name: String(r.last_name || '').trim(),
@@ -48,10 +48,12 @@ function validateRecord(r) {
     contact_number: String(r.contact_number || '').trim() || null,
     also_known_as: H.toList(r.also_known_as)
   };
-  if (!out.student_id) return { error: 'Student ID is required.' };
+  if (!String(r.student_id || '').trim()) return { error: 'Student ID is required.' };
+  if (!out.student_id) return { error: 'Student ID must look like 21-1234-567 (year enrolled, 4 digits, 3 digits).' };
   if (!out.first_name || !out.last_name) return { error: 'First name and last name (as during or before graduation) are required.' };
   if (!Number.isInteger(out.batch_year) || out.batch_year < 1950 || out.batch_year > 2100) return { error: 'Batch year must be between 1950 and 2100.' };
   if (!out.program) return { error: 'Program is required.' };
+  if (!H.studentIdFitsBatch(out.student_id, out.batch_year)) return { error: 'The first 2 digits of the student ID (year enrolled) do not fit the batch year.' };
   if (!H.isIsoDate(out.birthdate)) return { error: 'Birthdate must be in YYYY-MM-DD format.' };
   if (out.birthdate < '1900-01-01' || out.birthdate > new Date().toISOString().slice(0, 10)) return { error: 'Birthdate is not realistic.' };
   if (out.email && !H.isEmail(out.email)) return { error: 'Email format is invalid.' };
@@ -146,7 +148,7 @@ const csvUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 
 router.get('/import-template', (req, res) => {
   res.type('text/csv').attachment('graduate-records-template.csv').send(
     'student_id,first_name,middle_name,last_name,batch_year,college,program,birthdate,email,contact_number,also_known_as\n' +
-    '2005-0123,Maria,Santos,Dela Cruz,2009,College of Engineering and Architecture,BS Computer Engineering,1987-04-23,maria@example.com,09171234567,"Maria S. Reyes"\n'
+    '05-0123-456,Maria,Santos,Dela Cruz,2009,College of Engineering and Architecture,BS Computer Engineering,1987-04-23,maria@example.com,09171234567,"Maria S. Reyes"\n'
   );
 });
 
@@ -172,7 +174,7 @@ router.post('/import', (req, res, next) => csvUpload.single('file')(req, res, (e
     const obj = {};
     headers.forEach((h, idx) => { obj[h] = cells[idx]; });
     const v = validateRecord(obj);
-    if (v.error) return rejected.push({ line, student_id: obj.student_id || '', reason: v.error });
+    if (v.error) return rejected.push({ line, student_id: String(obj.student_id || ''), reason: v.error });
     const key = dupKey(v.value);
     if (seen.has(key)) return rejected.push({ line, student_id: v.value.student_id, reason: 'Duplicate inside this file.' });
     seen.add(key);
@@ -359,7 +361,7 @@ router.post('/:id/revoke', async (req, res) => {
   await supabase.from('users')
     .update({ is_active: false, email: 'revoked-' + p.user_id + '-' + Date.now() + '@revoked.invalid' }).eq('id', p.user_id);
   const { error } = await supabase.from('alumni_profiles').update({
-    user_id: null, claim_status: 'unclaimed', is_verified: false,
+    user_id: null, claim_status: 'unclaimed', is_verified: false, alumni_number: null,
     show_in_directory: false, allow_chat: false, allow_entry_tracking: false
   }).eq('id', p.id);
   if (error) return res.status(500).json({ error: 'Could not unlink the record.' });

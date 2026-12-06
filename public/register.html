@@ -3,38 +3,57 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#7a1219">
-<title>Register &mdash; TechniConnect</title>
-<link rel="icon" type="image/png" href="/img/cit-logo.png">
+<meta name="description" content="Register for TechniConnect, the verified CIT-U alumni directory.">
+<meta name="theme-color" content="#3a0509">
+<title>Register | TechniConnect</title>
+<link rel="icon" type="image/png" href="/img/favicon-64.png">
+<link rel="preload" href="/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
+<script src="/js/site.js" defer></script>
 </head>
-<body>
+<body class="app">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="navbar">
   <a class="navbar-brand" href="/">
-    <img src="/img/cit-logo.png" alt="" width="44" height="44" onerror="this.remove()">
-    <span class="brand-text">TechniConnect<small>CIT-U Alumni Platform</small></span>
+    <img src="/img/cit-logo-192.webp" alt="" width="40" height="40">
+    <span class="brand-text">TechniConnect<small>CIT-U Alumni</small></span>
   </a>
-  <nav class="navbar-links" aria-label="Primary">
-    <a href="/">Back to home</a>
+  <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+    <svg class="icon icon-open" aria-hidden="true"><use href="/img/icons.svg#menu"/></svg>
+    <svg class="icon icon-close" aria-hidden="true"><use href="/img/icons.svg#x"/></svg>
+  </button>
+  <nav class="navbar-links" id="site-nav" aria-label="Primary">
+    <a href="/"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#arrow-left"/></svg>Back to home</a>
     <a href="/login" class="button ghost btn-small">Log in</a>
   </nav>
 </header>
 
-<main id="main" class="container">
-  <div class="card form-card">
-    <h1 class="page-title">Alumni registration</h1>
-    <p class="small">Create your alumni account. A government-issued ID is required for verification, and Alumni Affairs staff will review your request. Fields marked <span class="require">*</span> are required.</p>
+<main id="main" class="auth-shell">
+  <div class="register-layout">
+    <aside class="auth-aside">
+      <picture>
+        <source type="image/webp" srcset="/img/diploma-cover-720.webp 720w, /img/diploma-cover-1200.webp 1200w" sizes="(min-width: 1024px) 340px, 100vw">
+        <img src="/img/diploma-cover-720.jpg" alt="" width="720" height="540" decoding="async">
+      </picture>
+      <img class="aside-logo" src="/img/cit-logo-192.webp" alt="" width="56" height="56">
+      <h2>Your diploma got you here. This gets you back in.</h2>
+      <p>About five minutes. Alumni Affairs verifies every account before it is active.</p>
+    </aside>
 
-    <div class="flash error hidden" id="error" role="alert" tabindex="-1"></div>
+    <div class="card">
+      <h1 class="page-title">Alumni registration</h1>
+      <p class="small">A government-issued ID is required. Fields marked <span class="require">*</span> are required. Already in the school files from before TechniConnect? <a href="/claim">Claim your record</a> instead.</p>
 
-    <form id="registerForm" novalidate>
+      <div class="flash error hidden" id="error" role="alert" tabindex="-1"></div>
+
+      <form id="registerForm" novalidate>
       <fieldset>
-        <legend>Account</legend>
+        <legend><span class="legend-num" aria-hidden="true">1</span>Account</legend>
         <div class="form-group">
           <label for="reg-email">Email address <span class="require">*</span></label>
           <input type="email" id="reg-email" name="email" required placeholder="you@gmail.com" autocomplete="email" inputmode="email" aria-describedby="err-email">
-<div class="field-error" id="err-email">Enter a valid email address, like you@gmail.com.</div>
+          <div class="field-error" id="err-email">Enter a valid email address, like you@gmail.com.</div>
         </div>
         <div class="grid-2">
           <div class="form-group">
@@ -57,7 +76,7 @@
       </fieldset>
 
       <fieldset>
-        <legend>Personal details</legend>
+        <legend><span class="legend-num" aria-hidden="true">2</span>Personal details</legend>
         <div class="grid-2">
           <div class="form-group">
             <label for="reg-first">First name <span class="require">*</span></label>
@@ -77,12 +96,12 @@
       </fieldset>
 
       <fieldset>
-        <legend>Alumni details</legend>
-           <div class="form-group">
+        <legend><span class="legend-num" aria-hidden="true">3</span>Alumni details</legend>
+        <div class="form-group">
           <label for="reg-student">Student ID number <span class="require">*</span></label>
-          <input type="text" id="reg-student" name="student_id" required maxlength="30" autocomplete="off" placeholder="e.g. 201234567" aria-describedby="err-student">
-          <p class="hint">Find it on your school ID or diploma.</p>
-          <div class="field-error" id="err-student">Enter your student ID number (letters, numbers and hyphens, at least 4 characters).</div>
+          <input type="text" id="reg-student" name="student_id" required maxlength="11" autocomplete="off" inputmode="numeric" placeholder="e.g. 21-1234-567" aria-describedby="hint-student err-student">
+          <p class="hint" id="hint-student">The ID number you had as a student: year enrolled, 4 digits, 3 digits. Find it on your school ID or diploma.</p>
+          <div class="field-error" id="err-student">Enter your student ID like 21-1234-567.</div>
         </div>
         <div class="grid-2">
           <div class="form-group">
@@ -102,7 +121,7 @@
       </fieldset>
 
       <fieldset>
-        <legend>Contact</legend>
+        <legend><span class="legend-num" aria-hidden="true">4</span>Contact</legend>
         <div class="grid-2">
           <div class="form-group">
             <label for="reg-contact">Contact number</label>
@@ -116,7 +135,7 @@
       </fieldset>
 
       <fieldset>
-        <legend>Verification</legend>
+        <legend><span class="legend-num" aria-hidden="true">5</span>Verification</legend>
         <div class="form-group">
           <label for="reg-id">Government-issued ID document <span class="require">*</span></label>
           <input type="file" id="reg-id" name="id_document" accept=".pdf,.jpg,.jpeg,.png" required aria-describedby="idHint err-file">
@@ -126,15 +145,18 @@
         </div>
       </fieldset>
 
-      <p class="small">By registering, you agree that Alumni Affairs staff can see your details to verify your account. Other alumni see your information only if you turn on directory visibility, and only the fields you choose to share.</p>
+      <p class="flash info">By registering, you agree that Alumni Affairs staff can see your details to verify your account. Other alumni see your information only if you turn on directory visibility, and only the fields you choose to share.</p>
       <button type="submit" class="button primary w-full" id="regBtn">Submit registration</button>
       <p class="small text-center mt-4 mb-0">Already registered? <a href="/login">Log in</a>.</p>
     </form>
+    </div>
   </div>
 </main>
 
 <footer class="site-footer">
-  <p>Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+  <div class="footer-inner">
+    <p><span class="footer-tagline">CIT tops again.</span> Alumni Affairs Office, Cebu Institute of Technology University</p>
+  </div>
 </footer>
 
 <script src="/js/options.js"></script>
@@ -176,7 +198,7 @@ document.getElementById('reg-program').innerHTML = optionsHtml(PROGRAMS, '', 'Se
     confirm: () => $('reg-confirm').value === $('reg-password').value,
     first: () => !!$('reg-first').value.trim(),
     last: () => !!$('reg-last').value.trim(),
-    student: () => /^[A-Za-z0-9-]{4,30}$/.test($('reg-student').value.trim()),
+    student: () => /^\d{2}-?\d{4}-?\d{3}$/.test($('reg-student').value.trim()),
     batch: () => {
       const raw = $('reg-batch').value;
       if (!raw) return true;
@@ -248,7 +270,7 @@ document.getElementById('reg-program').innerHTML = optionsHtml(PROGRAMS, '', 'Se
     }
 
     btn.disabled = true;
-    btn.textContent = 'Submitting...';
+    btn.textContent = 'Submitting…';
 
     // Remove confirm_password before sending: the server does not need it
     const fd = new FormData(e.target);

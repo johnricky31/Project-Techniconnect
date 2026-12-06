@@ -3,6 +3,7 @@ const router = express.Router();
 const multer = require('multer');
 const { createClient } = require('@supabase/supabase-js');
 const bcrypt = require('bcryptjs');
+const H = require('../lib/helpers');
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -27,9 +28,13 @@ const { email, password, first_name, middle_name, last_name, student_id, batch_y
   if (!email || !password || !first_name || !last_name) {
     return res.status(400).send('Email, password, first name, and last name are required.');
   }
-    const studentId = String(student_id || '').trim();
-  if (!/^[A-Za-z0-9-]{4,30}$/.test(studentId)) {
-    return res.status(400).send('Enter a valid student ID number.');
+  // Student ID format: YY-####-### (year enrolled, 4 digits, 3 digits)
+  const studentId = H.formatStudentId(student_id);
+  if (!studentId) {
+    return res.status(400).send('Enter your student ID like 21-1234-567 (year enrolled, 4 digits, 3 digits).');
+  }
+  if (!H.studentIdFitsBatch(studentId, batch_year)) {
+    return res.status(400).send('The first 2 digits of your student ID (year enrolled) do not fit your batch year.');
   }
   if (password.length < 8) {
     return res.status(400).send('Password must be at least 8 characters.');
@@ -109,24 +114,19 @@ const { email, password, first_name, middle_name, last_name, student_id, batch_y
       is_verified: false
     }]);
 
-    if (profileError) {
-    console.error('Profile insert error:', profileError);
+  if (profileError) {
+    console.error('[register] profile insert failed:', profileError.message);
+    // Undo the half-made account so the person can try again (or claim an existing record)
+    // instead of ending up with a login that has no profile.
+    await supabase.from('registration_requests').delete().eq('user_id', newUser.id);
+    await supabase.from('users').delete().eq('id', newUser.id);
+    await supabase.storage.from('id-documents').remove([fileName]);
     if (profileError.code === '23505') {
-      // Same student ID already exists for this program and batch: save the profile without it
-      await supabase.from('alumni_profiles').insert([{
-        user_id: newUser.id,
-        first_name: first_name.trim(),
-        middle_name: middle_name ? middle_name.trim() : null,
-        last_name: last_name.trim(),
-        batch_year: batch_year ? parseInt(batch_year) : null,
-        college: college || null,
-        program: program || null,
-        email: email,
-        contact_number: contact_number || null,
-        address: address || null,
-        is_verified: false
-      }]);
+      // Same student ID, program and batch as a record we already have. Point to the claim flow
+      // without saying whose record it is.
+      return res.status(409).send('We could not finish your registration with these details. If you graduated before TechniConnect, your record may already be here: use "Claim your record" instead, or contact Alumni Affairs.');
     }
+    return res.status(500).send('Failed to save your profile. Please try again.');
   }
 
   res.json({ success: true });

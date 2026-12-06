@@ -83,7 +83,7 @@ router.post('/verification-queue/:id/action', async (req, res) => {
   if (newStatus === 'approved') {
     const { data: existing } = await supabase
       .from('alumni_profiles')
-      .select('id')
+      .select('id, student_id')
       .eq('user_id', request.user_id)
       .limit(1);
 
@@ -94,7 +94,8 @@ router.post('/verification-queue/:id/action', async (req, res) => {
     } else {
       await supabase
         .from('alumni_profiles')
-        .update({ is_verified: true })
+        // the alumni number is the student ID, issued now that the person is verified
+        .update({ is_verified: true, alumni_number: existing[0].student_id })
         .eq('id', existing[0].id);
     }
   }
@@ -387,4 +388,4 @@ router.delete('/job-offers/:id', async (req, res) => {
   res.json({ success: true });
 });
 
-module.exports = router;
+module.exports = router;

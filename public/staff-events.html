@@ -3,37 +3,53 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#7a1219">
-<title>Events &mdash; TechniConnect</title>
-<link rel="icon" type="image/png" href="/img/cit-logo.png">
+<meta name="description" content="Post and manage campus events for CIT-U alumni.">
+<meta name="theme-color" content="#3a0509">
+<title>Staff Events | TechniConnect</title>
+<link rel="icon" type="image/png" href="/img/favicon-64.png">
+<link rel="preload" href="/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/features.css">
+<script src="/js/site.js" defer></script>
 </head>
-<body>
+<body class="app">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="navbar">
-  <div class="navbar-brand">
-    <img src="/img/cit-logo.png" alt="" width="44" height="44" onerror="this.remove()">
+  <a class="navbar-brand" href="/staff/dashboard">
+    <img src="/img/cit-logo-192.webp" alt="" width="40" height="40">
     <span class="brand-text">TechniConnect<small>Alumni Affairs</small></span>
-  </div>
-  <div class="navbar-links">
-    <span class="navbar-user">Staff account</span>
-    <a href="/staff/dashboard" class="button ghost btn-small">Dashboard</a>
-    <a href="/logout" class="button ghost btn-small">Log out</a>
-  </div>
+  </a>
+  <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+    <svg class="icon icon-open" aria-hidden="true"><use href="/img/icons.svg#menu"/></svg>
+    <svg class="icon icon-close" aria-hidden="true"><use href="/img/icons.svg#x"/></svg>
+  </button>
+  <nav class="navbar-links" id="site-nav" aria-label="Staff">
+    <a href="/staff/dashboard"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#home"/></svg>Dashboard</a>
+    <a href="/staff/events" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#calendar"/></svg>Events</a>
+    <a href="/staff/gate"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#qr-code"/></svg>Gate scanner</a>
+    <span class="navbar-user"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#user"/></svg>Staff account</span>
+    <a href="/logout" class="button ghost btn-small"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#log-out"/></svg>Log out</a>
+  </nav>
 </header>
 
 <main id="main" class="container">
-  <h1 class="page-title">Campus Events</h1>
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Campus Events</h1>
+      <p>Post homecomings, talks and reunions. See who registered and manage capacity.</p>
+    </div>
+  </div>
 
   <!-- Create event form -->
   <section class="card" aria-labelledby="createTitle">
-    <h2 class="section-title" id="createTitle">Post a new event</h2>
+    <h2 class="section-title" id="createTitle"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#plus"/></svg>Post a new event</h2>
     <div class="flash error hidden" id="createError" role="alert"></div>
     <form id="createForm" class="mb-4">
       <div class="grid-2">
         <div class="form-group">
           <label for="ev-title">Event title <span class="require">*</span></label>
-          <input type="text" id="ev-title" name="title" required placeholder="e.g. Alumni Homecoming 2025">
+          <input type="text" id="ev-title" name="title" required placeholder="e.g. Alumni Homecoming 2026">
         </div>
         <div class="form-group">
           <label for="ev-date">Event date &amp; time <span class="require">*</span></label>
@@ -60,30 +76,33 @@
         <label for="ev-desc">Description</label>
         <textarea id="ev-desc" name="description" rows="3" placeholder="Describe the event, what to expect, and anything alumni should bring."></textarea>
       </div>
-      <button type="submit" class="button primary btn-small" id="createBtn">Create event</button>
+      <button type="submit" class="button primary" id="createBtn">Create event</button>
     </form>
   </section>
 
-  <!-- Events list -->
+    <!-- Events list -->
   <section class="card" aria-labelledby="eventsTitle">
     <h2 class="section-title" id="eventsTitle">All events</h2>
     <div class="filter-row">
       <input type="search" id="evSearch" class="search-input" aria-label="Filter events" placeholder="Filter by title, location" oninput="renderEvents()">
-      <button class="button ghost btn-small" onclick="loadEvents()">Refresh</button>
+      <button class="button secondary btn-small" onclick="loadEvents()"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#refresh"/></svg>Refresh</button>
     </div>
-    <div id="eventsList"><div class="empty">Loading events...</div></div>
+    <div id="eventsList"><div class="empty">Loading events…</div></div>
   </section>
 </main>
 
 <footer class="site-footer">
-  <p>Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+  <div class="footer-inner">
+    <p><span class="footer-tagline">CIT tops again.</span> Alumni Affairs Office, Cebu Institute of Technology University</p>
+  </div>
 </footer>
+
 
 <!-- Edit event modal -->
 <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editTitle" onclick="if(event.target===this)closeEditModal()">
-  <div class="card" style="max-width:560px;">
+  <div class="card modal-card">
     <button type="button" class="modal-close" aria-label="Close" onclick="closeEditModal()">&times;</button>
-    <h2 class="section-title" id="editTitle" style="margin-top:0;">Edit event</h2>
+    <h2 class="section-title" id="editTitle">Edit event</h2>
     <form id="editForm">
       <input type="hidden" name="id">
       <div class="form-group"><label for="ed-title">Event title <span class="require">*</span></label><input id="ed-title" name="title" required></div>
@@ -96,7 +115,7 @@
         <div class="form-group"><label for="ed-capacity">Capacity</label><input id="ed-capacity" name="capacity" type="number" inputmode="numeric" min="1"></div>
       </div>
       <div class="form-group"><label for="ed-desc">Description</label><textarea id="ed-desc" name="description" rows="3"></textarea></div>
-      <div class="flex-between" style="justify-content:flex-start;">
+      <div class="tc-actions">
         <button type="submit" class="button primary">Save changes</button>
         <button type="button" class="button danger btn-small" onclick="deleteEvent(editingId)">Delete event</button>
         <button type="button" class="button ghost" onclick="closeEditModal()">Cancel</button>
@@ -107,11 +126,14 @@
 
 <!-- Registrations modal -->
 <div id="regModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="regTitle" onclick="if(event.target===this)closeRegModal()">
-  <div class="card" style="max-width:640px;">
+  <div class="card modal-card wide">
     <button type="button" class="modal-close" aria-label="Close" onclick="closeRegModal()">&times;</button>
-    <h2 class="section-title" id="regTitle" style="margin-top:0;">Registrations</h2>
-    <div id="regList"><div class="empty">Loading registrations...</div></div>
-    <button type="button" class="button ghost btn-small" style="margin-top:var(--s3)" onclick="closeRegModal()">Close</button>
+    <h2 class="section-title" id="regTitle">Registrations</h2>
+    <div id="regList"><div class="empty">Loading registrations…</div></div>
+    <div class="modal-actions">
+      <button type="button" class="button secondary btn-small" id="regCsv" hidden>Download CSV</button>
+      <button type="button" class="button ghost btn-small" onclick="closeRegModal()">Close</button>
+    </div>
   </div>
 </div>
 
@@ -135,7 +157,7 @@ async function fetchJson(path, opts) {
 // --- Load events ---
 async function loadEvents() {
   const el = document.getElementById('eventsList');
-  el.innerHTML = '<div class="empty">Loading...</div>';
+  el.innerHTML = '<div class="empty">Loading…</div>';
   try {
     eventsCache = await loadJson('/events/');
     renderEvents();
@@ -171,7 +193,7 @@ function renderEvents() {
             <tr>
               <td>${escapeHtml(e.title || '')}</td>
               <td class="small">${new Date(e.event_date).toLocaleString()}${past ? ' <span class="badge rejected">past</span>' : ''}</td>
-              <td>${escapeHtml(e.location || '—')}</td>
+              <td>${escapeHtml(e.location || 'Not set')}</td>
               <td>${e.capacity ? e.capacity : '&#8734;'}</td>
               <td>${regCount}${full ? ' / full' : ''}</td>
               <td>
@@ -194,7 +216,7 @@ document.getElementById('createForm').addEventListener('submit', async (e) => {
   error.classList.add('hidden');
   error.textContent = '';
   btn.disabled = true;
-  btn.textContent = 'Creating...';
+  btn.textContent = 'Creating…';
   const body = {
     title: document.getElementById('ev-title').value.trim(),
     description: document.getElementById('ev-desc').value.trim(),
@@ -242,7 +264,7 @@ document.getElementById('editForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = e.target.querySelector('button[type="submit"]');
   btn.disabled = true;
-  btn.textContent = 'Saving...';
+  btn.textContent = 'Saving…';
   const body = {
     title: document.getElementById('ed-title').value.trim(),
     description: document.getElementById('ed-desc').value.trim(),
@@ -283,17 +305,20 @@ async function deleteEvent(id) {
 // --- View registrations ---
 async function viewRegs(eventId) {
   const el = document.getElementById('regList');
-  el.innerHTML = '<div class="empty">Loading...</div>';
+  el.innerHTML = '<div class="empty">Loading…</div>';
   openModal(document.getElementById('regModal'));
   try {
     const rows = await loadJson(`/events/${eventId}/registrations`);
     const title = (eventsCache.find(e => e.id === eventId) || {}).title || 'Event';
-    document.getElementById('regTitle').textContent = 'Registrations &mdash; ' + escapeHtml(title);
+    document.getElementById('regTitle').textContent = 'Registrations for ' + title;
+    const csvBtn = document.getElementById('regCsv');
+    csvBtn.hidden = !rows.length;
+    csvBtn.onclick = () => downloadRegs(title, rows);
     if (!rows.length) {
       el.innerHTML = '<div class="empty">No registrations yet.</div>';
       return;
     }
-    el.innerHTML = `
+    el.innerHTML = `<p class="dir-count">${rows.length} registered</p>
       <table>
         <thead>
           <tr><th scope="col">Email</th><th scope="col">Registered</th></tr>
@@ -302,7 +327,7 @@ async function viewRegs(eventId) {
           ${rows.map(r => `
             <tr>
               <td>${escapeHtml(r.users ? (r.users.email || '') : '')}</td>
-              <td class="small">${new Date(r.registered_at).toLocaleString()}</td>
+              <td class="small">${new Date(r.registered_at).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Manila' })}</td>
             </tr>
           `).join('')}
         </tbody>
@@ -311,6 +336,27 @@ async function viewRegs(eventId) {
   } catch (err) {
     el.innerHTML = '<div class="empty">Could not load registrations.</div>';
   }
+}
+
+// Builds the attendee list as a CSV in the browser for printing or a sign-in sheet.
+// Cells that start with = + - @ get a leading quote so spreadsheet apps
+// treat them as text, not formulas (this blocks "CSV injection").
+function csvCell(v) {
+  let t = String(v == null ? '' : v);
+  if (/^[=+\-@]/.test(t)) t = "'" + t;
+  return '"' + t.replace(/"/g, '""') + '"';
+}
+function downloadRegs(title, rows) {
+  const lines = [['Email', 'Registered (PH time)']].concat(rows.map(r => [
+    r.users ? r.users.email : '',
+    new Date(r.registered_at).toLocaleString('en-PH', { timeZone: 'Asia/Manila' })
+  ])).map(row => row.map(csvCell).join(','));
+  const url = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'registrations-' + String(title).replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function closeRegModal() { closeModalEl(document.getElementById('regModal')); }

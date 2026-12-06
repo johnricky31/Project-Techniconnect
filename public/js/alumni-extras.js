@@ -56,6 +56,15 @@
     if (s < 86400) return Math.floor(s / 3600) + ' h ago';
     return new Date(d).toLocaleDateString();
   }
+  // "Today", "Yesterday" or a date, in Philippine time, for grouping messages by day
+  function dayKey(d) { return new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' }); }
+  function dayLabel(d) {
+    var k = dayKey(d), now = Date.now();
+    if (k === dayKey(now)) return 'Today';
+    if (k === dayKey(now - 86400000)) return 'Yesterday';
+    return new Date(d).toLocaleDateString('en-PH', { dateStyle: 'medium', timeZone: 'Asia/Manila' });
+  }
+  function daySep(d) { return '<div class="tc-day" role="separator"><span>' + esc(dayLabel(d)) + '</span></div>'; }
   function emptyState(title, text) { return '<div class="tc-empty"><strong>' + esc(title) + '</strong>' + esc(text) + '</div>'; }
 
   // ---------- add the tabs ----------
@@ -148,13 +157,36 @@
 
   async function saveSetting(body, input) {
     try {
-      await api('/alumni/settings', { method: 'POST', body: body });
+      var send = Object.assign({}, body); delete send.__undo;
+      await api('/alumni/settings', { method: 'POST', body: send });
       toast('Privacy choice saved.');
       if ('allow_chat' in body) { chatEnabled = body.allow_chat; if (!chatEnabled) stopChatPolling(); }
+      offerUndo(body, input);
     } catch (e) {
       input.checked = !input.checked;
       toast(e.message, 'error');
     }
+  }
+
+  // A short "Undo" right next to the switch, in case it was flipped by accident
+  function offerUndo(body, input) {
+    var row = input.closest('.tc-setting');
+    if (!row || body.__undo) return;
+    var old = row.querySelector('.tc-undo');
+    if (old) old.remove();
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'link-button tc-undo';
+    b.textContent = 'Undo';
+    b.onclick = function () {
+      b.remove();
+      input.checked = !input.checked;
+      var back = {}; Object.keys(body).forEach(function (k) { back[k] = !body[k]; });
+      back.__undo = true;
+      saveSetting(back, input);
+    };
+    row.querySelector('.tc-setting-title').appendChild(b);
+    setTimeout(function () { b.remove(); }, 8000);
   }
 
   // =====================================================================
@@ -206,6 +238,17 @@
     }
   }
 
+  // Where the ticket is: sent, being handled, done
+  function ticketSteps(status) {
+    var order = ['open', 'in_progress', 'resolved'];
+    var at = status === 'closed' ? 2 : Math.max(0, order.indexOf(status));
+    var names = ['Sent', 'Being handled', status === 'closed' ? 'Closed' : 'Resolved'];
+    return '<ol class="form-steps tc-ticket-steps" aria-label="Ticket progress">' + names.map(function (n, i) {
+      var done = i < at || (i === at && at === 2);
+      return '<li' + (done ? ' class="done"' : '') + (i === at && !done ? ' aria-current="step"' : '') + '><span class="form-steps-num" aria-hidden="true">' + (i + 1) + '</span><span class="form-steps-name">' + n + '</span></li>';
+    }).join('') + '</ol>';
+  }
+
   async function openTicket(id) {
     var el = $('#x-support');
     try {
@@ -214,16 +257,24 @@
       el.innerHTML =
         '<button type="button" class="button ghost btn-small" id="x-back">Back to all tickets</button>' +
         '<h2 class="section-title mt-4">' + esc(t.subject) + ' ' + statusChip(t.status) + '</h2>' +
-        '<div class="tc-thread">' + d.messages.map(function (m) {
-          var staff = m.sender_role === 'staff';
-          return '<div class="tc-bubble ' + (staff ? 'them' : 'me') + '"><span class="who">' + (staff ? 'Alumni Affairs' : 'You') + '</span>' + esc(m.body) +
-            '<time datetime="' + esc(m.created_at) + '">' + esc(new Date(m.created_at).toLocaleString()) + '</time></div>';
-        }).join('') + '</div>' +
+        ticketSteps(t.status) +
+        '<div class="tc-thread">' + (function () {
+          var prev = '';
+          return d.messages.map(function (m) {
+            var staff = m.sender_role === 'staff';
+            var sep = dayKey(m.created_at) !== prev ? daySep(m.created_at) : '';
+            prev = dayKey(m.created_at);
+            return sep + '<div class="tc-bubble ' + (staff ? 'them' : 'me') + '"><span class="who">' + (staff ? 'Alumni Affairs' : 'You') + '</span>' + esc(m.body) +
+              '<time datetime="' + esc(m.created_at) + '">' + esc(new Date(m.created_at).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila' })) + '</time></div>';
+          }).join('');
+        })() + '</div>' +
         (t.status === 'closed' ? '<p class="small">This ticket is closed. Open a new ticket if you need more help.</p>' :
           '<form id="x-reply"><div class="form-group"><label for="tk-reply">Your reply</label><textarea id="tk-reply" name="body" rows="3" required maxlength="4000"></textarea></div>' +
           '<button class="button primary btn-small" type="submit">Send reply</button></form>');
       $('#x-back').onclick = loadSupport;
       var f = $('#x-reply');
+      // Ctrl+Enter (or Cmd+Enter) sends the reply; plain Enter adds a new line
+      if (f) f.body.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) f.requestSubmit(); });
       if (f) f.onsubmit = async function (e) {
         e.preventDefault();
         var btn = e.target.querySelector('button');
@@ -248,6 +299,7 @@
   var lastMsgId = 0;
   var pollTimer = null;
   var searchDebounce = null;
+  var lastDay = '';
 
   function stopChatPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
   function nameParts(n) { var a = String(n || '').split(' '); return [a[0], a[a.length - 1]]; }
@@ -352,13 +404,17 @@
   function renderMessages(msgs, append) {
     var box = $('#x-msgs');
     if (!box) return;
-    if (!append) box.innerHTML = '';
+    if (!append) { box.innerHTML = ''; lastDay = ''; }
     if (!append && !msgs.length) box.innerHTML = emptyState('No messages yet', 'Write the first message below.');
     else if (append && msgs.length) { var e0 = box.querySelector('.tc-empty'); if (e0) e0.remove(); }
     msgs.forEach(function (m) {
+      if (dayKey(m.created_at) !== lastDay) {
+        box.insertAdjacentHTML('beforeend', daySep(m.created_at));
+        lastDay = dayKey(m.created_at);
+      }
       var d = document.createElement('div');
       d.className = 'tc-bubble ' + (m.mine ? 'me' : 'them');
-      d.innerHTML = esc(m.body) + '<time datetime="' + esc(m.created_at) + '">' + new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</time>';
+      d.innerHTML = esc(m.body) + '<time datetime="' + esc(m.created_at) + '">' + new Date(m.created_at).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila' }) + '</time>';
       box.appendChild(d);
       lastMsgId = Math.max(lastMsgId, m.id);
     });
@@ -386,10 +442,34 @@
     var text = input.value.trim();
     if (!text) return;
     input.value = '';
+    deliver(text, currentPartner.id);
+  }
+
+  // Show the message right away as "Sending", then swap in the saved copy.
+  // If it fails, the bubble stays with a Retry button so nothing typed is lost.
+  async function deliver(text, partnerId, bubble) {
+    var box = $('#x-msgs');
+    if (!bubble) {
+      var e0 = box.querySelector('.tc-empty'); if (e0) e0.remove();
+      bubble = document.createElement('div');
+      bubble.className = 'tc-bubble me is-sending';
+      bubble.innerHTML = esc(text) + '<time>Sending</time>';
+      box.appendChild(bubble);
+      box.scrollTop = box.scrollHeight;
+    } else {
+      bubble.className = 'tc-bubble me is-sending';
+      bubble.querySelector('time').textContent = 'Sending';
+    }
     try {
-      await api('/alumni/chat/thread/' + currentPartner.id, { method: 'POST', body: { body: text } });
+      await api('/alumni/chat/thread/' + partnerId, { method: 'POST', body: { body: text } });
+      bubble.remove();
       await pollChat();
-    } catch (err) { input.value = text; toast(err.message, 'error'); }
+    } catch (err) {
+      bubble.className = 'tc-bubble me is-failed';
+      bubble.querySelector('time').innerHTML = 'Not sent. <button type="button" class="link-button">Retry</button>';
+      bubble.querySelector('button').onclick = function () { deliver(text, partnerId, bubble); };
+      toast(err.message, 'error');
+    }
   }
 
   async function pollChat() {

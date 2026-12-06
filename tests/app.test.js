@@ -104,7 +104,7 @@ describe('TechniConnect API', () => {
         .field('password', 'password123')
       .field('first_name', 'Test')
       .field('last_name', 'Alumni')
-      .field('student_id', '2020-0001')
+      .field('student_id', '16-0001-234')
       .field('batch_year', '2020')
         .field('college', 'College of Engineering')
         .field('program', 'Computer Science')

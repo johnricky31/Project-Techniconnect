@@ -96,7 +96,7 @@
     '<p class="small">Add graduates from registrar files who never registered. Their records stay private until the graduate claims them.</p>' +
     '<div class="tc-actions mb-4"><details class="tc-disclosure"><summary class="button secondary btn-small">Add one record</summary>' +
     '<form id="xs-grForm">' +
-    '<div class="grid-2"><div class="form-group"><label for="xg-sid">Student ID number *</label><input id="xg-sid" name="student_id" required></div>' +
+    '<div class="grid-2"><div class="form-group"><label for="xg-sid">Student ID number *</label><input id="xg-sid" name="student_id" required maxlength="11" inputmode="numeric" placeholder="e.g. 98-1234-567" aria-describedby="xg-sid-hint"><p class="small" id="xg-sid-hint">Year enrolled, 4 digits, 3 digits.</p></div>' +
     '<div class="form-group"><label for="xg-batch">Batch year *</label><input id="xg-batch" name="batch_year" type="number" required></div></div>' +
     '<div class="grid-2"><div class="form-group"><label for="xg-first">First name *</label><input id="xg-first" name="first_name" required></div>' +
     '<div class="form-group"><label for="xg-middle">Middle name</label><input id="xg-middle" name="middle_name"></div></div>' +
@@ -248,7 +248,7 @@
   function drawGateQrs() {
     var wrap = $('#xs-qrs');
     wrap.innerHTML = GATES.map(function (g, i) {
-      return '<figure class="tc-qrfig" style="margin:0;text-align:center"><div id="xs-qr' + i + '" role="img" aria-label="QR code for ' + esc(g) + '"></div><figcaption class="small"><b>' + esc(g) + '</b><br>Scan to log in</figcaption></figure>';
+      return '<figure class="tc-qrfig"><div id="xs-qr' + i + '" role="img" aria-label="QR code for ' + esc(g) + '"></div><figcaption class="small"><b>' + esc(g) + '</b><br>Scan to log in</figcaption></figure>';
     }).join('');
     var go = function () {
       GATES.forEach(function (g, i) {
@@ -494,7 +494,7 @@
       var rows = await api('/staff/graduates/audit-log');
       el.innerHTML = rows.length ? rows.map(function (a) {
         return '<div class="tc-item"><div class="tc-item-main"><strong>' + esc(a.action) + '</strong> ' + esc(a.target_type || '') + ' #' + esc(a.target_id || '') +
-          '<div class="small">' + esc((a.users && a.users.email) || 'system') + ' · ' + esc(fmt(a.created_at)) + (a.details ? ' · ' + esc(JSON.stringify(a.details)) : '') + '</div></div></div>';
+          '<div class="small">' + esc((a.users && a.users.email) || 'system')+ ', ' + esc(fmt(a.created_at)) + (a.details ? ', ' + esc(JSON.stringify(a.details)) : '') + '</div></div></div>';
       }).join('') : emptyState('Nothing logged yet', 'Actions on records, claims and tickets are recorded here.');
     } catch (e) { el.innerHTML = emptyState('Could not load the audit log', e.message); }
   };
@@ -547,7 +547,7 @@
             '<div class="ann-row-content">' + esc(a.content) + '</div>' +
             '<div>' + (tags.length ? tags.map(function (t) { return '<span class="tc-tag">' + esc(t) + '</span>'; }).join('') : '<span class="tc-tag">All alumni</span>') + '</div>' +
             '<div class="ann-row-meta">' + new Date(a.created_at).toLocaleDateString() +
-            (a.emailed_count ? ' · emailed ' + a.emailed_count + ' of ' + (a.recipients_count || a.emailed_count) : '') + '</div></div>' +
+            (a.emailed_count ? ', emailed ' + a.emailed_count + ' of ' + (a.recipients_count || a.emailed_count) : '') + '</div></div>' +
             '<div class="ann-row-actions"><button class="button ghost btn-small" onclick="togglePublish(' + a.id + ', ' + a.published + ')">' + (a.published ? 'Unpublish' : 'Publish') + '</button>' +
             '<button class="button danger btn-small" onclick="deleteAnnouncement(' + a.id + ')">Delete</button></div></div>';
         }).join('');

@@ -3,32 +3,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#7a1219">
-<meta name="robots" content="noindex">
-<title>Campus gate log in &mdash; TechniConnect</title>
-<link rel="icon" type="image/png" href="/img/cit-logo.png">
+<meta name="description" content="Check in at the CIT-U campus gate as a verified alumnus.">
+<meta name="theme-color" content="#3a0509">
+<title>Campus Gate Check-in | TechniConnect</title>
+<link rel="icon" type="image/png" href="/img/favicon-64.png">
+<link rel="preload" href="/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/features.css">
+<script src="/js/site.js" defer></script>
 </head>
-<body>
+<body class="app">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="navbar">
   <div class="navbar-brand">
-    <img src="/img/cit-logo.png" alt="" width="44" height="44" onerror="this.remove()">
-    <span class="brand-text">TechniConnect<small>CIT-U Alumni Platform</small></span>
+    <img src="/img/cit-logo-192.webp" alt="" width="40" height="40">
+    <span class="brand-text">TechniConnect<small>Campus gate</small></span>
   </div>
 </header>
 
-<main id="main">
+<main id="main" class="auth-shell">
   <div class="auth-layout">
     <aside class="auth-aside">
-      <img src="/img/cit-logo.png" alt="" width="96" height="96" onerror="this.remove()">
-      <h2>Welcome back, Technologian</h2>
-      <p>Log in so the guard can confirm you are an alumnus or alumna of CIT-U.</p>
-      <ul>
-        <li>Alumni Affairs is notified when you log in</li>
-        <li>The guard sees a confirmation screen</li>
-      </ul>
+      <picture>
+        <source type="image/webp" srcset="/img/welcome-home-wildcats-poster.webp">
+        <img src="/img/welcome-home-wildcats-poster.jpg" alt="" width="1280" height="588" decoding="async">
+      </picture>
+      <img class="aside-logo" src="/img/cit-logo-192.webp" alt="" width="56" height="56">
+      <h2>Welcome home, Technologian</h2>
+      <p>Log in so the guard can confirm you are a verified CIT-U alumnus or alumna.</p>
     </aside>
 
     <div class="card auth-card" id="panel">
@@ -50,7 +53,7 @@
           </div>
           <button type="submit" class="button primary w-full" id="loginBtn">Log in</button>
         </form>
-        <p class="gate-note">By logging in here, you let Alumni Affairs know you are on campus.</p>
+        <p class="gate-note"><svg class="icon icon--sm" aria-hidden="true"><use href="/img/icons.svg#info"/></svg><span>By logging in here, you let Alumni Affairs know you are on campus.</span></p>
       </div>
 
       <div id="resultView" class="hidden" aria-live="polite"></div>
@@ -59,7 +62,9 @@
 </main>
 
 <footer class="site-footer">
-  <p>Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+  <div class="footer-inner">
+    <p><span class="footer-tagline">CIT tops again.</span> Alumni Affairs Office, Cebu Institute of Technology University</p>
+  </div>
 </footer>
 
 <script src="/js/ui.js"></script>
@@ -94,13 +99,29 @@ function show(r) {
     v.innerHTML =
       '<div class="gate-ok"><div class="mark" aria-hidden="true">&#10003;</div>' +
       '<h1 class="page-title">Login successful</h1><p>Verified alumnus / alumna</p>' +
+      (p.batch_year ? '<span class="medallion medallion--lg"><span class="sr-only">Batch </span>' + esc(p.batch_year) + '</span>' : '') +
       '<p class="who">' + esc(p.name) + '</p>' +
-      '<p class="meta">' + esc([p.program, p.batch_year ? 'Batch ' + p.batch_year : '', p.college].filter(Boolean).join(' · ')) + '</p>' +
-      '<div class="gate-facts"><div><small>Time now</small><b id="clock"></b></div><div><small>Gate</small><b>' + esc(r.gate || GATE) + '</b></div>' +
-      '<div style="grid-column:1/-1"><small>Code (matches the staff screen)</small><b class="gate-code">' + esc(r.code) + '</b></div></div>' +
+      '<p class="meta">' + esc([p.program, p.batch_year ? 'Batch ' + p.batch_year : '', p.college].filter(Boolean).join(', ')) + '</p>' +
+      '<div class="gate-code-block"><small>Code (matches the staff screen)</small><b class="gate-code">' + esc(r.code) + '</b></div>' +
+      '<div class="gate-facts">' +
+        '<div><small>Time now</small><b id="clock"></b></div>' +
+        '<div><small>Checked in</small><b id="since"></b></div>' +
+        '<div><small>Date</small><b id="today"></b></div>' +
+        '<div><small>Gate</small><b>' + esc(r.gate || GATE) + '</b></div>' +
+      '</div>' +
+      '<p class="gate-note"><svg class="icon icon--sm" aria-hidden="true"><use href="/img/icons.svg#info"/></svg><span>The clock and the seconds count move on a live screen. A screenshot stays still.</span></p>' +
       '<button type="button" class="button secondary" id="outBtn">Log out</button></div>';
-    const tick = () => { document.getElementById('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }); };
+    // A live screen: the clock ticks and "checked in" counts up, so the guard can tell it from a picture
+    const checkedAt = Date.now();
+    document.getElementById('today').textContent = new Date().toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'Asia/Manila' });
+    const tick = () => {
+      document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Manila' });
+      const secs = Math.max(0, Math.round((Date.now() - checkedAt) / 1000));
+      document.getElementById('since').textContent = secs < 60 ? secs + ' s ago' : Math.floor(secs / 60) + ' min ' + (secs % 60) + ' s ago';
+    };
     tick(); clearInterval(clockTimer); clockTimer = setInterval(tick, 1000);
+    // Keep the phone screen awake while the guard reads it (browsers that support it)
+    if ('wakeLock' in navigator) { navigator.wakeLock.request('screen').catch(() => {}); }
   } else {
     v.innerHTML =
       '<div class="gate-ok bad"><div class="mark" aria-hidden="true">!</div><h1 class="page-title">Not confirmed</h1>' +
@@ -119,7 +140,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
   const error = document.getElementById('error');
   error.classList.add('hidden');
   btn.disabled = true;
-  btn.textContent = 'Signing in...';
+  btn.textContent = 'Signing in…';
   const fd = new FormData(e.target);
   try {
     const res = await fetch('/login', {
@@ -128,7 +149,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
       body: JSON.stringify({ email: fd.get('email'), password: fd.get('password'), role: 'alumni' })
     });
     if (!res.ok) throw new Error(await res.text());
-    btn.textContent = 'Confirming...';
+    btn.textContent = 'Confirming…';
     const pos = await getPosition();
     const c = await fetch('/gate/checkin', {
       method: 'POST',

@@ -3,182 +3,203 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#7a1219">
-<link rel="icon" type="image/png" href="/img/cit-logo.png">
-<title>Claim Your Record &mdash; TechniConnect</title>
+<meta name="description" content="Claim the alumni record Alumni Affairs already holds for you.">
+<meta name="theme-color" content="#3a0509">
+<title>Claim Your Alumni Record | TechniConnect</title>
+<link rel="icon" type="image/png" href="/img/favicon-64.png">
+<link rel="preload" href="/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/features.css">
+<script src="/js/site.js" defer></script>
 </head>
-<body>
+<body class="app">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="navbar">
   <a class="navbar-brand" href="/">
-    <img src="/img/cit-logo.png" alt="" width="44" height="44" onerror="this.remove()">
-    <span class="brand-text">TechniConnect<small>CIT-U Alumni Platform</small></span>
+    <img src="/img/cit-logo-192.webp" alt="" width="40" height="40">
+    <span class="brand-text">TechniConnect<small>CIT-U Alumni</small></span>
   </a>
-  <nav class="navbar-links" aria-label="Primary">
-    <a href="/">Back to home</a>
-    <a href="/login">Log in</a>
+  <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+    <svg class="icon icon-open" aria-hidden="true"><use href="/img/icons.svg#menu"/></svg>
+    <svg class="icon icon-close" aria-hidden="true"><use href="/img/icons.svg#x"/></svg>
+  </button>
+  <nav class="navbar-links" id="site-nav" aria-label="Primary">
+    <a href="/"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#arrow-left"/></svg>Back to home</a>
+    <a href="/login" class="button ghost btn-small">Log in</a>
   </nav>
 </header>
 
-<main id="main" class="container">
+<main id="main" class="auth-shell">
   <div class="card tc-claim">
-    <h1 class="page-title">Claim your alumni record</h1>
-    <p class="small">Graduated before TechniConnect existed? Alumni Affairs may already have your record from the school files. Claim it here to create your account. You do not need to register again.</p>
-
+    <div class="claim-band">
+      <picture>
+        <source type="image/webp" srcset="/img/seal-keychains-720.webp">
+        <img src="/img/seal-keychains-720.jpg" alt="" width="720" height="720" decoding="async">
+      </picture>
+      <h1>Claim your alumni record</h1>
+      <p>Alumni Affairs may already have your record from the school files. Claim it here to create your account. You do not need to register again.</p>
+    </div>
+    <div class="claim-body">
     <ol class="tc-steps" id="steps" aria-label="Progress">
-      <li aria-current="step">Find your record</li>
-      <li>Confirm it is you</li>
-      <li>Done</li>
-    </ol>
-
-    <div class="flash error hidden" id="error" role="alert"></div>
-    <div class="flash success hidden" id="notice" role="status"></div>
-
-    <!-- A: Tier 1 -->
-    <div class="panel active" id="p-find">
-      <h2 class="section-title">Find your record</h2>
-      <form id="findForm" novalidate>
-        <div class="form-group">
-          <label for="f-sid">Student ID number <span class="require">*</span></label>
-          <input id="f-sid" name="student_id" required autocomplete="off" placeholder="The ID you had as a student">
-        </div>
-        <div class="form-group">
-          <label for="f-last">Last name during or before graduation <span class="require">*</span></label>
-          <input id="f-last" name="last_name" required autocomplete="off">
-          <p class="small">If your name changed (for example after marriage), use the name you had when you studied.</p>
-        </div>
-        <div class="grid-2">
+        <li aria-current="step">Find your record</li>
+        <li>Confirm it is you</li>
+        <li>Done</li>
+      </ol>
+  
+      <div class="flash error hidden" id="error" role="alert"></div>
+      <div class="flash success hidden" id="notice" role="status"></div>
+  
+      <!-- A: Tier 1 -->
+      <div class="panel active" id="p-find">
+        <h2 class="section-title">Find your record</h2>
+        <form id="findForm" novalidate>
           <div class="form-group">
-            <label for="f-bday">Birthdate <span class="require">*</span></label>
-            <input id="f-bday" name="birthdate" type="date" required>
+            <label for="f-sid">Student ID number <span class="require">*</span></label>
+            <input id="f-sid" name="student_id" required autocomplete="off" inputmode="numeric" placeholder="e.g. 98-1234-567">
           </div>
           <div class="form-group">
-            <label for="f-batch">Batch / graduation year</label>
-            <input id="f-batch" name="batch_year" type="number" min="1950" max="2100" placeholder="optional">
-          </div>
-        </div>
-        <button class="button primary w-full" id="findBtn" type="submit">Send code</button>
-      </form>
-      <div class="tc-divider"></div>
-      <p class="small">No student ID, or no longer have the email or phone number the school has? <button type="button" class="linkish" onclick="go('p-alt')">My contact details are outdated</button></p>
-    </div>
-
-    <!-- B: Tier 1 code + password -->
-    <div class="panel" id="p-code">
-      <h2 class="section-title">Enter your code</h2>
-      <div class="step-note" id="codeNote"></div>
-      <form id="codeForm" novalidate>
-        <div class="form-group">
-          <label for="c-code">6-digit code <span class="require">*</span></label>
-          <input class="tc-code-input" id="c-code" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
-        </div>
-        <div class="form-group">
-          <label for="c-email">Email for logging in</label>
-          <input id="c-email" name="email" type="email" autocomplete="email" placeholder="Only needed if your code came by text message">
-        </div>
-        <div class="grid-2">
-          <div class="form-group">
-            <label for="c-pw">New password <span class="require">*</span></label>
-            <input id="c-pw" name="password" type="password" minlength="8" autocomplete="new-password" required>
-          </div>
-          <div class="form-group">
-            <label for="c-pw2">Repeat password <span class="require">*</span></label>
-            <input id="c-pw2" name="password2" type="password" minlength="8" autocomplete="new-password" required>
-          </div>
-        </div>
-        <label class="check form-group"><input type="checkbox" id="c-priv"> <span>I accept the privacy notice below.</span></label>
-        <button class="button primary w-full" id="codeBtn" type="submit">Activate my account</button>
-      </form>
-      <p class="small mt-4"><button type="button" class="linkish" onclick="go('p-find')">Back</button></p>
-    </div>
-
-    <!-- C: Tier 3 + Tier 2 -->
-    <div class="panel" id="p-alt">
-      <h2 class="section-title">Verify with your ID instead</h2>
-      <p class="small">Alumni Affairs staff will check your photo ID against the record. This can take a few days.</p>
-
-      <div id="alt-find">
-        <h3 class="tc-subhead">A. Find your record</h3>
-        <form id="searchForm" novalidate>
-          <div class="grid-2">
-            <div class="form-group"><label for="s-last">Last name at graduation <span class="require">*</span></label><input id="s-last" required></div>
-            <div class="form-group"><label for="s-first">First name</label><input id="s-first"></div>
+            <label for="f-last">Last name during or before graduation <span class="require">*</span></label>
+            <input id="f-last" name="last_name" required autocomplete="off">
+            <p class="small">If your name changed (for example after marriage), use the name you had when you studied.</p>
           </div>
           <div class="grid-2">
-            <div class="form-group"><label for="s-prog">Program <span class="require">*</span></label><input id="s-prog" required placeholder="e.g. BS Computer Engineering"></div>
-            <div class="form-group"><label for="s-batch">Batch year <span class="require">*</span></label><input id="s-batch" type="number" min="1950" max="2100" required></div>
+            <div class="form-group">
+              <label for="f-bday">Birthdate <span class="require">*</span></label>
+              <input id="f-bday" name="birthdate" type="date" required>
+            </div>
+            <div class="form-group">
+              <label for="f-batch">Batch / graduation year</label>
+              <input id="f-batch" name="batch_year" type="number" min="1950" max="2100" placeholder="optional">
+            </div>
           </div>
-          <button class="button secondary" type="submit" id="searchBtn">Search</button>
-          <span class="small">&nbsp;or&nbsp;</span>
-          <button class="linkish" type="button" onclick="useStudentId()">I know my student ID</button>
+          <button class="button primary w-full" id="findBtn" type="submit">Send code</button>
         </form>
-        <div id="candidates" class="mt-4"></div>
-        <div id="sidBox" class="hidden mt-4">
-          <div class="grid-2">
-            <div class="form-group"><label for="s-sid">Student ID</label><input id="s-sid"></div>
-            <div class="form-group"><label for="s-sid-last">Last name at graduation</label><input id="s-sid-last"></div>
+        <div class="tc-divider"></div>
+        <p class="small">No student ID, or no longer have the email or phone number the school has? <button type="button" class="linkish" onclick="go('p-alt')">My contact details are outdated</button></p>
+      </div>
+  
+      <!-- B: Tier 1 code + password -->
+      <div class="panel" id="p-code">
+        <h2 class="section-title">Enter your code</h2>
+        <div class="step-note" id="codeNote"></div>
+        <form id="codeForm" novalidate>
+          <div class="form-group">
+            <label for="c-code">6-digit code <span class="require">*</span></label>
+            <input class="tc-code-input" id="c-code" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
           </div>
-          <button class="button secondary" type="button" onclick="chooseBySid()">Continue</button>
+          <div class="form-group">
+            <label for="c-email">Email for logging in</label>
+            <input id="c-email" name="email" type="email" autocomplete="email" placeholder="Only needed if your code came by text message">
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="c-pw">New password <span class="require">*</span></label>
+              <input id="c-pw" name="password" type="password" minlength="8" autocomplete="new-password" required>
+            </div>
+            <div class="form-group">
+              <label for="c-pw2">Repeat password <span class="require">*</span></label>
+              <input id="c-pw2" name="password2" type="password" minlength="8" autocomplete="new-password" required>
+            </div>
+          </div>
+          <label class="check form-group"><input type="checkbox" id="c-priv"> <span>I accept the privacy notice below.</span></label>
+          <button class="button primary w-full" id="codeBtn" type="submit">Activate my account</button>
+        </form>
+        <p class="small mt-4"><button type="button" class="linkish" onclick="go('p-find')">Back</button></p>
+      </div>
+  
+      <!-- C: Tier 3 + Tier 2 -->
+      <div class="panel" id="p-alt">
+        <h2 class="section-title">Verify with your ID instead</h2>
+        <p class="small">Alumni Affairs staff will check your photo ID against the record. This can take a few days.</p>
+  
+        <div id="alt-find">
+          <h3 class="tc-subhead">A. Find your record</h3>
+          <form id="searchForm" novalidate>
+            <div class="grid-2">
+              <div class="form-group"><label for="s-last">Last name at graduation <span class="require">*</span></label><input id="s-last" required></div>
+              <div class="form-group"><label for="s-first">First name</label><input id="s-first"></div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label for="s-prog">Program <span class="require">*</span></label><input id="s-prog" required placeholder="e.g. BS Computer Engineering"></div>
+              <div class="form-group"><label for="s-batch">Batch year <span class="require">*</span></label><input id="s-batch" type="number" min="1950" max="2100" required></div>
+            </div>
+            <button class="button secondary" type="submit" id="searchBtn">Search</button>
+            <span class="small">&nbsp;or&nbsp;</span>
+            <button class="linkish" type="button" onclick="useStudentId()">I know my student ID</button>
+          </form>
+          <div id="candidates" class="mt-4"></div>
+          <div id="sidBox" class="hidden mt-4">
+            <div class="grid-2">
+              <div class="form-group"><label for="s-sid">Student ID</label><input id="s-sid"></div>
+              <div class="form-group"><label for="s-sid-last">Last name at graduation</label><input id="s-sid-last"></div>
+            </div>
+            <button class="button secondary" type="button" onclick="chooseBySid()">Continue</button>
+          </div>
         </div>
+  
+        <div id="alt-email" class="hidden">
+          <h3 class="tc-subhead">B. Verify your email</h3>
+          <p class="small">Use an email you can open right now. It becomes your login.</p>
+          <form id="emailForm" novalidate>
+            <div class="form-group"><label for="e-email">Email address <span class="require">*</span></label><input id="e-email" type="email" required autocomplete="email"></div>
+            <button class="button secondary" type="submit" id="emailBtn">Send code</button>
+          </form>
+        </div>
+  
+        <div id="alt-submit" class="hidden">
+          <h3 class="tc-subhead">C. Upload your ID</h3>
+          <div class="step-note" id="altNote"></div>
+          <form id="submitForm" novalidate>
+            <div class="form-group"><label for="u-code">6-digit code <span class="require">*</span></label><input class="tc-code-input" id="u-code" inputmode="numeric" maxlength="6" required></div>
+            <div class="grid-2">
+              <div class="form-group"><label for="u-pw">New password <span class="require">*</span></label><input id="u-pw" type="password" minlength="8" autocomplete="new-password" required></div>
+              <div class="form-group"><label for="u-pw2">Repeat password <span class="require">*</span></label><input id="u-pw2" type="password" minlength="8" autocomplete="new-password" required></div>
+            </div>
+            <div class="form-group">
+              <label for="u-id">Valid government or school ID <span class="require">*</span></label>
+              <input id="u-id" type="file" accept=".pdf,.jpg,.jpeg,.png" required>
+              <p class="small">PDF, JPG, or PNG, up to 5 MB. It is stored privately and deleted once staff decide.</p>
+            </div>
+            <div class="form-group">
+              <label for="u-sup">Supporting document (optional)</label>
+              <input id="u-sup" type="file" accept=".pdf,.jpg,.jpeg,.png">
+              <p class="small">If your name changed (for example after marriage), attach a marriage certificate or similar document.</p>
+            </div>
+            <label class="check form-group"><input type="checkbox" id="u-priv"> <span>I accept the privacy notice below.</span></label>
+            <button class="button primary w-full" id="submitBtn" type="submit">Submit for review</button>
+          </form>
+        </div>
+  
+        <p class="small mt-4"><button type="button" class="linkish" onclick="go('p-find')">Back to the first step</button></p>
       </div>
-
-      <div id="alt-email" class="hidden">
-        <h3 class="tc-subhead">B. Verify your email</h3>
-        <p class="small">Use an email you can open right now. It becomes your login.</p>
-        <form id="emailForm" novalidate>
-          <div class="form-group"><label for="e-email">Email address <span class="require">*</span></label><input id="e-email" type="email" required autocomplete="email"></div>
-          <button class="button secondary" type="submit" id="emailBtn">Send code</button>
-        </form>
+  
+      <!-- D: done -->
+      <div class="panel text-center" id="p-done">
+        <div class="success-mark"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#check"/></svg></div>
+        <h2 class="page-title text-center" id="doneTitle">Done</h2>
+        <p class="small" id="doneText"></p>
+        <a href="/login" class="button primary w-full" id="doneBtn">Go to log in</a>
       </div>
-
-      <div id="alt-submit" class="hidden">
-        <h3 class="tc-subhead">C. Upload your ID</h3>
-        <div class="step-note" id="altNote"></div>
-        <form id="submitForm" novalidate>
-          <div class="form-group"><label for="u-code">6-digit code <span class="require">*</span></label><input class="tc-code-input" id="u-code" inputmode="numeric" maxlength="6" required></div>
-          <div class="grid-2">
-            <div class="form-group"><label for="u-pw">New password <span class="require">*</span></label><input id="u-pw" type="password" minlength="8" autocomplete="new-password" required></div>
-            <div class="form-group"><label for="u-pw2">Repeat password <span class="require">*</span></label><input id="u-pw2" type="password" minlength="8" autocomplete="new-password" required></div>
-          </div>
-          <div class="form-group">
-            <label for="u-id">Valid government or school ID <span class="require">*</span></label>
-            <input id="u-id" type="file" accept=".pdf,.jpg,.jpeg,.png" required>
-            <p class="small">PDF, JPG, or PNG, up to 5 MB. It is stored privately and deleted once staff decide.</p>
-          </div>
-          <div class="form-group">
-            <label for="u-sup">Supporting document (optional)</label>
-            <input id="u-sup" type="file" accept=".pdf,.jpg,.jpeg,.png">
-            <p class="small">If your name changed (for example after marriage), attach a marriage certificate or similar document.</p>
-          </div>
-          <label class="check form-group"><input type="checkbox" id="u-priv"> <span>I accept the privacy notice below.</span></label>
-          <button class="button primary w-full" id="submitBtn" type="submit">Submit for review</button>
-        </form>
-      </div>
-
-      <p class="small mt-4"><button type="button" class="linkish" onclick="go('p-find')">Back to the first step</button></p>
+  
+      <details class="tc-privacy">
+        <summary><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#lock"/></svg>Privacy notice</summary>
+        <p class="small">
+          Alumni Affairs keeps your school record (name, student ID, batch, program, birthdate, and contact details) to verify you and provide alumni services.
+          Your information is never publicly searchable. Your account starts with the most private settings: you are hidden from the alumni directory, chat is off,
+          and campus entry notifications are off. You can change each one later. ID photos are used only for verification and are deleted after a decision.
+          This follows the Data Privacy Act of 2012 (RA 10173).
+        </p>
+      </details>
     </div>
-
-    <!-- D: done -->
-    <div class="panel text-center" id="p-done">
-      <div class="success-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.5 4.5 8.5-10"/></svg></div>
-      <h2 class="page-title text-center" id="doneTitle">Done</h2>
-      <p class="small" id="doneText"></p>
-      <a href="/login" class="button primary w-full" id="doneBtn">Go to log in</a>
-    </div>
-
-    <details class="tc-privacy">
-      <summary>Privacy notice</summary>
-      <p class="small">
-        Alumni Affairs keeps your school record (name, student ID, batch, program, birthdate, and contact details) to verify you and provide alumni services.
-        Your information is never publicly searchable. Your account starts with the most private settings: you are hidden from the alumni directory, chat is off,
-        and campus entry notifications are off. You can change each one later. ID photos are used only for verification and are deleted after a decision.
-        This follows the Data Privacy Act of 2012 (RA 10173).
-      </p>
-    </details>
   </div>
 </main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p><span class="footer-tagline">CIT tops again.</span> Alumni Affairs Office, Cebu Institute of Technology University</p>
+  </div>
+</footer>
 
 <script src="/js/ui.js"></script>
 <script>
@@ -221,7 +242,7 @@ async function post(url, body) {
   return data;
 }
 
-function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = on ? 'Please wait...' : label; }
+function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = on ? 'Please wait…' : label; }
 
 // ---- Tier 1 ----
 $('findForm').addEventListener('submit', async (e) => {
@@ -272,7 +293,7 @@ $('searchForm').addEventListener('submit', async (e) => {
     } else {
       $('candidates').innerHTML = '<p class="small">Names are partly hidden for privacy. Pick the one that is you:</p>' + data.candidates.map((c, i) => `
         <div class="cand">
-          <div><div class="cand-name">${esc(c.display)}</div><div class="small">${esc(c.program || '')} &middot; Batch ${esc(c.batch_year || '')}</div></div>
+          <div><div class="cand-name">${esc(c.display)}</div><div class="small">${esc(c.program || '')}, batch ${esc(c.batch_year || '')}</div></div>
           <button class="button secondary btn-small" type="button" onclick='pick(${JSON.stringify(c.ref)})'>This is me</button>
         </div>`).join('');
     }
