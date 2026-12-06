@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#55090f">
-<title>Claim Your Alumni Record &mdash; TechniConnect</title>
+<meta name="description" content="Claim the alumni record Alumni Affairs already holds for you.">
+<meta name="theme-color" content="#3a0509">
+<title>Claim Your Alumni Record | TechniConnect</title>
 <link rel="icon" type="image/png" href="/img/favicon-64.png">
 <link rel="preload" href="/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -12,7 +13,7 @@
 <link rel="stylesheet" href="/css/features.css">
 <script src="/js/site.js" defer></script>
 </head>
-<body>
+<body class="app">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="navbar">
   <a class="navbar-brand" href="/">
@@ -36,7 +37,6 @@
         <source type="image/webp" srcset="/img/seal-keychains-720.webp">
         <img src="/img/seal-keychains-720.jpg" alt="" width="720" height="720" decoding="async">
       </picture>
-      <p class="eyebrow">Pre-system graduates</p>
       <h1>Claim your alumni record</h1>
       <p>Alumni Affairs may already have your record from the school files. Claim it here to create your account. You do not need to register again.</p>
     </div>
@@ -197,7 +197,7 @@
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <p><span class="footer-tagline">CIT tops again.</span> &nbsp;Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+    <p><span class="footer-tagline">CIT tops again.</span> Alumni Affairs Office, Cebu Institute of Technology University</p>
   </div>
 </footer>
 
@@ -242,7 +242,7 @@ async function post(url, body) {
   return data;
 }
 
-function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = on ? 'Please wait...' : label; }
+function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = on ? 'Please wait…' : label; }
 
 // ---- Tier 1 ----
 $('findForm').addEventListener('submit', async (e) => {
@@ -293,7 +293,7 @@ $('searchForm').addEventListener('submit', async (e) => {
     } else {
       $('candidates').innerHTML = '<p class="small">Names are partly hidden for privacy. Pick the one that is you:</p>' + data.candidates.map((c, i) => `
         <div class="cand">
-          <div><div class="cand-name">${esc(c.display)}</div><div class="small">${esc(c.program || '')} &middot; Batch ${esc(c.batch_year || '')}</div></div>
+          <div><div class="cand-name">${esc(c.display)}</div><div class="small">${esc(c.program || '')}, batch ${esc(c.batch_year || '')}</div></div>
           <button class="button secondary btn-small" type="button" onclick='pick(${JSON.stringify(c.ref)})'>This is me</button>
         </div>`).join('');
     }

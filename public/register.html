@@ -3,15 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#55090f">
-<title>Register &mdash; TechniConnect</title>
+<meta name="description" content="Register for TechniConnect, the verified CIT-U alumni directory.">
+<meta name="theme-color" content="#3a0509">
+<title>Register | TechniConnect</title>
 <link rel="icon" type="image/png" href="/img/favicon-64.png">
 <link rel="preload" href="/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
 <script src="/js/site.js" defer></script>
 </head>
-<body>
+<body class="app">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="navbar">
   <a class="navbar-brand" href="/">
@@ -36,12 +37,8 @@
         <img src="/img/diploma-cover-720.jpg" alt="" width="720" height="540" decoding="async">
       </picture>
       <img class="aside-logo" src="/img/cit-logo-192.webp" alt="" width="56" height="56">
-      <p class="eyebrow">Join the directory</p>
       <h2>Your diploma got you here. This gets you back in.</h2>
       <p>About five minutes. Alumni Affairs verifies every account before it is active.</p>
-      <ol class="aside-steps" aria-label="Form sections">
-        <li>Account</li><li>Personal details</li><li>Alumni details</li><li>Contact</li><li>Verification ID</li>
-      </ol>
     </aside>
 
     <div class="card">
@@ -158,7 +155,7 @@
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <p><span class="footer-tagline">CIT tops again.</span> &nbsp;Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+    <p><span class="footer-tagline">CIT tops again.</span> Alumni Affairs Office, Cebu Institute of Technology University</p>
   </div>
 </footer>
 
@@ -273,7 +270,7 @@ document.getElementById('reg-program').innerHTML = optionsHtml(PROGRAMS, '', 'Se
     }
 
     btn.disabled = true;
-    btn.textContent = 'Submitting...';
+    btn.textContent = 'Submitting…';
 
     // Remove confirm_password before sending: the server does not need it
     const fd = new FormData(e.target);

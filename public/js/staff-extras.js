@@ -248,7 +248,7 @@
   function drawGateQrs() {
     var wrap = $('#xs-qrs');
     wrap.innerHTML = GATES.map(function (g, i) {
-      return '<figure class="tc-qrfig" style="margin:0;text-align:center"><div id="xs-qr' + i + '" role="img" aria-label="QR code for ' + esc(g) + '"></div><figcaption class="small"><b>' + esc(g) + '</b><br>Scan to log in</figcaption></figure>';
+      return '<figure class="tc-qrfig"><div id="xs-qr' + i + '" role="img" aria-label="QR code for ' + esc(g) + '"></div><figcaption class="small"><b>' + esc(g) + '</b><br>Scan to log in</figcaption></figure>';
     }).join('');
     var go = function () {
       GATES.forEach(function (g, i) {
@@ -494,7 +494,7 @@
       var rows = await api('/staff/graduates/audit-log');
       el.innerHTML = rows.length ? rows.map(function (a) {
         return '<div class="tc-item"><div class="tc-item-main"><strong>' + esc(a.action) + '</strong> ' + esc(a.target_type || '') + ' #' + esc(a.target_id || '') +
-          '<div class="small">' + esc((a.users && a.users.email) || 'system') + ' · ' + esc(fmt(a.created_at)) + (a.details ? ' · ' + esc(JSON.stringify(a.details)) : '') + '</div></div></div>';
+          '<div class="small">' + esc((a.users && a.users.email) || 'system')+ ', ' + esc(fmt(a.created_at)) + (a.details ? ', ' + esc(JSON.stringify(a.details)) : '') + '</div></div></div>';
       }).join('') : emptyState('Nothing logged yet', 'Actions on records, claims and tickets are recorded here.');
     } catch (e) { el.innerHTML = emptyState('Could not load the audit log', e.message); }
   };
@@ -547,7 +547,7 @@
             '<div class="ann-row-content">' + esc(a.content) + '</div>' +
             '<div>' + (tags.length ? tags.map(function (t) { return '<span class="tc-tag">' + esc(t) + '</span>'; }).join('') : '<span class="tc-tag">All alumni</span>') + '</div>' +
             '<div class="ann-row-meta">' + new Date(a.created_at).toLocaleDateString() +
-            (a.emailed_count ? ' · emailed ' + a.emailed_count + ' of ' + (a.recipients_count || a.emailed_count) : '') + '</div></div>' +
+            (a.emailed_count ? ', emailed ' + a.emailed_count + ' of ' + (a.recipients_count || a.emailed_count) : '') + '</div></div>' +
             '<div class="ann-row-actions"><button class="button ghost btn-small" onclick="togglePublish(' + a.id + ', ' + a.published + ')">' + (a.published ? 'Unpublish' : 'Publish') + '</button>' +
             '<button class="button danger btn-small" onclick="deleteAnnouncement(' + a.id + ')">Delete</button></div></div>';
         }).join('');
