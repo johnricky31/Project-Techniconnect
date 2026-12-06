@@ -11,7 +11,7 @@ const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SER
 async function getMe(req) {
   const { data, error } = await supabase
     .from('alumni_profiles')
-    .select('id, batch_year, is_verified, claim_status, alumni_number, allow_chat, allow_entry_tracking')
+    .select('id, student_id, batch_year, is_verified, claim_status, alumni_number, allow_chat, allow_entry_tracking')
     .eq('user_id', req.session.user.id)
     .limit(1);
   if (error || !data || !data.length) return null;

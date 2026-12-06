@@ -3,15 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#55090f">
-<title>Log In &mdash; TechniConnect</title>
+<meta name="description" content="Log in to TechniConnect, the CIT-U alumni directory.">
+<meta name="theme-color" content="#3a0509">
+<title>Log In | TechniConnect</title>
 <link rel="icon" type="image/png" href="/img/favicon-64.png">
 <link rel="preload" href="/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
 <script src="/js/site.js" defer></script>
 </head>
-<body>
+<body class="app">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="navbar">
   <a class="navbar-brand" href="/">
@@ -36,14 +37,8 @@
         <img src="/img/graduation-medals-720.jpg" alt="" width="720" height="540" decoding="async">
       </picture>
       <img class="aside-logo" src="/img/cit-logo-192.webp" alt="" width="56" height="56">
-      <p class="eyebrow">Alumni portal</p>
       <h2>Welcome back, Technologian</h2>
       <p>Log in to update your profile, find fellow alumni and see job offers.</p>
-      <ul class="aside-points">
-        <li><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#megaphone"/></svg>Read official announcements</li>
-        <li><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#eye-off"/></svg>Choose what other alumni can see</li>
-        <li><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#shield-check"/></svg>Track your verification</li>
-      </ul>
     </aside>
 
     <div class="card auth-card">
@@ -85,13 +80,14 @@
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <p><span class="footer-tagline">CIT tops again.</span> &nbsp;Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+    <p><span class="footer-tagline">CIT tops again.</span> Alumni Affairs Office, Cebu Institute of Technology University</p>
   </div>
 </footer>
 
 <script src="/js/ui.js"></script>
 <script>
 bindPasswordToggle('togglePw', 'login-password');
+capsLockHint('login-password');
 
 document.getElementById('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -100,7 +96,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
   error.classList.add('hidden');
   error.textContent = '';
   btn.disabled = true;
-  btn.textContent = 'Signing in...';
+  btn.textContent = 'Signing in…';
   const fd = new FormData(e.target);
   const body = Object.fromEntries(fd.entries());
   try {

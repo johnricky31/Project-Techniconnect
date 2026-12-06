@@ -3,15 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#55090f">
-<title>Staff Dashboard &mdash; TechniConnect</title>
+<meta name="description" content="The Alumni Affairs staff dashboard for TechniConnect.">
+<meta name="theme-color" content="#3a0509">
+<title>Staff Dashboard | TechniConnect</title>
 <link rel="icon" type="image/png" href="/img/favicon-64.png">
 <link rel="preload" href="/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
 <script src="/js/site.js" defer></script>
 </head>
-<body>
+<body class="app">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="navbar">
   <a class="navbar-brand" href="/staff/dashboard">
@@ -32,20 +33,19 @@
 </header>
 
 <main id="main" class="container dash">
-  <div class="dash-hero">
+  <div class="page-head">
     <div>
-      <p class="eyebrow">Alumni Affairs Office</p>
       <h1 class="page-title">Staff dashboard</h1>
       <p>Verify alumni, publish news and jobs, and keep the graduate records accurate.</p>
     </div>
-    <div class="stats" aria-label="Summary">
-      <div class="stat"><span class="stat-value" id="statPending">&ndash;</span><span class="stat-label">Pending registration requests</span></div>
-      <div class="stat"><span class="stat-value" id="statAnn">&ndash;</span><span class="stat-label">Published announcements</span></div>
-      <div class="stat"><span class="stat-value" id="statJobs">&ndash;</span><span class="stat-label">Published job offers</span></div>
-    </div>
+  </div>
+  <div class="stats" aria-label="Summary">
+    <div class="stat"><span class="stat-value" id="statPending">…</span><span class="stat-label">Pending registration requests</span></div>
+    <div class="stat"><span class="stat-value" id="statAnn">…</span><span class="stat-label">Published announcements</span></div>
+    <div class="stat"><span class="stat-value" id="statJobs">…</span><span class="stat-label">Published job offers</span></div>
   </div>
 
-  <nav class="subnav" aria-label="Dashboard sections" data-label="Workspace">
+  <nav class="subnav" aria-label="Dashboard sections">
     <a href="#sec-queue">Verification queue</a>
     <a href="#sec-announcements">Announcements</a>
     <a href="#sec-jobs">Job offers</a>
@@ -94,7 +94,7 @@
       <input type="search" id="qSearch" class="search-input" aria-label="Filter the queue" placeholder="Filter by name, email or status" oninput="filterQueue()">
       <button class="button secondary btn-small" onclick="loadQueue()"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#refresh"/></svg>Refresh</button>
     </div>
-    <div id="queue" class="empty" aria-live="polite">Loading...</div>
+    <div id="queue" class="empty" aria-live="polite">Loading…</div>
   </section>
 
   <!-- Announcements -->
@@ -108,17 +108,26 @@
       <div class="form-group">
         <label for="ann-content">Content <span class="require">*</span></label>
         <textarea id="ann-content" rows="3" placeholder="Write the announcement" required></textarea>
+        <p class="hint" id="annCounter" aria-live="polite"></p>
+      </div>
+      <div class="ann-preview" id="annPreview" hidden>
+        <p class="small">How alumni will see it</p>
+        <article class="ann-item">
+          <div class="ann-item-title" id="annPvTitle"></div>
+          <div class="ann-item-date" id="annPvDate"></div>
+          <p id="annPvBody"></p>
+        </article>
       </div>
       <button type="submit" class="button primary" id="annBtn">Post announcement</button>
     </form>
-    <div id="announcementList"><div class="empty">Loading announcements...</div></div>
+    <div id="announcementList"><div class="empty">Loading announcements…</div></div>
   </section>
 
   <!-- Job Offers -->
   <section class="card" id="sec-jobs" aria-labelledby="jobsTitle">
     <h2 class="section-title" id="jobsTitle"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#briefcase"/></svg>Job offers</h2>
     <p class="small">
-      Post openings for alumni. Leave the audience on "All alumni", or limit an offer to specific colleges or programs.
+      Post openings for alumni. Leave the audience on “All alumni”, or limit an offer to specific colleges or programs.
       Alumni see only the offers that match the college or program on their profile.
     </p>
 
@@ -205,7 +214,7 @@
       <button type="submit" class="button primary" id="jobBtn">Post job offer</button>
     </form>
 
-    <div id="jobList"><div class="empty">Loading job offers...</div></div>
+    <div id="jobList"><div class="empty">Loading job offers…</div></div>
   </section>
 
   <!-- Alumni Records -->
@@ -244,13 +253,13 @@
       <span class="small">You can also click a column heading to sort.</span>
     </div>
     <div class="rec-count hidden" id="recCount" aria-live="polite"></div>
-    <div id="records" class="empty">Loading...</div>
+    <div id="records" class="empty">Loading…</div>
   </section>
 </main>
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <p><span class="footer-tagline">CIT tops again.</span> &nbsp;Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+    <p><span class="footer-tagline">CIT tops again.</span> Alumni Affairs Office, Cebu Institute of Technology University</p>
   </div>
 </footer>
 
@@ -258,9 +267,9 @@
 
 <!-- Record edit modal -->
 <div id="modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editTitle" onclick="if(event.target===this)closeModal()">
-  <div class="card" style="max-width:560px;">
+  <div class="card modal-card">
     <button type="button" class="modal-close" aria-label="Close edit form" onclick="closeModal()">&times;</button>
-    <h2 class="section-title" id="editTitle" style="margin-top:0;">Edit alumni record</h2>
+    <h2 class="section-title" id="editTitle">Edit alumni record</h2>
     <form id="editForm">
       <input type="hidden" name="id">
       <div class="grid-2">
@@ -278,7 +287,7 @@
         <div class="form-group"><label for="ed-contact">Contact number</label><input id="ed-contact" name="contact_number" type="tel"></div>
       </div>
       <div class="form-group"><label for="ed-address">Address</label><textarea id="ed-address" name="address" rows="3"></textarea></div>
-      <div class="flex-between" style="justify-content:flex-start;">
+      <div class="tc-actions">
         <button type="submit" class="button primary">Save changes</button>
         <button type="button" class="button ghost" onclick="closeModal()">Cancel</button>
       </div>
@@ -307,7 +316,7 @@ async function loadJson(path) {
 async function loadQueue() {
   const el = document.getElementById('queue');
   el.className = 'empty';
-  el.innerHTML = 'Loading...';
+  el.innerHTML = 'Loading…';
   try {
     const rows = await loadJson('/staff/verification-queue');
     document.getElementById('statPending').textContent = rows.filter(r => r.status === 'pending').length;
@@ -326,62 +335,32 @@ async function loadQueue() {
       )
     );
 
+    queueRows = rows;
+    queueDups = dupResults.map(d => d.duplicates || []);
+    const pending = rows.filter(r => r.status === 'pending').length;
+    const name = r => [r.first_name, r.last_name].filter(Boolean).join(' ');
     el.innerHTML = `
-      <table>
-        <caption class="sr-only">Registration requests</caption>
-        <thead>
-          <tr>
-            <th scope="col">Name</th><th scope="col">Email</th><th scope="col">Student ID</th><th scope="col">Status</th>
-            <th scope="col">Submitted</th><th scope="col">ID document</th><th scope="col">Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows.map((r, i) => {
-            const dups = dupResults[i].duplicates || [];
-            const hasDup = dups.length > 0;
-            const dupId = 'dup-' + r.id;
-            return `
-              <tr>
-                <td>
-                  <div>${escapeHtml(r.first_name || '')} ${escapeHtml(r.last_name || '')}</div>
-                  ${hasDup ? `
-                    <button type="button" class="dup-badge" aria-expanded="false" aria-controls="${dupId}" onclick="toggleDupPanel('${dupId}')">
-                      &#9888; ${dups.length} possible duplicate${dups.length > 1 ? 's' : ''}
-                    </button>
-                    <div id="${dupId}" class="dup-panel" style="display:none;">
-                      <div class="dup-title">Matching verified alumni records:</div>
-                      ${dups.map(d => `
-                        <div class="dup-match">
-                          <strong>${escapeHtml(d.first_name || '')} ${escapeHtml(d.last_name || '')}</strong>
-                          &mdash; ${escapeHtml(d.email || '—')}
-                          ${d.batch_year ? ' &middot; Batch ' + escapeHtml(d.batch_year) : ''}
-                          ${d.college ? ' &middot; ' + escapeHtml(d.college) : ''}
-                        </div>
-                      `).join('')}
-                    </div>
-                  ` : ''}
-                </td>
-                <td>${escapeHtml(r.users?.email || r.email || '—')}</td>
-                <td>${escapeHtml(r.student_id || '—')}</td>
-                <td><span class="badge ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></td>
-                <td class="small">${new Date(r.created_at).toLocaleDateString()}</td>
-                <td>
-                  ${r.id_document_path
-                    ? `<a href="${escapeHtml(r.id_document_path)}" class="small" target="_blank" rel="noopener">View ID<span class="sr-only"> (opens in a new tab)</span></a>`
-                    : '<span class="small">—</span>'}
-                </td>
-                <td>
-                  ${r.status === 'pending' ? `
-                    <button class="button success btn-small" onclick="handleRequest(${r.id},'approve')">Approve</button>
-                    <button class="button danger btn-small" onclick="handleRequest(${r.id},'reject')">Reject</button>
-                  ` : '<span class="small">Reviewed</span>'}
-                </td>
-              </tr>
-            `;
-          }).join('')}
-        </tbody>
-      </table>
+      <p class="q-progress" aria-live="polite">${pending ? `<strong>${pending}</strong> waiting for review` : 'Nothing waiting. Every request has been reviewed.'}</p>
+      <div class="q-split">
+        <ul class="q-list" id="qList" aria-label="Registration requests">
+          ${rows.map((r, i) => `
+            <li>
+              <button type="button" class="q-item" data-i="${i}" aria-pressed="false" aria-controls="qDetail">
+                <span class="q-item-name">${name(r) ? escapeHtml(name(r)) : '<span class="small">Name not given</span>'}</span>
+                <span class="q-item-meta">${escapeHtml(r.users?.email || r.email || 'No email')}</span>
+                <span class="q-item-end">
+                  <span class="badge ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span>
+                  ${queueDups[i].length ? `<span class="q-item-flag">${queueDups[i].length} possible duplicate${queueDups[i].length > 1 ? 's' : ''}</span>` : ''}
+                </span>
+              </button>
+            </li>`).join('')}
+        </ul>
+        <section class="q-detail" id="qDetail" aria-label="Selected request" tabindex="-1"></section>
+      </div>
+      <p class="small q-keys">Keyboard: J and K move through the list, A twice approves, R rejects with a reason.</p>
     `;
+    const firstPending = rows.findIndex(r => r.status === 'pending');
+    selectQueue(firstPending >= 0 ? firstPending : 0, false);
     filterQueue();
   } catch (e) {
     el.className = 'empty';
@@ -392,10 +371,97 @@ async function loadQueue() {
 // Filters the rows already on screen (no extra request)
 function filterQueue() {
   const needle = document.getElementById('qSearch').value.trim().toLowerCase();
-  document.querySelectorAll('#queue tbody tr').forEach(tr => {
-    tr.hidden = !!needle && !tr.textContent.toLowerCase().includes(needle);
+  document.querySelectorAll('#qList li').forEach(li => {
+    li.hidden = !!needle && !li.textContent.toLowerCase().includes(needle);
   });
 }
+
+// --- Verification queue: the list on the left, the request beside its ID on the right ---
+let queueRows = [];
+let queueDups = [];
+let queueIndex = -1;
+
+function selectQueue(i, focus) {
+  if (i < 0 || i >= queueRows.length) return;
+  queueIndex = i;
+  document.querySelectorAll('#qList .q-item').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i)));
+  const r = queueRows[i];
+  const dups = queueDups[i] || [];
+  const nm = [r.first_name, r.last_name].filter(Boolean).join(' ');
+  const path = r.id_document_path || '';
+  const isPdf = /\.pdf(\?|$)/i.test(path);
+  const doc = !path
+    ? '<div class="tc-empty"><strong>No ID document</strong>This request has no file attached.</div>'
+    : isPdf
+      ? `<div class="q-doc-file"><svg class="icon icon--lg" aria-hidden="true"><use href="/img/icons.svg#file-text"/></svg><span>The ID is a PDF.</span><a class="button secondary btn-small" href="${escapeHtml(path)}" target="_blank" rel="noopener">Open the PDF<span class="sr-only"> (opens in a new tab)</span></a></div>`
+      : `<a class="q-doc-img" href="${escapeHtml(path)}" target="_blank" rel="noopener"><img src="${escapeHtml(path)}" alt="ID document submitted by ${escapeHtml(nm || 'this applicant')}" loading="lazy"><span class="small">Open full size<span class="sr-only"> (opens in a new tab)</span></span></a>`;
+  const detail = document.getElementById('qDetail');
+  detail.innerHTML = `
+    <div class="q-detail-head">
+      <h3>${nm ? escapeHtml(nm) : 'Name not given'}</h3>
+      <span class="badge ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span>
+    </div>
+    <div class="q-compare">
+      <dl class="q-facts">
+        <div><dt>Email</dt><dd>${escapeHtml(r.users?.email || r.email || 'Not set')}</dd></div>
+        <div><dt>Student ID</dt><dd>${escapeHtml(r.student_id || 'Not set')}</dd></div>
+        <div><dt>Submitted</dt><dd>${new Date(r.created_at).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Manila' })}</dd></div>
+        ${r.admin_notes ? `<div><dt>Staff notes</dt><dd>${escapeHtml(r.admin_notes)}</dd></div>` : ''}
+      </dl>
+      <div class="q-doc">${doc}</div>
+    </div>
+    ${dups.length ? `
+      <div class="dup-panel">
+        <div class="dup-title">${dups.length} verified record${dups.length > 1 ? 's look' : ' looks'} like this person</div>
+        ${dups.map(d => `<div class="dup-match"><strong>${escapeHtml([d.first_name, d.last_name].filter(Boolean).join(' '))}</strong>, ${escapeHtml(d.email || 'no email')}${d.batch_year ? ', batch ' + escapeHtml(d.batch_year) : ''}${d.college ? ', ' + escapeHtml(d.college) : ''}</div>`).join('')}
+      </div>` : ''}
+    <div class="tc-actions q-actions">
+      ${r.status === 'pending' ? `
+        <button type="button" class="button success" onclick="handleRequest(${Number(r.id)},'approve')"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#check"/></svg>Approve</button>
+        <button type="button" class="button danger" onclick="handleRequest(${Number(r.id)},'reject')"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#x"/></svg>Reject</button>
+      ` : '<span class="small">Reviewed. No action needed.</span>'}
+    </div>`;
+  if (focus) {
+    // On phones the detail sits under the list, so bring it into view
+    if (window.matchMedia('(max-width: 63.99rem)').matches) detail.scrollIntoView({ block: 'start' });
+    detail.focus({ preventScroll: true });
+  }
+}
+
+document.getElementById('queue').addEventListener('click', (e) => {
+  const b = e.target.closest('.q-item');
+  if (b) selectQueue(Number(b.dataset.i), true);
+});
+
+// J and K move, A approves, R rejects; only while the queue is on screen and nobody is typing
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const sec = document.getElementById('sec-queue');
+  if (!sec || sec.hidden || !queueRows.length) return;
+  if (e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+  if (document.querySelector('.modal-backdrop:not(.hidden)')) return;
+  const key = e.key.toLowerCase();
+  const visible = [...document.querySelectorAll('#qList li:not([hidden]) .q-item')].map(b => Number(b.dataset.i));
+  const pos = visible.indexOf(queueIndex);
+  if (key === 'j' && visible.length) { e.preventDefault(); selectQueue(visible[Math.min(pos + 1, visible.length - 1)], false); document.querySelector('#qList .q-item[aria-pressed="true"]').focus(); }
+  else if (key === 'k' && visible.length) { e.preventDefault(); selectQueue(visible[Math.max(pos - 1, 0)], false); document.querySelector('#qList .q-item[aria-pressed="true"]').focus(); }
+  else if (key === 'r' && queueRows[queueIndex] && queueRows[queueIndex].status === 'pending') {
+    e.preventDefault();
+    handleRequest(Number(queueRows[queueIndex].id), 'reject'); // asks for a reason first
+  }
+  else if (key === 'a' && queueRows[queueIndex] && queueRows[queueIndex].status === 'pending') {
+    e.preventDefault();
+    // Approving sends an email at once, so a stray key press must not do it: A twice within 3 seconds
+    const id = Number(queueRows[queueIndex].id);
+    if (approveArmed === id) { approveArmed = null; handleRequest(id, 'approve'); return; }
+    approveArmed = id;
+    notify('Press A again to approve ' + ([queueRows[queueIndex].first_name, queueRows[queueIndex].last_name].filter(Boolean).join(' ') || 'this request') + '.');
+    clearTimeout(approveTimer);
+    approveTimer = setTimeout(() => { approveArmed = null; }, 3000);
+  }
+});
+let approveArmed = null;
+let approveTimer = null;
 
 function toggleDupPanel(id) {
   const panel = document.getElementById(id);
@@ -411,9 +477,17 @@ async function handleRequest(id, action) {
   if (action === 'reject') {
     notes = await askText({
       title: 'Reject this request',
-      label: 'Reason for rejection (optional). It is included in the email to the alumni.',
+      label: 'Reason for rejection. It is included in the email to the alumni, so write it to them.',
       okLabel: 'Reject request',
-      danger: true
+      danger: true,
+      required: true,
+      requiredMessage: 'Give a reason, so the alumni knows what to fix.',
+      choices: [
+        { label: 'Unclear ID photo', text: 'The photo of your ID is blurry or cut off. Please register again with a clear photo of the whole ID.' },
+        { label: 'Name does not match', text: 'The name on your ID does not match the name you entered. Please register again using the name on your ID.' },
+        { label: 'Not in our records', text: 'We could not find you in the graduate records. Please contact Alumni Affairs so we can check your details.' },
+        { label: 'Expired ID', text: 'The ID you uploaded has expired. Please register again with a valid government-issued ID.' }
+      ]
     });
     if (notes === null) return; // cancelled
   }
@@ -502,13 +576,13 @@ async function loadRecords() {
           ${rows.map(r => `
             <tr>
               <td>${escapeHtml(r.first_name || '')} ${escapeHtml(r.last_name || '')}</td>
-              <td>${escapeHtml(r.student_id || '—')}</td>
-              <td>${escapeHtml(r.email || '—')}</td>
-              <td>${escapeHtml(r.batch_year || '—')}</td>
-              <td>${escapeHtml(r.college || '—')}</td>
-              <td>${escapeHtml(r.program || '—')}</td>
+              <td>${escapeHtml(r.student_id || 'Not set')}</td>
+              <td>${escapeHtml(r.email || 'Not set')}</td>
+              <td>${escapeHtml(r.batch_year || 'Not set')}</td>
+              <td>${escapeHtml(r.college || 'Not set')}</td>
+              <td>${escapeHtml(r.program || 'Not set')}</td>
               <td>${r.is_verified ? '<span class="badge approved">Yes</span>' : '<span class="badge pending">No</span>'}</td>
-              <td>${r.show_in_directory ? '<span aria-label="Yes">&#10003;</span>' : '<span aria-label="No">—</span>'}</td>
+              <td>${r.show_in_directory ? '<span>Yes</span>' : '<span>No</span>'}</td>
               <td>
                 <button class="button ghost btn-small" onclick="openEdit(${r.id})">Edit<span class="sr-only"> ${escapeHtml(r.first_name || '')} ${escapeHtml(r.last_name || '')}</span></button>
               </td>
@@ -554,7 +628,7 @@ editForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = e.target.querySelector('button[type="submit"]');
   btn.disabled = true;
-  btn.textContent = 'Saving...';
+  btn.textContent = 'Saving…';
   const body = Object.fromEntries(new FormData(e.target).entries());
   try {
     const res = await fetch(`/staff/alumni-records/${editingId}`, {
@@ -573,6 +647,42 @@ editForm.addEventListener('submit', async (e) => {
 });
 
 // --- Announcements ---
+let annRows = [];
+// Live preview: shows the post the way alumni will read it, before posting
+function updateAnnPreview() {
+  const t = document.getElementById('ann-title').value.trim();
+  const c = document.getElementById('ann-content').value.trim();
+  document.getElementById('annPreview').hidden = !t && !c;
+  document.getElementById('annPvTitle').textContent = t || 'Title';
+  document.getElementById('annPvBody').textContent = c;
+  document.querySelector('#annPreview .ann-item').classList.toggle('is-clamped', c.length > 280);
+  document.getElementById('annPvDate').textContent = new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
+  document.getElementById('annCounter').textContent = c ? c.length + ' characters' + (c.length > 280 ? '. Alumni see the first few lines, then Read more.' : '') : '';
+}
+// The form is rebuilt by staff-extras.js (targeting), so it wires the preview
+// and the draft there. This stays as a fallback when that script is missing.
+let clearAnnDraft = () => {};
+if (!document.querySelector('script[src="/js/staff-extras.js"]')) {
+  document.getElementById('announcementForm').addEventListener('input', updateAnnPreview);
+  clearAnnDraft = keepDraft('announcementForm', ['ann-title', 'ann-content']);
+}
+updateAnnPreview();
+// Start a new post from an old one (for yearly events, reminders and the like)
+function copyAnnouncement(id) {
+  const a = annRows.find(x => x.id === id);
+  if (!a) return;
+  document.getElementById('ann-title').value = a.title || '';
+  document.getElementById('ann-content').value = a.content || '';
+  // Targeting fields exist only when staff-extras.js added them
+  const col = document.getElementById('ann-colleges'), bat = document.getElementById('ann-batches');
+  if (col) col.value = (a.target_colleges || [])[0] || '';
+  if (bat) bat.value = (a.target_batches || []).join(', ');
+  document.getElementById('ann-title').dispatchEvent(new Event('input', { bubbles: true }));
+  document.getElementById('ann-title').focus();
+  document.getElementById('sec-announcements').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  notify('Copied into the form. Edit it, then post.');
+}
+
 async function loadAnnouncements() {
   const el = document.getElementById('announcementList');
   try {
@@ -582,12 +692,13 @@ async function loadAnnouncements() {
       el.innerHTML = '<div class="empty">No announcements yet. Post the first one above.</div>';
       return;
     }
+    annRows = rows;
     el.innerHTML = rows.map(a => `
       <div class="ann-row">
         <div class="ann-row-body">
           <div class="ann-row-title">
             ${escapeHtml(a.title)}
-            ${!a.published ? '<span class="badge pending" style="margin-left:0.4rem;">Unpublished</span>' : ''}
+            ${!a.published ? '<span class="badge pending">Unpublished</span>' : ''}
           </div>
           <div class="ann-row-content">${escapeHtml(a.content)}</div>
           <div class="ann-row-meta">${new Date(a.created_at).toLocaleDateString()}</div>
@@ -596,6 +707,7 @@ async function loadAnnouncements() {
           <button class="button ghost btn-small" onclick="togglePublish(${a.id}, ${a.published})">
             ${a.published ? 'Unpublish' : 'Publish'}
           </button>
+          <button class="button ghost btn-small" onclick="copyAnnouncement(${a.id})">Copy as new</button>
           <button class="button danger btn-small" onclick="deleteAnnouncement(${a.id})">Delete</button>
         </div>
       </div>
@@ -612,7 +724,7 @@ document.getElementById('announcementForm').addEventListener('submit', async (e)
   const content = document.getElementById('ann-content').value.trim();
   if (!title || !content) return;
   btn.disabled = true;
-  btn.textContent = 'Posting...';
+  btn.textContent = 'Posting…';
   try {
     const res = await fetch('/staff/announcements', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -621,6 +733,8 @@ document.getElementById('announcementForm').addEventListener('submit', async (e)
     if (!res.ok) throw new Error(await res.text());
     document.getElementById('ann-title').value = '';
     document.getElementById('ann-content').value = '';
+    clearAnnDraft();
+    updateAnnPreview();
     notify('Announcement posted.');
     loadAnnouncements();
   } catch (err) {
@@ -681,9 +795,9 @@ async function loadJobs() {
         <div class="ann-row-body">
           <div class="ann-row-title">
             ${escapeHtml(j.job_title)} at ${escapeHtml(j.company_name)}
-            ${!j.published ? '<span class="badge pending" style="margin-left:0.4rem;">Unpublished</span>' : ''}
+            ${!j.published ? '<span class="badge pending">Unpublished</span>' : ''}
           </div>
-          <div style="margin:0.3rem 0;">
+          <div class="dir-tags">
             ${open ? '<span class="tag open">All alumni</span>' : ''}
             ${colleges.map(c => `<span class="tag">${escapeHtml(c)}</span>`).join('')}
             ${programs.map(p => `<span class="tag">${escapeHtml(p)}</span>`).join('')}
@@ -691,12 +805,12 @@ async function loadJobs() {
           ${j.description ? `<div class="job-detail"><strong>Description:</strong> ${escapeHtml(j.description)}</div>` : ''}
           <div class="job-detail"><strong>Requirements:</strong> ${escapeHtml(j.requirements)}</div>
           <div class="job-detail"><strong>Qualifications:</strong> ${escapeHtml(j.qualifications)}</div>
-          <div class="job-detail"><strong>Contact:</strong> ${escapeHtml(j.contact_numbers)}${j.contact_email ? ' &middot; ' + escapeHtml(j.contact_email) : ''}</div>
+          <div class="job-detail"><strong>Contact:</strong> ${escapeHtml(j.contact_numbers)}${j.contact_email ? ', ' + escapeHtml(j.contact_email) : ''}</div>
           <div class="ann-row-meta">
             ${[j.location, j.employment_type, j.salary_range,
                j.application_deadline ? 'Deadline ' + j.application_deadline : null,
                'Posted ' + new Date(j.created_at).toLocaleDateString()]
-              .filter(Boolean).map(escapeHtml).join(' &middot; ')}
+              .filter(Boolean).map(escapeHtml).join(', ')}
           </div>
         </div>
         <div class="ann-row-actions">
@@ -711,6 +825,8 @@ async function loadJobs() {
     el.innerHTML = '<div class="empty">Could not load job offers. Refresh the page to try again.</div>';
   }
 }
+
+const clearJobDraft = keepDraft('jobForm', ['job-company', 'job-title', 'job-desc', 'job-req', 'job-qual', 'job-contact', 'job-email', 'job-location', 'job-type', 'job-salary', 'job-deadline']);
 
 document.getElementById('jobForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -737,7 +853,7 @@ document.getElementById('jobForm').addEventListener('submit', async (e) => {
     return;
   }
   btn.disabled = true;
-  btn.textContent = 'Posting...';
+  btn.textContent = 'Posting…';
   try {
     const res = await fetch('/staff/job-offers', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -746,6 +862,7 @@ document.getElementById('jobForm').addEventListener('submit', async (e) => {
     if (!res.ok) throw new Error(await res.text());
     e.target.reset();
     toggleAudience();
+    clearJobDraft();
     notify('Job offer posted.');
     loadJobs();
   } catch (err) {
@@ -780,8 +897,8 @@ async function deleteJob(id) {
 
 function renderAudienceOptions() {
   const box = (name, v) => `
-    <label style="display:flex;align-items:center;gap:0.6rem;margin:0.35rem 0;font-weight:normal;cursor:pointer;">
-      <input type="checkbox" name="${name}" value="${escapeHtml(v)}" style="width:auto;height:auto;margin:0;flex:none;">
+    <label class="tc-check">
+      <input type="checkbox" name="${name}" value="${escapeHtml(v)}">
       <span>${escapeHtml(v)}</span>
     </label>`;
   document.getElementById('colBoxes').innerHTML = COLLEGES.map(c => box('tcol', c)).join('');

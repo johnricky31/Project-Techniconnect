@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#55090f">
-<title>Gate Scanner &mdash; TechniConnect</title>
+<meta name="description" content="Live gate check-in alerts for Alumni Affairs staff.">
+<meta name="theme-color" content="#3a0509">
+<title>Gate Scanner | TechniConnect</title>
 <link rel="icon" type="image/png" href="/img/favicon-64.png">
 <link rel="preload" href="/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -12,7 +13,7 @@
 <link rel="stylesheet" href="/css/features.css">
 <script src="/js/site.js" defer></script>
 </head>
-<body>
+<body class="app">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="navbar">
   <a class="navbar-brand" href="/staff/dashboard">
@@ -33,11 +34,10 @@
 </header>
 
 <main id="main" class="container">
-  <div class="dash-hero">
+  <div class="page-head">
     <div>
-      <p class="eyebrow">Alumni Affairs &middot; Live</p>
-      <h1 class="page-title">Campus Gate Scanner</h1>
-      <p>Live alerts when alumni log in at the gate. Guards match the 4-digit code on the alumna&rsquo;s phone to this screen.</p>
+      <h1 class="page-title">Campus gate scanner</h1>
+      <p>Live alerts when alumni log in at the gate. Guards match the 4-digit code on the alumna’s phone to this screen.</p>
     </div>
   </div>
 
@@ -70,7 +70,7 @@
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <p><span class="footer-tagline">CIT tops again.</span> &nbsp;Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+    <p><span class="footer-tagline">CIT tops again.</span> Alumni Affairs Office, Cebu Institute of Technology University</p>
   </div>
 </footer>
 
@@ -108,12 +108,12 @@ async function loadAlerts() {
       el.innerHTML = data.alerts.map(a => {
         const time = new Date(a.scanned_at).toLocaleString();
         const name = ESC((a.alumni_profiles && a.alumni_profiles.first_name) || '') + ' ' + ESC((a.alumni_profiles && a.alumni_profiles.last_name) || '');
-        const meta = [a.alumni_profiles && a.alumni_profiles.program, a.alumni_profiles && a.alumni_profiles.batch_year ? 'Batch ' + a.alumni_profiles.batch_year : '', a.alumni_profiles && a.alumni_profiles.college].filter(Boolean).join(' &middot; ');
+        const meta = [a.alumni_profiles && a.alumni_profiles.program, a.alumni_profiles && a.alumni_profiles.batch_year ? 'Batch ' + a.alumni_profiles.batch_year : '', a.alumni_profiles && a.alumni_profiles.college].filter(Boolean).join(', ');
         return `
         <div class="gate-alert ${a.acknowledged ? '' : 'new'}" id="alert-${a.id}">
           <div class="gate-alert-body">
             <div class="gate-alert-name">${name}</div>
-            <div class="gate-alert-meta">${ESC(a.gate || 'Main Gate')} &middot; ${time} ${meta ? '&middot; ' + meta : ''}</div>
+            <div class="gate-alert-meta">${ESC(a.gate || 'Main Gate')}, ${time}${meta ? ', ' + meta : ''}</div>
           </div>
           <div class="gate-alert-actions">
             <span class="gate-code-chip">${ESC(a.code || entryCode(a.id))}</span>
@@ -161,13 +161,13 @@ async function loadHistory() {
     el.innerHTML = `
     <table class="gate-history">
       <thead>
-        <tr><th scope="col">Time</th><th scope="col">Name</th><th scope="col">Program &middot; Batch</th><th scope="col">Gate</th><th scope="col">Code</th><th scope="col">Status</th></tr>
+        <tr><th scope="col">Time</th><th scope="col">Name</th><th scope="col">Program and batch</th><th scope="col">Gate</th><th scope="col">Code</th><th scope="col">Status</th></tr>
       </thead>
       <tbody>
         ${rows.map(a => {
           const prof = a.alumni_profiles || {};
           const name = ESC(prof.first_name || '') + ' ' + ESC(prof.last_name || '');
-          const prog = [prof.program, prof.batch_year ? 'Batch ' + prof.batch_year : ''].filter(Boolean).join(' &middot; ');
+          const prog = [prof.program, prof.batch_year ? 'Batch ' + prof.batch_year : ''].filter(Boolean).join(', ');
           const time = new Date(a.scanned_at).toLocaleString();
           return `<tr>
             <td class="small">${time}</td>

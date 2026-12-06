@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#55090f">
-<title>Campus Events &mdash; TechniConnect</title>
+<meta name="description" content="Campus events from Alumni Affairs, open for registration.">
+<meta name="theme-color" content="#3a0509">
+<title>Campus Events | TechniConnect</title>
 <link rel="icon" type="image/png" href="/img/favicon-64.png">
 <link rel="preload" href="/fonts/fraunces-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -12,7 +13,7 @@
 <link rel="stylesheet" href="/css/features.css">
 <script src="/js/site.js" defer></script>
 </head>
-<body>
+<body class="app">
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="navbar">
   <a class="navbar-brand" href="/alumni/dashboard">
@@ -33,13 +34,8 @@
 </header>
 
 <main id="main" class="container">
-  <div class="dash-hero has-media">
-    <picture>
-      <source type="image/webp" srcset="/img/wildcats-bus-850.webp">
-      <img src="/img/wildcats-bus-850.jpg" alt="" width="850" height="680" decoding="async">
-    </picture>
+  <div class="page-head">
     <div>
-      <p class="eyebrow">Wildcats, together again</p>
       <h1 class="page-title">Campus Events</h1>
       <p>Homecomings, talks and reunions from Alumni Affairs. Reserve your seat before the deadline.</p>
     </div>
@@ -51,6 +47,8 @@
     <div class="filter-row">
       <input type="search" id="evSearch" class="search-input" aria-label="Filter events" placeholder="Filter by title or location" oninput="renderUpcoming()">
     </div>
+    <ul class="decade-rail mb-4" id="evChips" aria-label="Filter events"></ul>
+    <p class="dir-count" id="evCount" aria-live="polite"></p>
     <div id="upcomingList"><div class="tc-skeleton"></div><div class="tc-skeleton"></div></div>
   </section>
 
@@ -64,7 +62,7 @@
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <p><span class="footer-tagline">CIT tops again.</span> &nbsp;Cebu Institute of Technology &ndash; University &middot; Alumni Affairs Office</p>
+    <p><span class="footer-tagline">CIT tops again.</span> Alumni Affairs Office, Cebu Institute of Technology University</p>
   </div>
 </footer>
 
@@ -88,7 +86,7 @@ async function fetchJson(path, opts) {
 // --- Load upcoming events ---
 async function loadUpcoming() {
   const el = document.getElementById('upcomingList');
-  el.innerHTML = '<div class="empty">Loading...</div>';
+  el.innerHTML = '<div class="empty">Loading…</div>';
   try {
     upcomingCache = await loadJson('/events/alumni-list');
     renderUpcoming();
@@ -97,13 +95,60 @@ async function loadUpcoming() {
   }
 }
 
+let evFilter = '';
+// "Today", "Tomorrow", "In 5 days", counted in Philippine calendar days
+function whenLabel(date) {
+  const ph = (d) => new Date(d.toLocaleString('en-US', { timeZone: 'Asia/Manila' })).setHours(0, 0, 0, 0);
+  const days = Math.round((ph(date) - ph(new Date())) / 86400000);
+  if (days < 0) return '';
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  return days <= 30 ? 'In ' + days + ' days' : '';
+}
+// Builds an .ics file in the browser so the event lands in any calendar app.
+// Nothing is sent anywhere; the file is made from what is already on screen.
+function icsEscape(t) { return String(t || '').replace(/[\\;,]/g, m => '\\' + m).replace(/\r?\n/g, '\\n'); }
+function icsStamp(d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
+function addToCalendar(id) {
+  const e = upcomingCache.find(x => x.id === id);
+  if (!e) return;
+  const start = new Date(e.event_date);
+  const end = e.end_date ? new Date(e.end_date) : new Date(start.getTime() + 2 * 3600000);
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TechniConnect//CIT-U Alumni//EN', 'BEGIN:VEVENT',
+    'UID:event-' + e.id + '@techniconnect', 'DTSTAMP:' + icsStamp(new Date()),
+    'DTSTART:' + icsStamp(start), 'DTEND:' + icsStamp(end),
+    'SUMMARY:' + icsEscape(e.title), 'LOCATION:' + icsEscape(e.location), 'DESCRIPTION:' + icsEscape(e.description),
+    'END:VEVENT', 'END:VCALENDAR'
+  ].join('\r\n');
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = (e.title || 'event').replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function renderUpcoming() {
   const el = document.getElementById('upcomingList');
   const needle = document.getElementById('evSearch').value.trim().toLowerCase();
   const registeredIds = new Set(myEventsCache.map(r => r.event_id));
+  const now = new Date();
+  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const tests = {
+    '': () => true,
+    week: e => new Date(e.event_date) - now < 7 * 86400000,
+    month: e => new Date(e.event_date) < monthEnd,
+    mine: e => registeredIds.has(e.id),
+    open: e => !(e.registration_deadline && new Date(e.registration_deadline) < now) && !(e.capacity && e._reg_count >= e.capacity)
+  };
+  const labels = [['', 'All'], ['week', 'Next 7 days'], ['month', 'This month'], ['open', 'Still open'], ['mine', 'Registered']];
+  document.getElementById('evChips').innerHTML = upcomingCache.length ? labels.map(([k, l]) =>
+    `<li><button type="button" class="decade-chip" data-ev-filter="${k}" aria-pressed="${evFilter === k}">${l}<span class="count">${upcomingCache.filter(tests[k]).length}</span></button></li>`).join('') : '';
   const rows = upcomingCache.filter(e =>
-    !needle || [e.title, e.location, e.description].join(' ').toLowerCase().includes(needle)
+    (!needle || [e.title, e.location, e.description].join(' ').toLowerCase().includes(needle)) && tests[evFilter](e)
   );
+  document.getElementById('evCount').textContent = upcomingCache.length ? 'Showing ' + rows.length + ' of ' + upcomingCache.length + ' events' : '';
   if (!rows.length) {
     el.className = '';
     el.innerHTML = '<div class="tc-empty"><span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#calendar"/></svg></span><strong>No upcoming events found</strong>New events from Alumni Affairs show up here.</div>';
@@ -126,6 +171,7 @@ function renderUpcoming() {
       </div>
       <div class="event-head">
         <div class="event-body">
+          ${!past && whenLabel(d) ? `<span class="event-when">${whenLabel(d)}</span>` : ''}
           <h3 class="event-title">${escapeHtml(e.title || '')}</h3>
           <p class="event-meta">
             <span><svg class="icon icon--sm" aria-hidden="true"><use href="/img/icons.svg#clock"/></svg>${escapeHtml(d.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Manila' }))}</span>
@@ -140,16 +186,21 @@ function renderUpcoming() {
           ${alreadyRegistered
             ? `<button class="button secondary btn-small" onclick="unregister(${e.id})" ${!past && !deadlinePassed ? '' : 'disabled'}>Unregister</button>`
             : `<button class="button primary btn-small" onclick="register(${e.id})" ${!canRegister ? 'disabled' : ''}>${past ? 'Past' : deadlinePassed ? 'Closed' : full ? 'Full' : 'Register'}</button>`}
+          ${!past ? `<button type="button" class="link-button" onclick="addToCalendar(${Number(e.id)})">Add to calendar<span class="sr-only">: ${escapeHtml(e.title || '')}</span></button>` : ''}
         </div>
       </div>
     </article>`;
   }).join('');
 }
 
+document.getElementById('evChips').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-ev-filter]');
+  if (b) { evFilter = b.dataset.evFilter; renderUpcoming(); }
+});
 // --- Load my events ---
 async function loadMyEvents() {
   const el = document.getElementById('myEventsList');
-  el.innerHTML = '<div class="empty">Loading...</div>';
+  el.innerHTML = '<div class="empty">Loading…</div>';
   try {
     myEventsCache = await loadJson('/events/my');
     renderUpcoming(); // re-render to show register/unregister state
@@ -167,9 +218,9 @@ async function loadMyEvents() {
             const e = r.events || {};
             return `
             <tr>
-              <td>${escapeHtml(e.title || '—')}</td>
-              <td class="small">${e.event_date ? new Date(e.event_date).toLocaleString() : '—'}</td>
-              <td>${escapeHtml(e.location || '—')}</td>
+              <td>${escapeHtml(e.title || 'Not set')}</td>
+              <td class="small">${e.event_date ? new Date(e.event_date).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Manila' }) : 'Not set'}</td>
+              <td>${escapeHtml(e.location || 'Not set')}</td>
               <td><button class="button danger btn-small" onclick="unregister(${r.event_id})">Unregister</button></td>
             </tr>`;
           }).join('')}

@@ -53,7 +53,20 @@
     if (reduce || saveData) { if (btn) btn.hidden = true; return; }
 
     var userPaused = false;
+    var onScreen = false;
+    var held = false; // pointer or keyboard focus resting on the moving picture
     function play() { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+    function update() { if (onScreen && !userPaused && !held) play(); else video.pause(); }
+    // The loop pauses while someone hovers or focuses it, and resumes after
+    var loop = video.closest('[data-loop]');
+    if (loop) {
+      loop.addEventListener('pointerenter', function () { held = true; update(); });
+      loop.addEventListener('pointerleave', function () { held = false; update(); });
+    }
+    if (btn) {
+      btn.addEventListener('focus', function () { held = true; update(); });
+      btn.addEventListener('blur', function () { held = false; update(); });
+    }
     function sync() {
       if (!btn) return;
       var paused = video.paused;
@@ -67,20 +80,35 @@
     if (btn) {
       btn.hidden = false;
       btn.addEventListener('click', function () {
-        if (video.paused) { userPaused = false; play(); } else { userPaused = true; video.pause(); }
+        userPaused = !userPaused;
+        held = false;
+        update();
+        // the button stays in focus after a click, so show the real state at once
+        if (!userPaused) play();
       });
     }
 
     // Only play while on screen (saves battery and data)
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (en.isIntersecting && !userPaused) play();
-          else if (!en.isIntersecting) video.pause();
-        });
+        entries.forEach(function (en) { onScreen = en.isIntersecting; update(); });
       }, { threshold: 0.15 }).observe(video);
     } else {
-      play();
+      onScreen = true;
+      update();
     }
+  });
+})();
+
+// Landing page: the decade chips in the directory sample really filter the sample rows
+(function () {
+  var rail = document.querySelector('.sample-rail');
+  var rows = document.getElementById('sampleRows');
+  if (!rail || !rows) return;
+  rail.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-decade]');
+    if (!b) return;
+    rail.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    rows.querySelectorAll('li[data-decade]').forEach(function (li) { li.hidden = li.dataset.decade !== b.dataset.decade; });
   });
 })();

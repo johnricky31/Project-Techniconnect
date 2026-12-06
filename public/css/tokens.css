@@ -1,0 +1,88 @@
+/* TechniConnect tokens: the CIT-U brand (maroon, gold, cream, teal) in OKLCH on Hallmark's scale.
+   Every colour and font on the site lives here. Components only use var(). */
+@font-face { font-family: "Fraunces"; src: url("/fonts/fraunces-var.woff2") format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter-var.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* Paper and ink: cream paper tinted toward the gold, ink tinted toward the maroon */
+  --color-paper: oklch(97.1% 0.009 84.6);
+  --color-paper-2: oklch(94.6% 0.016 82);
+  --color-paper-3: oklch(91.6% 0.022 82);
+  --color-raised: oklch(98.9% 0.005 85);
+  --color-ink: oklch(23.5% 0.02 18.6);
+  --color-ink-2: oklch(38% 0.02 18);
+  --color-muted: oklch(50.6% 0.018 17.8);
+  --color-rule: oklch(89.2% 0.027 82.4);
+  --color-rule-2: oklch(80.4% 0.046 83.9);
+
+  /* Full palette posture: field (deep maroon), signal (maroon), seal (gold), link and focus (teal) */
+  --color-accent: oklch(37.6% 0.137 24.1);
+  --color-accent-hover: oklch(29.2% 0.107 23.6);
+  --color-accent-ink: oklch(98.6% 0.014 84.6);
+  --color-accent-wash: oklch(95.2% 0.012 11);
+  --color-field: oklch(22.7% 0.081 22.5);
+  --color-field-2: oklch(29.2% 0.107 23.6);
+  --color-field-ink: oklch(98.6% 0.014 84.6);
+  --color-field-muted: oklch(90.8% 0.057 87.1);
+  --color-field-rule: oklch(42% 0.09 30);
+  --color-seal: oklch(73.5% 0.146 84.3);
+  --color-seal-hover: oklch(79% 0.14 86);
+  --color-seal-ink: oklch(22.7% 0.081 22.5);
+  --color-seal-deep: oklch(54.7% 0.112 84.4);
+  --color-seal-wash: oklch(94.3% 0.054 93.3);
+  --color-link: oklch(44.7% 0.064 201);
+  --color-link-hover: oklch(35% 0.05 205.3);
+  --color-link-wash: oklch(93.8% 0.02 193);
+  --color-focus: oklch(44.7% 0.064 201);
+  --color-focus-on-field: oklch(73.5% 0.146 84.3);
+
+  /* Feedback */
+  --color-error: oklch(50.1% 0.178 28.7);
+  --color-error-wash: oklch(95.5% 0.025 30);
+  --color-success: oklch(48% 0.111 152);
+  --color-success-wash: oklch(95.5% 0.03 152);
+  --color-warning: oklch(50.1% 0.127 51.5);
+  --color-warning-wash: oklch(95.5% 0.035 70);
+
+  /* Overlays over photographs and behind dialogs */
+  --scrim-photo: linear-gradient(90deg, oklch(22.7% 0.081 22.5 / 0.92) 0%, oklch(22.7% 0.081 22.5 / 0.78) 45%, oklch(22.7% 0.081 22.5 / 0.2) 100%);
+  --scrim-photo-up: linear-gradient(0deg, oklch(22.7% 0.081 22.5 / 0.95) 0%, oklch(22.7% 0.081 22.5 / 0.82) 55%, oklch(22.7% 0.081 22.5 / 0.65) 100%);
+  --scrim-sky: linear-gradient(180deg, oklch(22.7% 0.081 22.5 / 0.55) 0%, oklch(22.7% 0.081 22.5 / 0.2) 30%, oklch(22.7% 0.081 22.5 / 0) 50%);
+  --scrim-dialog: oklch(18% 0.05 22 / 0.6);
+  --shadow-card: 0 1px 2px oklch(20% 0.01 22 / 0.06);
+  --shadow-overlay: 0 18px 40px oklch(20% 0.03 22 / 0.22);
+
+  /* Faces */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-outlier: var(--font-body);
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --display-weight: 600;
+  --tracking-display: -0.02em;
+
+  /* Shape */
+  --radius-card: 12px; --radius-input: 8px; --radius-pill: 999px; --rule-hair: 1px;
+  --control-h: 48px; --control-h-s: 40px;
+  --nav-h: 72px;
+
+  /* Textures: the gear of the CIT seal and a faint circuit trace */
+  --gear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50.0 5.5L53.5 0.1L59.8 1.0L61.7 7.1L67.0 8.9L72.3 5.3L77.8 8.4L77.3 14.8L81.5 18.5L87.8 17.2L91.6 22.2L88.7 28.0L91.1 33.0L97.4 34.2L99.0 40.2L94.1 44.4L94.5 50.0L99.9 53.5L99.0 59.8L92.9 61.7L91.1 67.0L94.7 72.3L91.6 77.8L85.2 77.3L81.5 81.5L82.8 87.8L77.8 91.6L72.0 88.7L67.0 91.1L65.8 97.4L59.8 99.0L55.6 94.1L50.0 94.5L46.5 99.9L40.2 99.0L38.3 92.9L33.0 91.1L27.7 94.7L22.2 91.6L22.7 85.2L18.5 81.5L12.2 82.8L8.4 77.8L11.3 72.0L8.9 67.0L2.6 65.8L1.0 59.8L5.9 55.6L5.5 50.0L0.1 46.5L1.0 40.2L7.1 38.3L8.9 33.0L5.3 27.7L8.4 22.2L14.8 22.7L18.5 18.5L17.2 12.2L22.2 8.4L28.0 11.3L33.0 8.9L34.2 2.6L40.2 1.0L44.4 5.9Z'/%3E%3C/svg%3E");
+  --circuit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none'%3E%3Cg stroke='%23f8ecc4' stroke-opacity='.08' stroke-width='1.2'%3E%3Cpath d='M0 40h36l12 12h52l12-12h48M100 52v40l12 12h48M60 0v24M60 160v-36l-18-18H18v54M132 0v18l-12 12'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* App screens (sign-in forms, dashboards, events, gate): a fixed 1.2 ratio and denser controls */
+.app {
+  --text-display: 2rem; --text-display-s: 1.75rem; --text-section: 1.375rem; --text-title: 1.125rem; --text-lead: 1.0625rem;
+  --control-h: 40px; --control-h-s: 32px;
+  --nav-h: 64px;
+}
+@media (min-width: 64rem) { .app { --text-display: 2.25rem; } }

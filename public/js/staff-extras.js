@@ -96,7 +96,7 @@
     '<p class="small">Add graduates from registrar files who never registered. Their records stay private until the graduate claims them.</p>' +
     '<div class="tc-actions mb-4"><details class="tc-disclosure"><summary class="button secondary btn-small">Add one record</summary>' +
     '<form id="xs-grForm">' +
-    '<div class="grid-2"><div class="form-group"><label for="xg-sid">Student ID number *</label><input id="xg-sid" name="student_id" required></div>' +
+    '<div class="grid-2"><div class="form-group"><label for="xg-sid">Student ID number *</label><input id="xg-sid" name="student_id" required maxlength="11" inputmode="numeric" placeholder="e.g. 98-1234-567" aria-describedby="xg-sid-hint"><p class="small" id="xg-sid-hint">Year enrolled, 4 digits, 3 digits.</p></div>' +
     '<div class="form-group"><label for="xg-batch">Batch year *</label><input id="xg-batch" name="batch_year" type="number" required></div></div>' +
     '<div class="grid-2"><div class="form-group"><label for="xg-first">First name *</label><input id="xg-first" name="first_name" required></div>' +
     '<div class="form-group"><label for="xg-middle">Middle name</label><input id="xg-middle" name="middle_name"></div></div>' +
