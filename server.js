@@ -75,6 +75,12 @@ app.use('/alumni/settings', apiAlumni, require('./routes/alumni-settings'));
 app.use('/alumni/chat', apiAlumni, require('./routes/chat'));
 app.use('/alumni/support', apiAlumni, require('./routes/support').alumni);
 
+// --- Document requests paid with QR Ph (Xendit). The webhook is public and checks its own token.
+const documents = require('./routes/documents');
+app.use('/payments', require('./routes/payments'));
+app.use('/alumni/documents', apiAlumni, documents.alumni);
+app.use('/staff/documents', apiStaff, documents.staff);
+
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'landing.html'));
 });

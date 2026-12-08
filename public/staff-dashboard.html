@@ -113,6 +113,7 @@
       <div class="ann-preview" id="annPreview" hidden>
         <p class="small">How alumni will see it</p>
         <article class="ann-item">
+          <div id="annPvPhotoBox"></div>
           <div class="ann-item-title" id="annPvTitle"></div>
           <div class="ann-item-date" id="annPvDate"></div>
           <p id="annPvBody"></p>
@@ -191,6 +192,43 @@
           <label for="job-deadline">Application deadline</label>
           <input type="date" id="job-deadline">
         </div>
+      </div>
+
+      <fieldset class="form-group job-days">
+        <legend>Working days</legend>
+        <div class="day-picks" id="job-days">
+          <label><input type="checkbox" name="wday" value="Mon"><span>Mon</span></label>
+          <label><input type="checkbox" name="wday" value="Tue"><span>Tue</span></label>
+          <label><input type="checkbox" name="wday" value="Wed"><span>Wed</span></label>
+          <label><input type="checkbox" name="wday" value="Thu"><span>Thu</span></label>
+          <label><input type="checkbox" name="wday" value="Fri"><span>Fri</span></label>
+          <label><input type="checkbox" name="wday" value="Sat"><span>Sat</span></label>
+          <label><input type="checkbox" name="wday" value="Sun"><span>Sun</span></label>
+        </div>
+      </fieldset>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="job-start">Working hours start</label>
+          <input type="time" id="job-start">
+        </div>
+        <div class="form-group">
+          <label for="job-end">Working hours end</label>
+          <input type="time" id="job-end">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="job-map">Exact address for the map</label>
+        <input type="text" id="job-map" maxlength="200" placeholder="e.g. Cebu IT Park, Lahug, Cebu City, or 10.3301, 123.9063" aria-describedby="job-map-hint">
+        <p class="hint" id="job-map-hint">Alumni can open this on a Google map beside the offer. Paste coordinates for an exact pin.</p>
+        <button type="button" class="link-button" id="job-map-test">Check this on the map</button>
+      </div>
+
+      <div class="form-group">
+        <label for="job-photo">Company logo</label>
+        <input type="file" id="job-photo" accept="image/jpeg,image/png,image/webp" aria-describedby="job-photo-hint">
+        <p class="hint" id="job-photo-hint">A square logo on a plain or see-through background looks best. JPG, PNG or WebP, 5 MB at most.</p>
+        <div id="job-photo-preview" hidden></div>
       </div>
 
       <div class="form-group">
@@ -297,6 +335,7 @@
 
 <script src="/js/options.js"></script>
 <script src="/js/ui.js"></script>
+<script src="/js/jobs-ui.js"></script>
 <script>
 const modal = document.getElementById('modal');
 const editForm = document.getElementById('editForm');
@@ -652,7 +691,8 @@ let annRows = [];
 function updateAnnPreview() {
   const t = document.getElementById('ann-title').value.trim();
   const c = document.getElementById('ann-content').value.trim();
-  document.getElementById('annPreview').hidden = !t && !c;
+  const pvPhoto = document.getElementById('annPvPhoto');
+  document.getElementById('annPreview').hidden = !t && !c && !pvPhoto;
   document.getElementById('annPvTitle').textContent = t || 'Title';
   document.getElementById('annPvBody').textContent = c;
   document.querySelector('#annPreview .ann-item').classList.toggle('is-clamped', c.length > 280);
@@ -806,6 +846,9 @@ async function loadJobs() {
           <div class="job-detail"><strong>Requirements:</strong> ${escapeHtml(j.requirements)}</div>
           <div class="job-detail"><strong>Qualifications:</strong> ${escapeHtml(j.qualifications)}</div>
           <div class="job-detail"><strong>Contact:</strong> ${escapeHtml(j.contact_numbers)}${j.contact_email ? ', ' + escapeHtml(j.contact_email) : ''}</div>
+          ${workSchedule(j) ? `<div class="job-detail"><strong>Schedule:</strong> ${escapeHtml(workSchedule(j))}</div>` : ''}
+          ${j.map_query ? `<div class="job-detail"><strong>Map:</strong> ${escapeHtml(j.map_query)} <button type="button" class="link-button" data-map="${escapeHtml(j.map_query)}" data-map-title="${escapeHtml(j.company_name)}">View map</button></div>` : ''}
+          ${j.company_photo_url ? `<img class="job-logo job-logo--sm" src="${escapeHtml(j.company_photo_url)}" alt="${escapeHtml(j.company_name)} logo" width="56" height="56" loading="lazy" decoding="async">` : ''}
           <div class="ann-row-meta">
             ${[j.location, j.employment_type, j.salary_range,
                j.application_deadline ? 'Deadline ' + j.application_deadline : null,
@@ -826,7 +869,18 @@ async function loadJobs() {
   }
 }
 
-const clearJobDraft = keepDraft('jobForm', ['job-company', 'job-title', 'job-desc', 'job-req', 'job-qual', 'job-contact', 'job-email', 'job-location', 'job-type', 'job-salary', 'job-deadline']);
+const clearJobDraft = keepDraft('jobForm', ['job-company', 'job-title', 'job-desc', 'job-req', 'job-qual', 'job-contact', 'job-email', 'job-location', 'job-type', 'job-salary', 'job-deadline', 'job-map', 'job-start', 'job-end']);
+
+const jobPhoto = photoPicker('job-photo', 'job-photo-preview', 'Preview of the company logo');
+document.getElementById('job-map-test').addEventListener('click', () => {
+  const q = document.getElementById('job-map').value.trim();
+  if (!q) { notify('Type an address or coordinates first.', 'error'); return; }
+  openMapPanel(q, document.getElementById('job-company').value.trim() || 'Map check');
+});
+document.getElementById('jobList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-map]');
+  if (b) openMapPanel(b.dataset.map, b.dataset.mapTitle);
+});
 
 document.getElementById('jobForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -846,24 +900,38 @@ document.getElementById('jobForm').addEventListener('submit', async (e) => {
     salary_range: v('job-salary'),
     application_deadline: v('job-deadline'),
     target_colleges: restricted ? [...document.querySelectorAll('input[name="tcol"]:checked')].map(x => x.value) : [],
-    target_programs: restricted ? [...document.querySelectorAll('input[name="tprog"]:checked')].map(x => x.value) : []
+    target_programs: restricted ? [...document.querySelectorAll('input[name="tprog"]:checked')].map(x => x.value) : [],
+    map_query: v('job-map'),
+    work_days: [...document.querySelectorAll('input[name="wday"]:checked')].map(x => x.value).join(','),
+    work_start: v('job-start'),
+    work_end: v('job-end')
   };
   if (restricted && !body.target_colleges.length && !body.target_programs.length) {
     notify('Pick at least one college or program, or choose "All alumni".', 'error');
     return;
   }
+  if (!!body.work_start !== !!body.work_end) {
+    notify('Give both a start and an end time, or leave both blank.', 'error');
+    return;
+  }
+  // Sent as multipart so the photo can ride along with the fields
+  const fd = new FormData();
+  Object.entries(body).forEach(([k, val]) => {
+    if (Array.isArray(val)) val.forEach(x => fd.append(k, x)); else fd.append(k, val);
+  });
+  const photo = document.getElementById('job-photo').files[0];
+  if (photo) fd.append('company_photo', photo);
   btn.disabled = true;
   btn.textContent = 'Posting…';
   try {
-    const res = await fetch('/staff/job-offers', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
+    const res = await fetch('/staff/job-offers', { method: 'POST', body: fd });
     if (!res.ok) throw new Error(await res.text());
+    const out = await res.json().catch(() => ({}));
     e.target.reset();
+    jobPhoto.reset();
     toggleAudience();
     clearJobDraft();
-    notify('Job offer posted.');
+    notify(out.warning || 'Job offer posted.', out.warning ? 'error' : undefined);
     loadJobs();
   } catch (err) {
     notify(err.message || 'Could not post the job offer. Try again.', 'error');
@@ -913,6 +981,7 @@ loadAnnouncements();
 loadJobs();
 </script>
 <script src="/js/staff-extras.js"></script>
+<script src="/js/staff-documents.js"></script>
 <script>
 // Staff dashboard: show one section at a time, driven by the section menu
 (function () {

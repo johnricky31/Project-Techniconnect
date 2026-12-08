@@ -28,6 +28,8 @@ function maskProfile(p) {
   const privacy = getPrivacy(p);
   const out = { id: p.id, first_name: p.first_name, last_name: p.last_name };
   PRIVACY_FIELDS.forEach((f) => { if (privacy[f]) out[f] = p[f]; });
+  // Passed along only so signProfilePhotos can decide; it strips both
+  out.photo_path = p.photo_path; out.show_photo = p.show_photo;
   return out;
 }
 
@@ -42,6 +44,9 @@ async function getOwnProfile(req) {
 }
 
 const norm = (s) => String(s || '').trim().toLowerCase();
+const J = require('../lib/jobs');
+const M = require('../lib/media');
+const H = require('../lib/helpers');
 
 // --- View own profile ---
 router.get('/profile', async (req, res) => {
@@ -55,7 +60,9 @@ router.get('/profile', async (req, res) => {
   if (!profile || profile.length === 0) {
     return res.send('<h3>No profile found.</h3><p>Your registration request may still be pending approval.</p><a href="/alumni/dashboard">Back to dashboard</a>');
   }
-  res.json(profile[0]);
+  // Own photo is always shown to its owner, as a signed link
+  const [mine] = await M.signRows(supabase, M.PROFILE_BUCKET, [profile[0]], 'photo_path', 'photo_url');
+  res.json(mine);
 });
 
 // --- Update own profile ---
@@ -106,16 +113,17 @@ router.get('/announcements', async (req, res) => {
     .eq('published', true)
     .order('created_at', { ascending: false });
 
-  const s = String(req.query.q || '').trim();
+  // cleanFilter strips , ( ) % * \ so the text can't change the filter itself
+  const s = H.cleanFilter(req.query.q).slice(0, 80);
   if (s) {
-    const esc = s.replace(/[%_\\]/g, '\\$&');
+    const esc = s.replace(/_/g, '\\_');
     q = q.or('title.ilike.%' + esc + '%,content.ilike.%' + esc + '%');
   }
 
   const { data: rows, error } = await q;
 
   if (error) return res.status(500).send('Server error.');
-  res.json(rows || []);
+  res.json(await M.signRows(supabase, 'post-photos', rows || [], 'photo_path', 'photo_url'));
 });
 
 // --- Alumni directory (opt-in, verified alumni only, respects each owner's privacy settings) ---
@@ -127,7 +135,7 @@ router.get('/directory', async (req, res) => {
 
   const { data, error } = await supabase
     .from('alumni_profiles')
-    .select('id, first_name, last_name, batch_year, college, program, email, contact_number, privacy_settings')
+    .select('id, first_name, last_name, batch_year, college, program, email, contact_number, privacy_settings, photo_path, show_photo')
     .eq('is_verified', true)
     .eq('show_in_directory', true)
     .order('last_name', { ascending: true });
@@ -152,7 +160,7 @@ router.get('/directory', async (req, res) => {
     rows = rows.filter((r) => r.batch_year === parseInt(batch_year));
   }
 
-  res.json(rows);
+  res.json(await M.signProfilePhotos(supabase, rows));
 });
 
 // --- View one alumni profile (only the fields the owner allows) ---
@@ -163,7 +171,7 @@ router.get('/directory/:id', async (req, res) => {
 
   const { data, error } = await supabase
     .from('alumni_profiles')
-    .select('id, first_name, last_name, batch_year, college, program, email, contact_number, privacy_settings')
+    .select('id, first_name, last_name, batch_year, college, program, email, contact_number, privacy_settings, photo_path, show_photo')
     .eq('id', req.params.id)
     .eq('is_verified', true)
     .eq('show_in_directory', true)
@@ -171,7 +179,8 @@ router.get('/directory/:id', async (req, res) => {
 
   if (error) return res.status(500).send('Server error.');
   if (!data || data.length === 0) return res.status(404).send('Profile not available.');
-  res.json(maskProfile(data[0]));
+  const [one] = await M.signProfilePhotos(supabase, [maskProfile(data[0])]);
+  res.json(one);
 });
 
 // --- Toggle directory opt-in ---
@@ -249,7 +258,8 @@ const rows = (data || []).filter((j) => {
   return hit(colleges, myCollege) || hit(programs, myProgram);
 });
 
-  res.json(rows);
+  // Photo links are signed per request and expire in an hour
+  res.json(await J.attachPhotoUrls(supabase, rows));
 });
 
 module.exports = router;

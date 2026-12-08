@@ -325,7 +325,50 @@
     }
   });
 
+  // One photo picker for every form: checks type and size in the browser
+  // (the server checks again) and shows a preview before anything is uploaded.
+  // Returns { reset } to clear it after a successful post.
+  function photoPicker(inputId, boxId, altText) {
+    var input = document.getElementById(inputId), box = document.getElementById(boxId);
+    if (!input || !box) return { reset: function () {} };
+    function clear() {
+      var old = box.querySelector('img');
+      if (old && old.src.indexOf('blob:') === 0) URL.revokeObjectURL(old.src);
+      box.innerHTML = '';
+      box.hidden = true;
+    }
+    input.addEventListener('change', function () {
+      clear();
+      var f = input.files[0];
+      if (!f) return;
+      if (f.size > 5 * 1024 * 1024 || !/^image\/(jpeg|png|webp)$/.test(f.type)) {
+        notify('Pick a JPG, PNG or WebP of 5 MB or smaller.', 'error');
+        input.value = '';
+        return;
+      }
+      var img = document.createElement('img');
+      img.className = 'photo-preview';
+      img.alt = altText || 'Preview of the chosen photo';
+      img.src = URL.createObjectURL(f);
+      box.appendChild(img);
+      box.hidden = false;
+    });
+    return { reset: function () { input.value = ''; clear(); } };
+  }
+
+  // One avatar everywhere: the photo when the server sent one (it only does when
+  // the owner allowed it), otherwise initials. If the link has expired, fall back to initials.
+  function avatarHtml(first, last, photoUrl, extraClass) {
+    var cls = 'avatar' + (extraClass ? ' ' + extraClass : '');
+    var ini = escapeHtml(initials(first, last));
+    if (!photoUrl) return '<span class="' + cls + '" aria-hidden="true">' + ini + '</span>';
+    return '<span class="' + cls + ' has-photo" aria-hidden="true" data-initials="' + ini + '">' +
+      '<img src="' + escapeHtml(photoUrl) + '" alt="" loading="lazy" decoding="async" onerror="this.parentNode.textContent=this.parentNode.dataset.initials;this.parentNode.classList.remove(\'has-photo\')"></span>';
+  }
+
   window.escapeHtml = escapeHtml;
+  window.avatarHtml = avatarHtml;
+  window.photoPicker = photoPicker;
   window.keepDraft = keepDraft;
   window.capsLockHint = capsLockHint;
   window.cooldown = cooldown;

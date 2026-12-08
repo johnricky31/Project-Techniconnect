@@ -4,6 +4,10 @@ const { createClient } = require('@supabase/supabase-js');
 const path = require('path');
 const { sendMail } = require('../lib/mail');
 const H = require('../lib/helpers');
+const M = require('../lib/media');
+const J = require('../lib/jobs');
+const POSTS = 'post-photos'; // private bucket for announcement and event photos
+const acceptPhoto = M.acceptPhoto('company_photo');
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -83,7 +87,7 @@ router.post('/verification-queue/:id/action', async (req, res) => {
   if (newStatus === 'approved') {
     const { data: existing } = await supabase
       .from('alumni_profiles')
-      .select('id, student_id')
+      .select('id')
       .eq('user_id', request.user_id)
       .limit(1);
 
@@ -94,8 +98,7 @@ router.post('/verification-queue/:id/action', async (req, res) => {
     } else {
       await supabase
         .from('alumni_profiles')
-        // the alumni number is the student ID, issued now that the person is verified
-        .update({ is_verified: true, alumni_number: existing[0].student_id })
+        .update({ is_verified: true })
         .eq('id', existing[0].id);
     }
   }
@@ -179,15 +182,17 @@ router.get('/announcements', async (req, res) => {
     .select('*')
     .order('created_at', { ascending: false });
   if (error) return res.status(500).send('Server error.');
-  res.json(rows || []);
+  res.json(await M.signRows(supabase, POSTS, rows || [], 'photo_path', 'photo_url'));
 });
 
 // --- Announcements: create (can target colleges and/or batches, and can also be emailed) ---
 // Body: { title, content, target_colleges: "A, B", target_batches: "2015, 2016", send_email: true|false }
 // Leave both targets empty to send to everyone. If both are filled, an alumna must match both.
-router.post('/announcements', async (req, res) => {
+// Multipart when a photo is attached (field "photo"), JSON otherwise
+router.post('/announcements', M.acceptPhoto('photo'), async (req, res) => {
   const { title, content, target_colleges, target_batches, send_email } = req.body;
   if (!title || !content) return res.status(400).send('Title and content are required.');
+  if (req.file && !M.isPhoto(req.file.buffer)) return res.status(400).send('The photo must be a real JPG, PNG or WebP image.');
 
   const colleges = H.toList(target_colleges);
   const batches = H.toIntList(target_batches);
@@ -199,6 +204,13 @@ router.post('/announcements', async (req, res) => {
     .select('id');
   if (error || !created || !created.length) return res.status(500).send('Failed to create announcement.');
   const annId = created[0].id;
+
+  // The post stands even if the photo fails; staff get a warning instead
+  let warning;
+  if (req.file) {
+    const saved = await M.savePhoto(supabase, { bucket: POSTS, table: 'announcements', id: annId, prefix: 'announcement', pathColumn: 'photo_path', file: req.file });
+    if (saved.error) warning = 'The announcement was posted, but ' + saved.error.charAt(0).toLowerCase() + saved.error.slice(1);
+  }
 
   // optional email to the matching verified alumni
   let recipients = 0;
@@ -231,7 +243,7 @@ router.post('/announcements', async (req, res) => {
     });
   }
 
-  res.json({ success: true, recipients });
+  res.json({ success: true, recipients, warning });
 });
 
 // --- Announcements: toggle published / update ---
@@ -251,11 +263,13 @@ router.post('/announcements/:id', async (req, res) => {
 
 // --- Announcements: delete ---
 router.delete('/announcements/:id', async (req, res) => {
-  const { error } = await supabase
+  const { data: gone, error } = await supabase
     .from('announcements')
     .delete()
-    .eq('id', req.params.id);
+    .eq('id', req.params.id)
+    .select('photo_path');
   if (error) return res.status(500).send('Delete failed.');
+  await M.removePhotos(supabase, POSTS, (gone || []).map((g) => g.photo_path));
   res.json({ success: true });
 });
 
@@ -331,10 +345,11 @@ router.get('/job-offers', async (req, res) => {
     .select('*')
     .order('created_at', { ascending: false });
   if (error) return res.status(500).send('Server error.');
-  res.json(rows || []);
+  res.json(await J.attachPhotoUrls(supabase, rows || []));
 });
 
-router.post('/job-offers', async (req, res) => {
+// Accepts JSON or multipart (multipart when a company photo is attached)
+router.post('/job-offers', acceptPhoto, async (req, res) => {
   const b = req.body;
   const required = ['company_name', 'job_title', 'requirements', 'qualifications', 'contact_numbers'];
   for (const f of required) {
@@ -342,8 +357,12 @@ router.post('/job-offers', async (req, res) => {
       return res.status(400).send('Company name, job title, requirements, qualifications, and contact numbers are required.');
     }
   }
+  const details = J.readDetails(b);
+  if (details.error) return res.status(400).send(details.error);
+  const photo = req.file ? J.isPhoto(req.file.buffer) : null;
+  if (req.file && !photo) return res.status(400).send('The company logo must be a real JPG, PNG or WebP image.');
 
-  const { error } = await supabase.from('job_offers').insert([{
+  const { data: created, error } = await supabase.from('job_offers').insert([{
     company_name: b.company_name.trim(),
     job_title: b.job_title.trim(),
     description: b.description ? b.description.trim() : null,
@@ -357,12 +376,20 @@ router.post('/job-offers', async (req, res) => {
     application_deadline: b.application_deadline || null,
     target_colleges: toList(b.target_colleges),
     target_programs: toList(b.target_programs),
+    ...details.value,
     published: true
-  }]);
+  }]).select('id').single();
 
   if (error) {
-    console.error('Job offer insert error:', error);
+    console.error('[job-offers] insert failed:', error.message);
     return res.status(500).send('Failed to create job offer.');
+  }
+
+  // Upload the photo after the offer exists, so its path can include the job id.
+  // If the upload fails the offer still stands, and staff are told.
+  if (photo) {
+    const saved = await M.savePhoto(supabase, { bucket: J.BUCKET, table: 'job_offers', id: created.id, prefix: 'job', pathColumn: 'company_photo_path', file: req.file });
+    if (saved.error) return res.json({ success: true, warning: 'The offer was posted, but the logo could not be uploaded.' });
   }
   res.json({ success: true });
 });
@@ -380,12 +407,15 @@ router.post('/job-offers/:id', async (req, res) => {
 });
 
 router.delete('/job-offers/:id', async (req, res) => {
-  const { error } = await supabase
+  const { data: gone, error } = await supabase
     .from('job_offers')
     .delete()
-    .eq('id', req.params.id);
+    .eq('id', req.params.id)
+    .select('company_photo_path');
   if (error) return res.status(500).send('Delete failed.');
+  // Remove the photo too, so no orphan files stay in storage
+  await M.removePhotos(supabase, J.BUCKET, (gone || []).map((g) => g.company_photo_path));
   res.json({ success: true });
 });
 
-module.exports = router;
+module.exports = router;

@@ -76,6 +76,12 @@
         <label for="ev-desc">Description</label>
         <textarea id="ev-desc" name="description" rows="3" placeholder="Describe the event, what to expect, and anything alumni should bring."></textarea>
       </div>
+      <div class="form-group">
+        <label for="ev-photo">Cover photo</label>
+        <input type="file" id="ev-photo" accept="image/jpeg,image/png,image/webp" aria-describedby="ev-photo-hint">
+        <p class="hint" id="ev-photo-hint">Optional. A wide (landscape) photo works best. JPG, PNG or WebP, 5 MB at most.</p>
+        <div id="ev-photo-preview" hidden></div>
+      </div>
       <button type="submit" class="button primary" id="createBtn">Create event</button>
     </form>
   </section>
@@ -115,6 +121,16 @@
         <div class="form-group"><label for="ed-capacity">Capacity</label><input id="ed-capacity" name="capacity" type="number" inputmode="numeric" min="1"></div>
       </div>
       <div class="form-group"><label for="ed-desc">Description</label><textarea id="ed-desc" name="description" rows="3"></textarea></div>
+      <div class="form-group">
+        <label for="ed-photo">Cover photo</label>
+        <div id="ed-current" class="photo-current" hidden>
+          <div id="ed-current-img"></div>
+          <label class="tc-check"><input type="checkbox" id="ed-remove-photo"> Remove this photo</label>
+        </div>
+        <input type="file" id="ed-photo" accept="image/jpeg,image/png,image/webp" aria-describedby="ed-photo-hint">
+        <p class="hint" id="ed-photo-hint">Choose a file to replace the current photo.</p>
+        <div id="ed-photo-preview" hidden></div>
+      </div>
       <div class="tc-actions">
         <button type="submit" class="button primary">Save changes</button>
         <button type="button" class="button danger btn-small" onclick="deleteEvent(editingId)">Delete event</button>
@@ -154,6 +170,15 @@ async function fetchJson(path, opts) {
   return res.json();
 }
 
+const createPhoto = photoPicker('ev-photo', 'ev-photo-preview', 'Preview of the cover photo');
+const editPhoto = photoPicker('ed-photo', 'ed-photo-preview', 'Preview of the new cover photo');
+function toFormData(body, fileInput) {
+  const fd = new FormData();
+  Object.entries(body).forEach(([k, v]) => fd.append(k, v == null ? '' : v));
+  if (fileInput && fileInput.files[0]) fd.append('photo', fileInput.files[0]);
+  return fd;
+}
+
 // --- Load events ---
 async function loadEvents() {
   const el = document.getElementById('eventsList');
@@ -180,7 +205,7 @@ function renderEvents() {
     <table>
       <thead>
         <tr>
-          <th scope="col">Title</th><th scope="col">Date</th><th scope="col">Location</th>
+          <th scope="col">Event</th><th scope="col">Date</th><th scope="col">Location</th>
           <th scope="col">Capacity</th><th scope="col">Registrations</th><th scope="col">Action</th>
         </tr>
       </thead>
@@ -191,7 +216,9 @@ function renderEvents() {
           const past = new Date(e.event_date) < new Date();
           return `
             <tr>
-              <td>${escapeHtml(e.title || '')}</td>
+              <td><span class="ev-cell">${e.photo_url
+                ? `<img class="ev-thumb" src="${escapeHtml(e.photo_url)}" alt="" width="64" height="36" loading="lazy" decoding="async">`
+                : '<span class="ev-thumb ev-thumb--none" aria-hidden="true"></span>'}<span>${escapeHtml(e.title || '')}</span></span></td>
               <td class="small">${new Date(e.event_date).toLocaleString()}${past ? ' <span class="badge rejected">past</span>' : ''}</td>
               <td>${escapeHtml(e.location || 'Not set')}</td>
               <td>${e.capacity ? e.capacity : '&#8734;'}</td>
@@ -226,12 +253,12 @@ document.getElementById('createForm').addEventListener('submit', async (e) => {
     capacity: document.getElementById('ev-capacity').value
   };
   try {
-    const res = await fetchJson('/events/', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-    });
+    // Multipart so the cover photo can be sent with the fields
+    const res = await fetchJson('/events/', { method: 'POST', body: toFormData(body, document.getElementById('ev-photo')) });
     if (!res.success) throw new Error(res.message || 'Could not create event.');
     e.target.reset();
-    notify('Event created.');
+    createPhoto.reset();
+    notify(res.warning || 'Event created.', res.warning ? 'error' : undefined);
     loadEvents();
   } catch (err) {
     error.textContent = err.message || 'Could not create event.';
@@ -255,6 +282,11 @@ function openEdit(id) {
   f.elements['location'].value = e.location || '';
   f.elements['capacity'].value = e.capacity || '';
   f.elements['description'].value = e.description || '';
+  editPhoto.reset();
+  document.getElementById('ed-remove-photo').checked = false;
+  document.getElementById('ed-current').hidden = !e.photo_url;
+  document.getElementById('ed-current-img').innerHTML = e.photo_url
+    ? `<img class="photo-preview" src="${escapeHtml(e.photo_url)}" alt="Current cover photo" width="320" height="180">` : '';
   openModal(document.getElementById('editModal'), f.elements['title']);
 }
 
@@ -271,15 +303,14 @@ document.getElementById('editForm').addEventListener('submit', async (e) => {
     location: document.getElementById('ed-location').value.trim(),
     event_date: document.getElementById('ed-date').value,
     registration_deadline: document.getElementById('ed-deadline').value,
-    capacity: document.getElementById('ed-capacity').value
+    capacity: document.getElementById('ed-capacity').value,
+    remove_photo: document.getElementById('ed-remove-photo').checked ? 'true' : ''
   };
   try {
-    const res = await fetchJson(`/events/${editingId}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-    });
+    const res = await fetchJson(`/events/${editingId}`, { method: 'POST', body: toFormData(body, document.getElementById('ed-photo')) });
     if (!res.success) throw new Error(res.message || 'Could not update event.');
     closeEditModal();
-    notify('Event updated.');
+    notify(res.warning || 'Event updated.', res.warning ? 'error' : undefined);
     loadEvents();
   } catch (err) {
     notify(err.message || 'Could not update event.', 'error');

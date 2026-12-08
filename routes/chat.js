@@ -8,6 +8,7 @@ const express = require('express');
 const router = express.Router();
 const { createClient } = require('@supabase/supabase-js');
 const H = require('../lib/helpers');
+const M = require('../lib/media');
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 const sendLimiter = H.rateLimit(30, 60 * 1000);
@@ -38,7 +39,7 @@ async function getChatPartner(id) {
   if (!Number.isInteger(pid)) return null;
   const { data } = await supabase
     .from('alumni_profiles')
-    .select('id, first_name, last_name')
+    .select('id, first_name, last_name, photo_path, show_photo')
     .eq('id', pid).eq('is_verified', true).eq('allow_chat', true).limit(1);
   return data && data.length ? data[0] : null;
 }
@@ -49,7 +50,7 @@ router.get('/search', async (req, res) => {
   if (q.length < 2) return res.json([]);
   let query = supabase
     .from('alumni_profiles')
-    .select('id, first_name, last_name')
+    .select('id, first_name, last_name, photo_path, show_photo')
     .eq('is_verified', true).eq('allow_chat', true).neq('id', req.me.id)
     .order('last_name', { ascending: true }).limit(20);
   q.split(/\s+/).slice(0, 4).forEach((t) => {
@@ -57,7 +58,7 @@ router.get('/search', async (req, res) => {
   });
   const { data, error } = await query;
   if (error) return res.status(500).json({ error: 'Server error.' });
-  res.json(data || []);
+  res.json(await M.signProfilePhotos(supabase, data || []));
 });
 
 // ---- conversation list ----
@@ -82,13 +83,15 @@ router.get('/conversations', async (req, res) => {
   // only keep partners who still allow chat
   const { data: people } = await supabase
     .from('alumni_profiles')
-    .select('id, first_name, last_name')
+    .select('id, first_name, last_name, photo_path, show_photo')
     .in('id', [...byPartner.keys()]).eq('is_verified', true).eq('allow_chat', true);
 
-  const out = (people || []).map((p) => ({
+  const signed = await M.signProfilePhotos(supabase, people || []);
+  const out = signed.map((p) => ({
     ...byPartner.get(p.id),
     first_name: p.first_name,
-    last_name: p.last_name
+    last_name: p.last_name,
+    photo_url: p.photo_url
   })).sort((a, b) => (a.last_at < b.last_at ? 1 : -1));
   res.json(out);
 });
@@ -124,8 +127,9 @@ router.get('/thread/:otherId', async (req, res) => {
     .update({ read_at: new Date().toISOString() })
     .eq('recipient_id', me).eq('sender_id', other.id).is('read_at', null);
 
+  const [shown] = await M.signProfilePhotos(supabase, [other]);
   res.json({
-    other: { id: other.id, first_name: other.first_name, last_name: other.last_name },
+    other: { id: other.id, first_name: other.first_name, last_name: other.last_name, photo_url: shown.photo_url },
     messages: (data || []).map((m) => ({ id: m.id, mine: m.sender_id === me, body: m.body, created_at: m.created_at }))
   });
 });

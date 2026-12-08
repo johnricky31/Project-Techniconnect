@@ -83,7 +83,7 @@
     '<p class="hint">Print these and post them at the gates. Alumni scan one with their phone and log in. Each login shows up here.</p>' +
     '<div class="tc-actions" id="xs-qrs"></div>' +
     '<button class="button secondary btn-small" id="xs-qrPrint" type="button">Print QR codes</button></div></details>' +
-    '<div id="xs-alerts" aria-live="polite">' + skeleton + '</div></section>';
+    '<ul class="decade-rail mb-4" id="xs-gateChips" aria-label="Filter by gate"></ul><div id="xs-alerts" aria-live="polite">' + skeleton + '</div></section>';
 
   html.tickets =
     '<section class="card" id="sec-tickets" aria-labelledby="tkTitle"><h2 class="section-title" id="tkTitle">Support tickets</h2>' +
@@ -96,7 +96,7 @@
     '<p class="small">Add graduates from registrar files who never registered. Their records stay private until the graduate claims them.</p>' +
     '<div class="tc-actions mb-4"><details class="tc-disclosure"><summary class="button secondary btn-small">Add one record</summary>' +
     '<form id="xs-grForm">' +
-    '<div class="grid-2"><div class="form-group"><label for="xg-sid">Student ID number *</label><input id="xg-sid" name="student_id" required maxlength="11" inputmode="numeric" placeholder="e.g. 98-1234-567" aria-describedby="xg-sid-hint"><p class="small" id="xg-sid-hint">Year enrolled, 4 digits, 3 digits.</p></div>' +
+    '<div class="grid-2"><div class="form-group"><label for="xg-sid">Student ID number *</label><input id="xg-sid" name="student_id" required></div>' +
     '<div class="form-group"><label for="xg-batch">Batch year *</label><input id="xg-batch" name="batch_year" type="number" required></div></div>' +
     '<div class="grid-2"><div class="form-group"><label for="xg-first">First name *</label><input id="xg-first" name="first_name" required></div>' +
     '<div class="form-group"><label for="xg-middle">Middle name</label><input id="xg-middle" name="middle_name"></div></div>' +
@@ -110,7 +110,7 @@
     '<details class="tc-disclosure"><summary class="button secondary btn-small">Import from CSV</summary>' +
     '<form id="xs-csvForm"><p class="small">Max 5000 rows. <a href="/staff/graduates/import-template">Download the template</a>. Rows with problems are skipped and listed so you can fix them.</p>' +
     '<div class="filter-row"><input type="file" id="xs-csvFile" accept=".csv,text/csv" required aria-label="CSV file">' +
-    '<button class="button primary btn-small" type="submit">Import</button></div><div id="xs-csvResult" class="small tc-import-result" aria-live="polite"></div></form></details></div>' +
+    '<button class="button primary btn-small" type="submit">Import</button></div><div id="xs-csvPreview" aria-live="polite"></div><div id="xs-csvResult" class="small tc-import-result" aria-live="polite"></div></form></details></div>' +
     '<div class="filter-row"><input type="search" id="xs-grQ" class="search-input" placeholder="Search name or ID" aria-label="Search graduate records">' +
     '<select id="xs-grStatus" aria-label="Filter by state"><option value="">All states</option><option value="unclaimed">Unclaimed</option><option value="claim_pending">Claim pending</option><option value="active">Active</option><option value="locked">Locked</option><option value="deceased">Deceased</option><option value="merged">Merged</option></select>' +
     '<button class="button primary btn-small" type="button" id="xs-grSearch">Search</button></div>' +
@@ -126,7 +126,8 @@
   html.audit =
     '<section class="card" id="sec-audit" aria-labelledby="auTitle"><h2 class="section-title" id="auTitle">Audit log</h2>' +
     '<p class="small">Who did what to alumni records, claims and tickets.</p>' +
-    '<div class="filter-row"><button class="button primary btn-small" type="button" id="xs-auLoad">Load latest entries</button></div>' +
+    '<div class="filter-row"><button class="button primary btn-small" type="button" id="xs-auLoad">Load latest entries</button>' +
+    '<label class="sr-only" for="xs-auFilter">Filter the audit log</label><input type="search" id="xs-auFilter" placeholder="Filter by action, record or staff email" hidden></div>' +
     '<div id="xs-audit"></div></section>';
 
   // Gate alerts go first (urgent); the rest go after the existing sections.
@@ -189,10 +190,23 @@
       (a.acknowledged ? '<span class="tc-state ok">Seen</span>' : '<button class="button ghost btn-small" type="button" data-ack="' + a.id + '">Mark as seen</button>') + '</div>';
   }
 
+  // Filter by gate, so a guard post can watch only its own gate
+  var gateFilter = '';
+  function renderGateChips() {
+    var box = $('#xs-gateChips');
+    var gates = alertsShown.map(function (a) { return a.gate || 'Gate'; }).filter(function (g, i, all) { return all.indexOf(g) === i; });
+    if (gates.length < 2) { box.innerHTML = ''; gateFilter = ''; return; }
+    box.innerHTML = [''].concat(gates).map(function (g) {
+      var n = g ? alertsShown.filter(function (a) { return (a.gate || 'Gate') === g; }).length : alertsShown.length;
+      return '<li><button type="button" class="decade-chip" data-gate="' + esc(g) + '" aria-pressed="' + (gateFilter === g) + '">' + esc(g || 'All gates') + '<span class="count">' + n + '</span></button></li>';
+    }).join('');
+  }
   function renderAlerts(unack) {
     lastUnack = unack;
     var el = $('#xs-alerts');
-    el.innerHTML = alertsShown.length ? alertsShown.map(alertRow).join('') :
+    renderGateChips();
+    var list = gateFilter ? alertsShown.filter(function (a) { return (a.gate || 'Gate') === gateFilter; }) : alertsShown;
+    el.innerHTML = list.length ? list.map(alertRow).join('') :
       emptyState('No gate logins yet', 'An alert appears here when an alumna logs in from a gate QR code.');
     el.querySelectorAll('[data-ack]').forEach(function (b) {
       b.onclick = async function () {
@@ -234,6 +248,14 @@
       if (firstGateLoad) $('#xs-alerts').innerHTML = emptyState('Could not load gate alerts', e.message);
     }
   }
+
+  $('#xs-gateChips').onclick = function (e) {
+    var b = e.target.closest('[data-gate]');
+    if (b) { gateFilter = b.dataset.gate; renderAlerts(lastUnack); }
+  };
+  // Remember the sound choice on this computer
+  try { if (localStorage.getItem('tc-gate-sound') === 'off') $('#xs-sound').checked = false; } catch (e) { /* ignore */ }
+  $('#xs-sound').onchange = function () { try { localStorage.setItem('tc-gate-sound', this.checked ? 'on' : 'off'); } catch (e) { /* ignore */ } };
 
   $('#xs-ackAll').onclick = async function () {
     try { await api('/gate/alerts/ack-all', { method: 'POST' }); pollGate(true); }
@@ -397,11 +419,44 @@
     btn.disabled = false;
   };
 
+  // Preview the first rows in the browser before anything is uploaded, so a wrong
+  // file or a shifted column is caught early. The file is read locally only.
+  function parseCsvLine(line) {
+    var out = [], cur = '', q = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      if (q) { if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+      else if (ch === '"') q = true; else if (ch === ',') { out.push(cur); cur = ''; } else cur += ch;
+    }
+    out.push(cur);
+    return out;
+  }
+  var csvRows = 0;
+  $('#xs-csvFile').onchange = function () {
+    var file = this.files[0], box = $('#xs-csvPreview');
+    box.innerHTML = ''; csvRows = 0;
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { box.innerHTML = '<p class="hint caps-hint">This file is over 5 MB. Split it into smaller files.</p>'; return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var lines = String(reader.result).replace(/^\uFEFF/, '').split(/\r?\n/).filter(function (l) { return l.trim(); });
+      if (!lines.length) { box.innerHTML = '<p class="hint">The file is empty.</p>'; return; }
+      var head = parseCsvLine(lines[0]);
+      csvRows = lines.length - 1;
+      var sample = lines.slice(1, 6).map(parseCsvLine);
+      box.innerHTML = '<p class="small"><strong>' + csvRows + ' rows</strong> found in ' + esc(file.name) + '. First ' + sample.length + ' shown. Check that each value sits under the right column.</p>' +
+        '<div class="table-wrap"><table class="csv-preview"><thead><tr>' + head.map(function (h) { return '<th scope="col">' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        sample.map(function (row) { return '<tr>' + head.map(function (_, i) { return '<td>' + esc(row[i] || '') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+    };
+    reader.readAsText(file);
+  };
+
   $('#xs-csvForm').onsubmit = async function (e) {
     e.preventDefault();
     var file = $('#xs-csvFile').files[0];
     if (!file) return;
     var out = $('#xs-csvResult'), btn = e.target.querySelector('button[type=submit]');
+    if (csvRows && !confirm('Import ' + csvRows + ' rows into graduate records?')) return;
     var fd = new FormData(); fd.append('file', file);
     btn.disabled = true; out.textContent = 'Importing...';
     try {
@@ -448,7 +503,11 @@
       '<dt>Batch</dt><dd class="tc-num">' + esc(r.batch_year || 'n/a') + '</dd>' +
       '<dt>Birthdate</dt><dd class="tc-num">' + esc(r.birthdate || 'n/a') + '</dd></dl></div>' +
       '<div><h3>Claimant</h3><dl>' +
-      '<dt>Login email</dt><dd>' + esc(c.email) + '</dd>' +
+      // Flag a login email that differs from the one on file; that is the usual
+      // sign of a new-email claim, so staff should look harder at the ID
+      '<dt>Login email</dt><dd>' + esc(c.email) +
+        (r.email && String(r.email).toLowerCase() !== String(c.email || '').toLowerCase()
+          ? ' <span class="tc-state wait">Not the email on file</span>' : r.email ? ' <span class="tc-state ok">Matches the record</span>' : '') + '</dd>' +
       '<dt>Sent</dt><dd>' + esc(fmt(c.created_at)) + '</dd>' +
       '<dt>Expires</dt><dd>' + esc(fmt(c.expires_at)) + '</dd></dl></div></div>' +
       '<div class="tc-actions mb-4">' +
@@ -488,14 +547,30 @@
   // =====================================================================
   // AUDIT LOG
   // =====================================================================
+  var auditRows = [];
+  function renderAudit() {
+    var el = $('#xs-audit');
+    var needle = $('#xs-auFilter').value.trim().toLowerCase();
+    var rows = auditRows.filter(function (a) {
+      return !needle || [a.action, a.target_type, a.target_id, a.users && a.users.email].join(' ').toLowerCase().indexOf(needle) !== -1;
+    });
+    if (!auditRows.length) { el.innerHTML = emptyState('Nothing logged yet', 'Actions on records, claims and tickets are recorded here.'); return; }
+    if (!rows.length) { el.innerHTML = emptyState('No entries match', 'Try another word.'); return; }
+    // Details are folded away so the list stays scannable; open one to read it
+    el.innerHTML = '<p class="dir-count">Showing ' + rows.length + ' of ' + auditRows.length + '</p>' + rows.map(function (a) {
+      var details = a.details && Object.keys(a.details).length ? '<details class="audit-details"><summary>Details</summary><dl>' +
+        Object.keys(a.details).map(function (k) { var v = a.details[k]; return '<dt>' + esc(k.replace(/_/g, ' ')) + '</dt><dd>' + esc(typeof v === 'object' ? JSON.stringify(v) : v) + '</dd>'; }).join('') + '</dl></details>' : '';
+      return '<div class="tc-item"><div class="tc-item-main"><strong>' + esc(String(a.action || '').replace(/_/g, ' ')) + '</strong> ' + esc(a.target_type || '') + (a.target_id ? ' #' + esc(a.target_id) : '') +
+        '<div class="small">' + esc((a.users && a.users.email) || 'system') + ', ' + esc(fmt(a.created_at)) + '</div>' + details + '</div></div>';
+    }).join('');
+  }
+  $('#xs-auFilter').oninput = renderAudit;
   $('#xs-auLoad').onclick = async function () {
     var el = $('#xs-audit');
     try {
-      var rows = await api('/staff/graduates/audit-log');
-      el.innerHTML = rows.length ? rows.map(function (a) {
-        return '<div class="tc-item"><div class="tc-item-main"><strong>' + esc(a.action) + '</strong> ' + esc(a.target_type || '') + ' #' + esc(a.target_id || '') +
-          '<div class="small">' + esc((a.users && a.users.email) || 'system')+ ', ' + esc(fmt(a.created_at)) + (a.details ? ', ' + esc(JSON.stringify(a.details)) : '') + '</div></div></div>';
-      }).join('') : emptyState('Nothing logged yet', 'Actions on records, claims and tickets are recorded here.');
+      auditRows = await api('/staff/graduates/audit-log');
+      $('#xs-auFilter').hidden = !auditRows.length;
+      renderAudit();
     } catch (e) { el.innerHTML = emptyState('Could not load the audit log', e.message); }
   };
 
@@ -512,8 +587,31 @@
       '<div class="grid-2"><div class="form-group"><label for="ann-colleges">College (optional)</label><select id="ann-colleges">' + optionsHtml(COLLEGES, '', 'All colleges') + '</select></div>' +
       '<div class="form-group"><label for="ann-batches">Batch years (optional)</label><input id="ann-batches" placeholder="e.g. 2015, 2016"></div></div>' +
       '<p class="small">Leave both blank to send to all alumni. If you fill both, an alumna must match both.</p>' +
+      '<div class="form-group"><label for="ann-photo">Photo (optional)</label>' +
+      '<input type="file" id="ann-photo" accept="image/jpeg,image/png,image/webp" aria-describedby="ann-photo-hint">' +
+      '<p class="hint" id="ann-photo-hint">A wide photo works best. JPG, PNG or WebP, 5 MB at most. It shows on the alumni home tab, not in the email.</p>' +
+      '<div id="ann-photo-preview" hidden></div></div>' +
       '<div class="form-group"><label class="tc-check"><input type="checkbox" id="ann-email"> Also send by email to matching verified alumni</label></div>';
     fresh.insertBefore(extra, btnOld);
+    var annPhoto = window.photoPicker ? photoPicker('ann-photo', 'ann-photo-preview', 'Preview of the announcement photo') : { reset: function () {} };
+    // Mirror the chosen photo into the live preview
+    $('#ann-photo').addEventListener('change', function () {
+      var box = document.getElementById('annPvPhotoBox'), f = this.files[0];
+      if (!box) return;
+      var old = document.getElementById('annPvPhoto');
+      if (old) URL.revokeObjectURL(old.src);
+      box.innerHTML = '';
+      if (f && /^image\/(jpeg|png|webp)$/.test(f.type) && f.size <= 5 * 1024 * 1024) {
+        var img = document.createElement('img');
+        img.className = 'ann-photo'; img.id = 'annPvPhoto'; img.alt = '';
+        img.src = URL.createObjectURL(f);
+        box.appendChild(img);
+      }
+      if (typeof updateAnnPreview === 'function') updateAnnPreview();
+    });
+    // Live preview and a saved draft (functions live in the page script and ui.js)
+    var clearDraft = window.keepDraft ? keepDraft('announcementForm', ['ann-title', 'ann-content', 'ann-colleges', 'ann-batches']) : function () {};
+    if (typeof updateAnnPreview === 'function') { fresh.addEventListener('input', updateAnnPreview); updateAnnPreview(); }
 
     fresh.addEventListener('submit', async function (e) {
       e.preventDefault();
@@ -521,11 +619,21 @@
       if (!title || !content) return;
       btnOld.disabled = true; btnOld.textContent = 'Posting...';
       try {
-        var r = await api('/staff/announcements', { method: 'POST', body: {
-          title: title, content: content,
-          target_colleges: $('#ann-colleges').value, target_batches: $('#ann-batches').value,
-          send_email: $('#ann-email').checked } });
+        // Multipart, so the optional photo travels with the fields
+        var fd = new FormData();
+        fd.append('title', title);
+        fd.append('content', content);
+        fd.append('target_colleges', $('#ann-colleges').value);
+        fd.append('target_batches', $('#ann-batches').value);
+        fd.append('send_email', $('#ann-email').checked ? 'true' : 'false');
+        if ($('#ann-photo').files[0]) fd.append('photo', $('#ann-photo').files[0]);
+        var r = await api('/staff/announcements', { method: 'POST', body: fd });
         fresh.reset();
+        annPhoto.reset();
+        var pv = document.getElementById('annPvPhoto'); if (pv) { URL.revokeObjectURL(pv.src); pv.remove(); }
+        clearDraft();
+        if (r.warning) toast(r.warning, 'error');
+        if (typeof updateAnnPreview === 'function') updateAnnPreview();
         toast('Announcement posted' + (typeof r.recipients === 'number' ? ' for ' + r.recipients + ' alumni.' : '.'));
         window.loadAnnouncements();
       } catch (err) { toast(err.message, 'error'); }
@@ -539,16 +647,20 @@
         var rows = await api('/staff/announcements');
         var stat = document.getElementById('statAnn');
         if (stat) stat.textContent = rows.filter(function (a) { return a.published; }).length;
+        if (typeof annRows !== 'undefined') annRows = rows; // used by "Copy as new"
         if (!rows.length) { el.innerHTML = '<div class="empty">No announcements yet. Post the first one above.</div>'; return; }
         el.innerHTML = rows.map(function (a) {
           var tags = (a.target_colleges || []).concat((a.target_batches || []).map(function (b) { return 'Batch ' + b; }));
-          return '<div class="ann-row"><div class="ann-row-body"><div class="ann-row-title">' + esc(a.title) +
+          return '<div class="ann-row">' +
+            (a.photo_url ? '<img class="ann-row-photo" src="' + esc(a.photo_url) + '" alt="" width="96" height="54" loading="lazy" decoding="async">' : '') +
+            '<div class="ann-row-body"><div class="ann-row-title">' + esc(a.title) +
             (!a.published ? ' <span class="badge pending">Unpublished</span>' : '') + '</div>' +
             '<div class="ann-row-content">' + esc(a.content) + '</div>' +
             '<div>' + (tags.length ? tags.map(function (t) { return '<span class="tc-tag">' + esc(t) + '</span>'; }).join('') : '<span class="tc-tag">All alumni</span>') + '</div>' +
             '<div class="ann-row-meta">' + new Date(a.created_at).toLocaleDateString() +
             (a.emailed_count ? ', emailed ' + a.emailed_count + ' of ' + (a.recipients_count || a.emailed_count) : '') + '</div></div>' +
             '<div class="ann-row-actions"><button class="button ghost btn-small" onclick="togglePublish(' + a.id + ', ' + a.published + ')">' + (a.published ? 'Unpublish' : 'Publish') + '</button>' +
+            '<button class="button ghost btn-small" onclick="copyAnnouncement(' + a.id + ')">Copy as new</button>' +
             '<button class="button danger btn-small" onclick="deleteAnnouncement(' + a.id + ')">Delete</button></div></div>';
         }).join('');
       } catch (e) { el.innerHTML = '<div class="empty">Could not load announcements. Refresh the page to try again.</div>'; }
