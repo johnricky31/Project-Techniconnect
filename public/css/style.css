@@ -642,7 +642,7 @@ section[id^="sec-"] { scroll-margin-top: calc(var(--nav-h) + var(--space-3xl)); 
 .tc-live { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); font-weight: 600; color: var(--color-success); }
 .tc-live.off { color: var(--color-warning); }
 .tc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); }
-.tc-check { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; width: auto; margin: 0; font-weight: 400; cursor: pointer; }
+.tc-check { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; width: auto; max-width: 100%; margin: 0; font-weight: 400; cursor: pointer; }
 .tc-disclosure { margin-bottom: var(--space-md); }
 .tc-disclosure > summary { display: inline-flex; cursor: pointer; list-style: none; }
 .tc-disclosure > summary::-webkit-details-marker { display: none; }
@@ -1231,7 +1231,7 @@ input[type="file"].is-dragging { border-color: var(--color-accent); background-c
   0% { stroke-dashoffset: 48; }
   100% { stroke-dashoffset: 0; }
 }
-.tc-check {
+.tc-check-mark {
   width: 28px; height: 28px;
   stroke-dasharray: 48; stroke-dashoffset: 48;
   animation: tc-check-draw 0.5s ease-out forwards;
@@ -1280,4 +1280,3 @@ input[type="file"].is-dragging { border-color: var(--color-accent); background-c
   to { transform: scale(1); opacity: 1; }
 }
 .stat--new { animation: tc-count-up 0.5s var(--ease-out) forwards; }
-
