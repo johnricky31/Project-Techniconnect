@@ -54,3 +54,33 @@
   .event-head { flex-direction: row; justify-content: space-between; align-items: flex-start; gap: var(--space-xl); }
   .event-actions { flex-direction: column; align-items: stretch; flex-shrink: 0; }
 }
+
+/* ---------- Document requests: QR Ph payment (alumni) ---------- */
+.tc-pay { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); margin-top: var(--space-md); }
+@media (min-width: 48rem) { .tc-pay { grid-template-columns: auto minmax(0, 1fr); align-items: start; } }
+.tc-payqr { justify-self: center; width: max-content; max-width: 100%; margin: 0; padding: var(--space-md); background: #fff; border: 1px solid var(--color-rule-2); border-radius: var(--radius-card); text-align: center; }
+.tc-payqr > div { display: grid; place-items: center; min-width: 220px; min-height: 220px; }
+.tc-payqr img, .tc-payqr canvas { margin-inline: auto; }
+.tc-payqr figcaption { max-width: 220px; margin-top: var(--space-sm); }
+.tc-pay-info { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
+.tc-pay-amount { margin: 0; }
+.tc-pay-amount b { font-family: var(--font-display); font-size: var(--text-3xl); font-weight: var(--display-weight); line-height: 1.1; color: var(--color-ink); }
+.tc-pay-how { margin: 0; padding-left: var(--space-lg); color: var(--color-ink-2); }
+.tc-pay-how li + li { margin-top: var(--space-2xs); }
+.tc-wait { display: inline-flex; align-items: center; gap: var(--space-xs); margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--color-warning); }
+.tc-total { display: flex; align-items: baseline; gap: var(--space-sm); margin: 0 0 var(--space-md); color: var(--color-ink-2); }
+.tc-total b { font-size: var(--text-xl); color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.tc-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2xs) var(--space-md); margin: 0; padding-top: var(--space-sm); border-top: 1px solid var(--color-rule); }
+.tc-dl dt { color: var(--color-muted); }
+.tc-dl dd { margin: 0; font-weight: 600; color: var(--color-ink); overflow-wrap: anywhere; }
+.tc-testbox { margin-top: var(--space-lg); padding: var(--space-md); background: var(--color-seal-wash); border: 1px dashed var(--color-seal-deep); border-radius: var(--radius-card); }
+.tc-testbox strong { display: block; color: var(--color-ink); }
+.tc-testbox p { margin: var(--space-2xs) 0 var(--space-sm); }
+.tc-note { display: flex; gap: var(--space-xs); align-items: flex-start; margin: var(--space-md) 0; padding: var(--space-sm) var(--space-md); background: var(--color-success-wash); border-radius: var(--radius-input); color: var(--color-ink); }
+.tc-note .icon { flex-shrink: 0; margin-top: 2px; color: var(--color-success); }
+
+/* ---------- Document requests (staff table) ---------- */
+.tc-nowrap { white-space: nowrap; }
+#sec-documents td { vertical-align: top; }
+#sec-documents td .tc-actions { flex-wrap: nowrap; justify-content: flex-end; }
+@media (max-width: 47.99rem) { #sec-documents td .tc-actions { flex-wrap: wrap; justify-content: flex-start; } }

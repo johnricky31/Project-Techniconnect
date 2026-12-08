@@ -116,35 +116,93 @@
   // =====================================================================
   // MY ID & PRIVACY
   // =====================================================================
+  function fmtDate(d) { return d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Manila' }) : 'Not recorded'; }
+  // One line in the "Who can see what" list: what it is, a plain status, where to change it
+  function seeRow(icon, label, status, on, tab, linkText) {
+    return '<li class="see-row"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#' + icon + '"/></svg>' +
+      '<span class="see-label">' + esc(label) + '</span>' +
+      '<span class="see-status ' + (on ? 'is-on' : 'is-off') + '">' + esc(status) + '</span>' +
+      (tab ? '<button type="button" class="link-button" data-go="' + tab + '">' + esc(linkText || 'Change') + '<span class="sr-only"> ' + esc(label) + '</span></button>' : '<span></span>') + '</li>';
+  }
+
   async function loadMyId() {
     var el = $('#x-myid');
     el.innerHTML = skeleton;
     try {
       var results = await Promise.all([
         api('/alumni/settings'),
-        api('/alumni/profile').catch(function () { return null; })
+        api('/alumni/privacy').catch(function () { return null; })
       ]);
-      var s = results[0], p = results[1] || {};
+      var s = results[0], priv = results[1] || { fields: {} };
       if (!s.is_verified) {
         el.innerHTML = '<h2 class="section-title">My ID and privacy</h2>' +
           emptyState('Available after verification', 'Your alumni ID and chat unlock once Alumni Affairs approves your registration.');
         return;
       }
-      var name = [p.first_name, p.last_name].filter(Boolean).join(' ') || 'Alumni';
-      var detail = [p.program, p.batch_year ? 'Batch ' + p.batch_year : ''].filter(Boolean).join(', ');
+      var name = [s.first_name, s.last_name].filter(Boolean).join(' ') || 'Alumni';
+      var f = priv.fields || {};
+      var listed = !!s.show_in_directory;
+      var shared = ['batch_year', 'college', 'program', 'email', 'contact_number'].filter(function (k) { return f[k]; });
+      var LABEL = { batch_year: 'batch', college: 'college', program: 'program', email: 'email', contact_number: 'number' };
+
       el.innerHTML =
         '<h2 class="section-title">My alumni ID</h2>' +
-        '<div class="tc-idcard">' +
-          '<div class="tc-id-org"><img src="/img/cit-logo.png" alt="" onerror="this.remove()"><span>Cebu Institute of Technology University, Alumni</span></div>' +
-          '<div><h3 class="tc-id-name">' + esc(name) + '</h3>' +
-            (detail ? '<div class="tc-id-sub">' + esc(detail) + '</div>' : '') +
-            '<div class="tc-id-number"><span class="tc-id-label">Alumni ID number</span>' + esc(s.alumni_number || 'Not available') + '</div></div>' +
+        '<div class="id-wrap">' +
+        '<div class="tc-idcard" role="group" aria-label="Alumni ID card">' +
+          '<div class="tc-id-org"><img src="/img/cit-logo-192.png" alt="" width="36" height="36" onerror="this.remove()"><span>Cebu Institute of Technology University, Alumni</span></div>' +
+          '<div class="tc-id-main">' + avatarHtml(s.first_name, s.last_name, s.photo_url, 'avatar--id') +
+            '<div><h3 class="tc-id-name">' + esc(name) + '</h3>' +
+            (s.program ? '<div class="tc-id-sub">' + esc(s.program) + '</div>' : '') +
+            (s.college ? '<div class="tc-id-sub">' + esc(s.college) + '</div>' : '') + '</div>' +
+            (s.batch_year ? '<span class="medallion medallion--sm"><span class="sr-only">Batch </span>' + esc(s.batch_year) + '</span>' : '') +
+          '</div>' +
+          '<div class="tc-id-foot"><div class="tc-id-number"><span class="tc-id-label">Alumni ID number</span><span class="tc-id-num">' + esc(s.alumni_number || 'Not available') + '</span></div>' +
+          '<span class="tc-id-seal"><svg class="icon icon--sm" aria-hidden="true"><use href="/img/icons.svg#badge-check"/></svg>Verified</span></div>' +
         '</div>' +
+        '<dl class="id-facts">' +
+          '<div><dt>Verified by Alumni Affairs</dt><dd>' + esc(fmtDate(s.verified_at)) + '</dd></div>' +
+          '<div><dt>Member since</dt><dd>' + esc(fmtDate(s.member_since)) + '</dd></div>' +
+          '<div><dt>Alumni ID number</dt><dd><span class="tc-id-num">' + esc(s.alumni_number || 'Not available') + '</span>' +
+            (s.alumni_number ? ' <button type="button" class="link-button" id="x-copyId">Copy</button>' : '') + '</dd></div>' +
+        '</dl></div>' +
         '<p class="small">At the campus gate, scan the gate QR code with your phone and log in. Alumni Affairs is told you arrived, and the guard sees a confirmation screen.</p>' +
-        '<h2 class="section-title">Privacy choices</h2>' +
+
+        '<h2 class="section-title mt-4">Who can see what</h2>' +
+        '<p class="small">Only signed-in, verified alumni can see anything below. The public and search engines never can.</p>' +
+        '<ul class="see-list">' +
+          seeRow('users', 'Alumni directory', listed ? 'Listed' : 'Hidden', listed, 'directory', 'Change') +
+          seeRow('user', 'Profile photo', !s.photo_url ? 'No photo, initials shown' : s.show_photo ? 'Shown' : 'Hidden, initials shown', !!(s.photo_url && s.show_photo), 'profile', s.photo_url ? 'Change' : 'Add a photo') +
+          seeRow('graduation-cap', 'Batch, college and program', !listed ? 'Hidden (not listed)' : ['batch_year', 'college', 'program'].filter(function (k) { return f[k]; }).map(function (k) { return LABEL[k]; }).join(', ') || 'None shared', listed && (f.batch_year || f.college || f.program), 'directory') +
+          seeRow('mail', 'Email and contact number', !listed ? 'Hidden (not listed)' : ['email', 'contact_number'].filter(function (k) { return f[k]; }).map(function (k) { return LABEL[k]; }).join(' and ') || 'None shared', listed && (f.email || f.contact_number), 'directory') +
+          seeRow('message', 'Chat', s.allow_chat ? 'Alumni can message you' : 'Off', !!s.allow_chat, null) +
+        '</ul>' +
+        '<p class="small">' + (listed ? 'You share your name' + (shared.length ? ' plus ' + shared.map(function (k) { return LABEL[k]; }).join(', ') : ' only') + '.' : 'You are not in the directory, so no one can look you up.') + ' Alumni Affairs staff can see your full record to verify you and keep it correct.</p>' +
+
+        '<h2 class="section-title mt-4">Privacy choices</h2>' +
         settingRow('chat', 'Let other alumni chat with me',
-          'Verified alumni can find you by name and message you. Turn it off to disappear from chat search and stop receiving messages.', s.allow_chat);
+          'Verified alumni can find you by name and message you. Turn it off to disappear from chat search and stop receiving messages.', s.allow_chat) +
+        (s.photo_url ? settingRow('photo', 'Show my photo to other alumni',
+          'In the directory and in chat. When off, they see your initials.', s.show_photo) : '') +
+
+        '<h2 class="section-title mt-4">Your data</h2>' +
+        '<p class="small">Under the Data Privacy Act of 2012 you can get a copy of your data and ask for it to be corrected or deleted.</p>' +
+        '<div class="tc-actions">' +
+          '<a class="button secondary btn-small" href="/alumni/settings/export" download><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#download"/></svg>Download my data</a>' +
+          '<button type="button" class="button ghost btn-small" id="x-askFix">Ask to correct or delete my data</button>' +
+        '</div>';
+
       el.querySelector('#set-chat').onchange = function () { saveSetting({ allow_chat: this.checked }, this); };
+      var ph = el.querySelector('#set-photo');
+      if (ph) ph.onchange = function () { saveSetting({ show_photo: this.checked }, this); };
+      var copy = el.querySelector('#x-copyId');
+      if (copy) copy.onclick = function () {
+        navigator.clipboard.writeText(s.alumni_number).then(function () { toast('ID number copied.'); }, function () { toast('Could not copy. Select the number instead.', 'error'); });
+      };
+      el.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { window.switchTab(b.dataset.go); }; });
+      el.querySelector('#x-askFix').onclick = function () {
+        supportPrefill = { category: 'record_correction', subject: 'Request to correct or delete my data' };
+        window.switchTab('support');
+      };
     } catch (e) {
       el.innerHTML = emptyState('Could not load this page', e.message);
     }
@@ -192,6 +250,7 @@
   // =====================================================================
   // SUPPORT
   // =====================================================================
+  var supportPrefill = null;
   var CATEGORIES = [
     ['general', 'General question'], ['document_request', 'Document request'], ['record_correction', 'Correct my record'],
     ['account_problem', 'Account problem'], ['job_offers', 'Job offers'], ['feedback', 'Feedback'], ['other', 'Other']
@@ -221,6 +280,14 @@
             '<span class="small tc-block">Updated ' + esc(ago(t.updated_at)) + '</span></span>' + statusChip(t.status) + '</button>';
         }).join('') : emptyState('No tickets yet', 'Select New ticket to ask Alumni Affairs a question.')) + '</div>';
 
+      // Opened from "Ask to correct or delete my data": start the ticket for them
+      if (supportPrefill) {
+        $('#tk-cat').value = supportPrefill.category;
+        $('#tk-subject').value = supportPrefill.subject;
+        $('#x-newTicket').closest('details').open = true;
+        $('#tk-msg').focus();
+        supportPrefill = null;
+      }
       $('#x-newTicket').onsubmit = async function (e) {
         e.preventDefault();
         var btn = e.target.querySelector('button[type=submit]');
@@ -303,10 +370,12 @@
 
   function stopChatPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
   function nameParts(n) { var a = String(n || '').split(' '); return [a[0], a[a.length - 1]]; }
-  function convButton(id, name, last, unread, active) {
+  var photos = {}; // partner id -> photo link (only sent when they chose to show it)
+  function convButton(id, name, last, unread, active, photoUrl) {
     var p = nameParts(name);
+    if (photoUrl) photos[id] = photoUrl;
     return '<button type="button" class="tc-conv' + (unread ? ' unread' : '') + '" data-id="' + id + '" data-name="' + esc(name) + '"' + (active ? ' aria-current="true"' : '') + '>' +
-      '<span class="avatar" aria-hidden="true">' + esc(initials(p[0], p[1])) + '</span>' +
+      avatarHtml(p[0], p[1], photoUrl) +
       '<span class="tc-conv-main"><span class="tc-conv-name">' + esc(name) + '</span>' + (last ? '<span class="tc-conv-last tc-block">' + esc(last) + '</span>' : '') + '</span>' +
       (unread ? '<span class="tc-count" aria-label="' + unread + ' unread">' + unread + '</span>' : '') + '</button>';
   }
@@ -348,7 +417,7 @@
           '<div class="tc-chat-scroll"><div id="x-chatResults"></div><div id="x-convs"></div></div>' +
         '</div>' +
         '<div class="tc-chat-main">' +
-          '<div class="tc-chat-head" id="x-head"><button type="button" class="button ghost btn-small tc-chat-back" id="x-chatBack">Back</button><span id="x-headName">Messages</span></div>' +
+          '<div class="tc-chat-head" id="x-head"><button type="button" class="button ghost btn-small tc-chat-back" id="x-chatBack">Back</button><span id="x-headAvatar"></span><span id="x-headName">Messages</span></div>' +
           '<div class="tc-msgs" id="x-msgs" aria-live="polite">' + emptyState('Pick a conversation', 'Or search for an alumna by name. Only alumni who turned chat on can be found.') + '</div>' +
           '<form class="tc-compose hidden" id="x-send"><label class="sr-only" for="x-body">Message</label><input id="x-body" name="body" maxlength="1000" placeholder="Write a message" autocomplete="off"><button class="button primary btn-small" type="submit">Send</button></form>' +
         '</div>' +
@@ -374,7 +443,7 @@
     try {
       var rows = await api('/alumni/chat/search?q=' + encodeURIComponent(q));
       box.innerHTML = '<div class="tc-chat-group">Search results</div>' + (rows.length ? rows.map(function (p) {
-        return convButton(p.id, p.first_name + ' ' + p.last_name, '', 0, false);
+        return convButton(p.id, p.first_name + ' ' + p.last_name, '', 0, false, p.photo_url);
       }).join('') : '<div class="tc-chat-group plain">No one found. They may have chat turned off.</div>');
       bindConvs(box);
     } catch (e) { box.innerHTML = '<div class="tc-chat-group">' + esc(e.message) + '</div>'; }
@@ -387,7 +456,7 @@
       var rows = await api('/alumni/chat/conversations');
       box.innerHTML = '<div class="tc-chat-group">Conversations</div>' + (rows.length ? rows.map(function (c) {
         var name = c.first_name + ' ' + c.last_name;
-        return convButton(c.other_id, name, (c.last_mine ? 'You: ' : '') + c.last_body.slice(0, 60), c.unread, currentPartner && currentPartner.id === c.other_id);
+        return convButton(c.other_id, name, (c.last_mine ? 'You: ' : '') + c.last_body.slice(0, 60), c.unread, currentPartner && currentPartner.id === c.other_id, c.photo_url);
       }).join('') : '<div class="tc-chat-group plain">No conversations yet. Search for someone above to start one.</div>');
       bindConvs(box);
       updateUnreadBadge(rows.reduce(function (a, c) { return a + c.unread; }, 0));
@@ -428,6 +497,8 @@
       var d = await api('/alumni/chat/thread/' + id);
       $('#x-chatbox').dataset.view = 'thread';
       $('#x-headName').textContent = name;
+      var o = d.other || {}, np = nameParts(name);
+      $('#x-headAvatar').innerHTML = avatarHtml(o.first_name || np[0], o.last_name || np[1], o.photo_url || photos[id], 'avatar--sm');
       renderMessages(d.messages, false);
       $('#x-send').classList.remove('hidden');
       $('#x-body').focus();
