@@ -286,7 +286,13 @@ input[type="file"]::file-selector-button:hover { background: var(--color-accent-
 .flash.info { background: var(--color-link-wash); color: var(--color-link-hover); border-color: var(--color-link); }
 
 .toast-region { position: fixed; top: calc(var(--nav-h) + var(--space-sm)); right: var(--space-md); z-index: var(--z-toast); display: grid; gap: var(--space-xs); width: min(380px, calc(100% - var(--space-xl))); pointer-events: none; }
-.toast-region .flash { margin: 0; box-shadow: var(--shadow-overlay); pointer-events: auto; animation: tc-rise var(--dur-short) var(--ease-out); }
+.toast-region .flash { margin: 0; box-shadow: var(--shadow-overlay); pointer-events: auto; animation: tc-toast-in var(--dur-short) var(--ease-out); }
+.toast-region .flash.toast--dismiss { animation: tc-toast-out 0.3s var(--ease-in) forwards; pointer-events: none; }
+.toast-region .toast-icon { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex-shrink: 0; font-weight: 700; font-size: var(--text-sm); line-height: 1; }
+.toast-region .toast-msg { flex: 1; min-width: 0; }
+
+/* Add tc-rise for modals (separate from toast) */
+@keyframes tc-rise { from { opacity: 0; transform: translateY(8px); } }
 
 /* status pills: the word carries the state, the colour repeats it */
 .badge, .tc-state {
@@ -351,7 +357,6 @@ th.sortable:focus-visible { outline-offset: -3px; }
 .modal-backdrop { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; padding: var(--space-md); background: var(--scrim-dialog); animation: tc-fade var(--dur-short) var(--ease-out); }
 .modal-backdrop > .card { width: 100%; max-height: 90vh; margin: 0; overflow-y: auto; box-shadow: var(--shadow-overlay); animation: tc-rise var(--dur-long) var(--ease-out); }
 @keyframes tc-fade { from { opacity: 0; } }
-@keyframes tc-rise { from { opacity: 0; transform: translateY(8px); } }
 .modal-close { position: absolute; top: var(--space-sm); right: var(--space-sm); z-index: var(--z-raised); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: var(--radius-pill); font-size: var(--text-2xl); line-height: 1; color: var(--color-muted); cursor: pointer; }
 .modal-close:hover { color: var(--color-accent); background: var(--color-accent-wash); }
 .modal-close:active { transform: translateY(1px); }
@@ -1184,3 +1189,95 @@ input[type="file"].is-dragging { border-color: var(--color-accent); background-c
 .tc-chat-head .avatar { flex-shrink: 0; }
 #x-headAvatar:empty { display: none; }
 .pm-photo .avatar { border: 2px solid var(--color-seal); }
+
+/* ==========================================================
+   Animations & micro-interactions
+   ========================================================== */
+
+/* Button press ripple */
+.button { position: relative; overflow: hidden; }
+.button::before {
+  content: "";
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 0; height: 0;
+  background: rgba(255,255,255,0.35);
+  border-radius: var(--radius-pill);
+  transform: translate(-50%, -50%);
+  transition: width 0.4s ease-out, height 0.4s ease-out, opacity 0.4s ease-out;
+  opacity: 0;
+  pointer-events: none;
+}
+.button:active::before {
+  width: 200%; height: 200%;
+  opacity: 1;
+  transition: width 0s ease-out, height 0s ease-out, opacity 0.6s ease-out;
+}
+
+/* Lift cards on hover */
+.card { transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+/* Badge pulse for alerts */
+@keyframes tc-badge-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(var(--color-success-rgb, 46, 125, 50), 0.6); }
+  70% { box-shadow: 0 0 0 10px rgba(var(--color-success-rgb, 46, 125, 50), 0); }
+  100% { box-shadow: 0 0 0 0 rgba(var(--color-success-rgb, 46, 125, 50), 0); }
+}
+.badge--pulse { animation: tc-badge-pulse 2s infinite; }
+
+/* Form success checkmark */
+@keyframes tc-check-draw {
+  0% { stroke-dashoffset: 48; }
+  100% { stroke-dashoffset: 0; }
+}
+.tc-check {
+  width: 28px; height: 28px;
+  stroke-dasharray: 48; stroke-dashoffset: 48;
+  animation: tc-check-draw 0.5s ease-out forwards;
+}
+
+/* Toast slide-in */
+@keyframes tc-toast-in {
+  from { transform: translateX(120%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes tc-toast-out {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(120%); opacity: 0; }
+}
+.toast { animation: tc-toast-in 0.35s var(--ease-out) forwards; }
+.toast--dismiss { animation: tc-toast-out 0.3s var(--ease-in) forwards; }
+
+/* Section fade-in (used for tabs/panels) */
+@keyframes tc-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.panel--fade { animation: tc-fade-in 0.4s var(--ease-out) forwards; }
+
+/* Table row appear */
+@keyframes tc-row-in {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.tc-row { animation: tc-row-in 0.3s var(--ease-out) forwards; }
+
+/* Pulse for empty states to draw eye */
+@keyframes tc-empty-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.85; }
+}
+.empty--pulse { animation: tc-empty-pulse 3s ease-in-out infinite; }
+
+/* Spinner refinements */
+@keyframes tc-spin { to { transform: rotate(360deg); } }
+.button.is-loading::after { animation: tc-spin 0.7s linear infinite; }
+
+/* Number count-up for stat badges */
+@keyframes tc-count-up {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.stat--new { animation: tc-count-up 0.5s var(--ease-out) forwards; }
+

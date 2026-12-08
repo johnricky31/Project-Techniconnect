@@ -33,11 +33,19 @@
       document.body.appendChild(region);
     }
     var el = document.createElement('div');
-    el.className = 'flash ' + type;
+    el.className = 'flash ' + type + ' toast';
     el.setAttribute('role', type === 'error' ? 'alert' : 'status');
-    el.textContent = message;
+    var icon = type === 'error' ? '&#10007;' : '&#10003;';
+    el.innerHTML =
+      '<span class="tc-icon toast-icon" aria-hidden="true">' + escapeHtml(icon) + '</span>' +
+      '<span class="toast-msg">' + escapeHtml(message) + '</span>';
     region.appendChild(el);
-    setTimeout(function () { el.remove(); }, type === 'error' ? 6000 : 3500);
+    // Dismiss with the out animation, then remove from DOM
+    var hold = type === 'error' ? 6000 : 3500;
+    setTimeout(function () {
+      el.classList.add('toast--dismiss');
+      setTimeout(function () { el.remove(); }, 300);
+    }, hold);
   }
 
   // Modal helpers: remember the trigger, move focus in, give it back on close
