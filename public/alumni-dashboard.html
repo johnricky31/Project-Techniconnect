@@ -261,6 +261,7 @@
 
 <script src="/js/options.js"></script>
 <script src="/js/ui.js"></script>
+<script src="/js/jobs-ui.js"></script>
 <script>
 let currentProfile = null;
 let dirDebounce = null;
@@ -333,15 +334,20 @@ async function init() {
       const unread = announcementsCache.filter(a => !seen.includes(annKey(a))).length;
       el.className = '';
       el.innerHTML = (unread ? `<div class="ann-bar"><span>${unread} new since your last visit</span><button type="button" class="link-button" data-ann-all>Mark all as read</button></div>` : '') +
-        announcementsCache.map(a => {
+        announcementsCache.map((a, i) => {
           const isNew = !seen.includes(annKey(a));
           const long = (a.content || '').length > 280;
+          // The newest notice leads with a wide photo; older ones show it at the side
+          const lead = i === 0 && a.photo_url;
           return `
-      <article class="ann-item${isNew ? ' is-new' : ''}${long ? ' is-clamped' : ''}" data-ann="${escapeHtml(annKey(a))}">
+      <article class="ann-item${isNew ? ' is-new' : ''}${long ? ' is-clamped' : ''}${a.photo_url ? ' has-photo' : ''}${lead ? ' ann-item--lead' : ''}" data-ann="${escapeHtml(annKey(a))}">
+        ${a.photo_url ? `<img class="ann-photo" src="${escapeHtml(a.photo_url)}" alt="" width="${lead ? 960 : 320}" height="${lead ? 540 : 180}" loading="${i === 0 ? 'eager' : 'lazy'}" decoding="async">` : ''}
+        <div class="ann-text">
         <div class="ann-item-title">${isNew ? '<span class="badge pending">New</span> ' : ''}${escapeHtml(a.title)}</div>
         <div class="ann-item-date">${new Date(a.created_at).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
         <p>${escapeHtml(a.content)}</p>
         ${long ? '<button type="button" class="link-button" data-ann-more aria-expanded="false">Read more</button>' : ''}
+        </div>
       </article>`;
         }).join('');
     }
@@ -446,8 +452,28 @@ async function init() {
 
 // --- Profile render & save ---
 function renderProfile(p) {
+  const profile = p;
   const el = document.getElementById('profileView');
   el.innerHTML = `
+    <section class="photo-card" aria-labelledby="pfPhotoTitle">
+      <div id="pfAvatar">${avatarHtml(profile.first_name, profile.last_name, profile.photo_url, 'avatar--xl')}</div>
+      <div class="photo-card-body">
+        <h3 class="photo-card-title" id="pfPhotoTitle">Profile photo</h3>
+        <p class="small" id="pfPhotoNote"></p>
+        <div class="tc-actions">
+          <label class="button secondary btn-small photo-upload">
+            <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#upload"/></svg><span id="pfPhotoBtn">${profile.photo_url ? 'Change photo' : 'Upload photo'}</span>
+            <input type="file" id="pfPhotoInput" accept="image/jpeg,image/png,image/webp" class="sr-only">
+          </label>
+          <button type="button" class="button ghost btn-small" id="pfPhotoRemove" ${profile.photo_url ? '' : 'hidden'}>Remove</button>
+        </div>
+        <div class="tc-setting photo-share" ${profile.photo_url ? '' : 'hidden'} id="pfShareRow">
+          <div><div class="tc-setting-title" id="pfShare-t">Show my photo to other alumni</div>
+          <p class="small">In the directory and in chat. When off, they see your initials. Alumni Affairs staff can always see it.</p></div>
+          <label class="toggle-switch"><input type="checkbox" role="switch" id="pfShare" aria-labelledby="pfShare-t" ${profile.show_photo ? 'checked' : ''}><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+    </section>
     <div class="meter" id="pfMeter">
       <div class="meter-head"><strong id="pfMeterLabel"></strong><span class="small" id="pfMeterHint"></span></div>
       <div class="capacity-bar"><i><b id="pfMeterBar"></b></i></div>
@@ -475,6 +501,7 @@ function renderProfile(p) {
       </div>
     </form>
   `;
+  bindPhotoCard(profile);
   const form = document.getElementById('profileForm');
   // Only list programs that belong to the chosen college
   const college = form.elements.college, program = form.elements.program;
@@ -510,6 +537,66 @@ function renderProfile(p) {
       btn.disabled = false;
       btn.textContent = 'Save changes';
     }
+  });
+}
+
+// Profile photo: upload, replace, remove, and who can see it
+function photoNote(p) {
+  document.getElementById('pfPhotoNote').textContent = !p.photo_url
+    ? 'Optional. Other alumni see your initials until you add one. JPG, PNG or WebP, 5 MB at most.'
+    : p.show_photo ? 'Other verified alumni can see this photo.' : 'Only you and Alumni Affairs can see this photo.';
+}
+function bindPhotoCard(p) {
+  photoNote(p);
+  const input = document.getElementById('pfPhotoInput');
+  const setAvatar = () => {
+    document.getElementById('pfAvatar').innerHTML = avatarHtml(p.first_name, p.last_name, p.photo_url, 'avatar--xl');
+    document.getElementById('pfPhotoBtn').textContent = p.photo_url ? 'Change photo' : 'Upload photo';
+    document.getElementById('pfPhotoRemove').hidden = !p.photo_url;
+    document.getElementById('pfShareRow').hidden = !p.photo_url;
+    document.getElementById('pfShare').checked = !!p.show_photo;
+    photoNote(p);
+  };
+  input.addEventListener('change', async () => {
+    const f = input.files[0];
+    input.value = '';
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024 || !/^image\/(jpeg|png|webp)$/.test(f.type)) { notify('Pick a JPG, PNG or WebP of 5 MB or smaller.', 'error'); return; }
+    // Say plainly who will see it before it goes up
+    if (!p.photo_url && !confirm('Your photo will be visible to other verified alumni in the directory and chat. You can hide it anytime. Upload it?')) return;
+    const fd = new FormData();
+    fd.append('photo', f);
+    fd.append('show_photo', p.photo_url ? String(!!p.show_photo) : 'true');
+    document.getElementById('pfPhotoBtn').textContent = 'Uploading…';
+    try {
+      const res = await fetch('/alumni/settings/photo', { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || 'Upload failed.');
+      p.photo_url = out.photo_url; p.show_photo = out.show_photo;
+      notify('Photo saved.');
+    } catch (e) { notify(e.message, 'error'); }
+    setAvatar();
+    renderPrivacyPreview && renderPrivacyPreview();
+  });
+  document.getElementById('pfPhotoRemove').addEventListener('click', async () => {
+    if (!confirm('Remove your profile photo? Everyone will see your initials again.')) return;
+    try {
+      const res = await fetch('/alumni/settings/photo', { method: 'DELETE', headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Could not remove the photo.');
+      p.photo_url = null; p.show_photo = false;
+      notify('Photo removed.');
+    } catch (e) { notify(e.message, 'error'); }
+    setAvatar();
+  });
+  document.getElementById('pfShare').addEventListener('change', async (ev) => {
+    const on = ev.target.checked;
+    try {
+      const res = await fetch('/alumni/settings', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ show_photo: on }) });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Could not save.');
+      p.show_photo = on;
+      notify(on ? 'Other alumni can now see your photo.' : 'Your photo is now hidden from other alumni.');
+    } catch (e) { ev.target.checked = !on; notify(e.message, 'error'); }
+    photoNote(p);
   });
 }
 
@@ -569,7 +656,7 @@ function renderPrivacyPreview() {
     </div>
     ${!listed ? '<p class="small">You are hidden. Other alumni cannot find you, not even your name.</p>' : `
     <div class="dir-card is-preview" aria-hidden="true">
-      <span class="avatar">${escapeHtml(initials(p.first_name, p.last_name))}</span>
+      ${avatarHtml(p.first_name, p.last_name, p.show_photo ? p.photo_url : null)}
       <span class="dir-main">
         <span class="dir-name tc-block">${escapeHtml(name)}</span>
         ${show.program && p.program ? `<span class="dir-meta tc-block">${escapeHtml(p.program)}</span>` : ''}
@@ -797,7 +884,7 @@ function renderDirectory() {
       : '<span class="medallion medallion--sm is-hidden" title="Batch not shared"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#eye-off"/></svg><span class="sr-only">Batch not shared</span></span>';
     return `
       <button type="button" class="dir-card" data-id="${Number(r.id)}">
-        <span class="avatar" aria-hidden="true">${escapeHtml(initials(r.first_name, r.last_name))}</span>
+        ${avatarHtml(r.first_name, r.last_name, r.photo_url)}
         <span class="dir-main">
           <span class="dir-name tc-block">${escapeHtml(name)}</span>
           ${r.program ? `<span class="dir-meta tc-block">${escapeHtml(r.program)}</span>` : ''}
@@ -851,9 +938,12 @@ async function viewAlumni(id) {
   try {
     const p = await loadJson('/alumni/directory/' + encodeURIComponent(id));
     document.getElementById('pmName').textContent = [p.first_name, p.last_name].filter(Boolean).join(' ');
-    document.getElementById('pmMedal').innerHTML = p.batch_year
-      ? `<span class="medallion medallion--lg"><span class="sr-only">Batch </span>${escapeHtml(p.batch_year)}</span>`
-      : '<span class="medallion medallion--lg"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#graduation-cap"/></svg></span>';
+    // With a photo, the photo leads and the batch medallion sits on its corner
+    document.getElementById('pmMedal').innerHTML = p.photo_url
+      ? `<span class="pm-photo">${avatarHtml(p.first_name, p.last_name, p.photo_url, 'avatar--xl')}${p.batch_year ? `<span class="medallion medallion--sm"><span class="sr-only">Batch </span>${escapeHtml(p.batch_year)}</span>` : ''}</span>`
+      : p.batch_year
+        ? `<span class="medallion medallion--lg"><span class="sr-only">Batch </span>${escapeHtml(p.batch_year)}</span>`
+        : '<span class="medallion medallion--lg"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#graduation-cap"/></svg></span>';
     const shown = (v) => v !== undefined && v !== null && v !== '';
     const hidden = '<span class="hiddenval"><svg class="icon icon--sm" aria-hidden="true"><use href="/img/icons.svg#eye-off"/></svg>Not shared</span>';
     const row = (label, value, link) => `<div class="profile-row"><span class="lbl">${label}</span><span>` +
@@ -982,6 +1072,7 @@ function renderJobs() {
     const meta = [j.location, j.employment_type, j.salary_range,
       j.application_deadline ? 'Apply by ' + j.application_deadline : null]
       .filter(Boolean).map(escapeHtml).join(', ');
+    const schedule = workSchedule(j);
     const tc = j.target_colleges || [], tp = j.target_programs || [];
     // Why this offer is here: open to everyone, or matched to the profile
     const why = !tc.length && !tp.length ? 'Open to all alumni'
@@ -993,14 +1084,24 @@ function renderJobs() {
       j.contact_numbers ? `<span class="copy-row"><span>${escapeHtml(j.contact_numbers)}</span><button type="button" class="link-button" data-copy="${escapeHtml(j.contact_numbers)}" data-copy-label="Number">Copy<span class="sr-only"> number</span></button></span>` : ''
     ].join('');
     return `
-    <details class="job-card">
+    <details class="job-card${j.company_photo_url ? ' has-photo' : ''}">
       <summary>
+        ${j.company_photo_url
+          ? `<img class="job-thumb job-logo" src="${escapeHtml(j.company_photo_url)}" alt="${escapeHtml(j.company_name || 'Company')} logo" width="72" height="72" loading="lazy" decoding="async">`
+          : `<span class="job-thumb job-thumb--initials" aria-hidden="true">${escapeHtml(String(j.company_name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase())}</span>`}
+        <div class="job-head">
         <div class="job-title">${escapeHtml(j.job_title)} ${closing}</div>
         <div class="job-company">${escapeHtml(j.company_name)}</div>
         <div class="job-meta">${meta}</div>
+        ${schedule ? `<div class="job-schedule"><svg class="icon icon--sm" aria-hidden="true"><use href="/img/icons.svg#clock"/></svg>${escapeHtml(schedule)}</div>` : ''}
         <div class="job-why"><svg class="icon icon--sm" aria-hidden="true"><use href="/img/icons.svg#info"/></svg>${escapeHtml(why)}</div>
+        </div>
       </summary>
       <div class="job-body">
+        ${j.map_query ? `<div class="sec job-where"><strong>Where</strong><span>${escapeHtml(j.map_query)}</span>
+          <button type="button" class="button secondary btn-small" data-map="${escapeHtml(j.map_query)}" data-map-title="${escapeHtml(j.company_name)}">
+            <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#map-pin"/></svg>View on map<span class="sr-only"> for ${escapeHtml(j.company_name)}</span></button></div>` : ''}
+        ${schedule ? `<div class="sec"><strong>Working days and hours</strong>${escapeHtml(schedule)}</div>` : ''}
         ${j.description ? `<div class="sec"><strong>Description</strong>${escapeHtml(j.description)}</div>` : ''}
         <div class="sec"><strong>Requirements</strong>${escapeHtml(j.requirements)}</div>
         <div class="sec"><strong>Qualifications</strong>${escapeHtml(j.qualifications)}</div>
@@ -1026,7 +1127,9 @@ document.getElementById('jobList').addEventListener('click', (e) => {
   const save = e.target.closest('[data-save]');
   if (save) { const open = save.closest('details'); toggleSaved(save.dataset.save); if (open) reopenJob(save.dataset.save); return; }
   const copy = e.target.closest('[data-copy]');
-  if (copy) copyText(copy.dataset.copy, copy.dataset.copyLabel);
+  if (copy) { copyText(copy.dataset.copy, copy.dataset.copyLabel); return; }
+  const map = e.target.closest('[data-map]');
+  if (map) openMapPanel(map.dataset.map, map.dataset.mapTitle);
 });
 // After re-rendering, keep the offer someone was reading open
 function reopenJob(key) {
