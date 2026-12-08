@@ -95,6 +95,7 @@ describe('TechniConnect API', () => {
 
   describe('Registration', () => {
     const uniqueEmail = `testalumni_${Date.now()}@example.com`;
+    const uniqueStudentId = `16-${String(Date.now()).slice(-4)}-234`;
     it('POST /register creates a pending registration request', async () => {
       const res = await request(app)
         .post('/register')
@@ -102,10 +103,10 @@ describe('TechniConnect API', () => {
         .attach('id_document', Buffer.from('fake pdf content'), 'id.pdf')
         .field('email', uniqueEmail)
         .field('password', 'password123')
-      .field('first_name', 'Test')
-      .field('last_name', 'Alumni')
-      .field('student_id', '16-0001-234')
-      .field('batch_year', '2020')
+        .field('first_name', 'Test')
+        .field('last_name', 'Alumni')
+        .field('student_id', uniqueStudentId)
+        .field('batch_year', '2020')
         .field('college', 'College of Engineering')
         .field('program', 'Computer Science')
         .field('contact_number', '09123456789');
