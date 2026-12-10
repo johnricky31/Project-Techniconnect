@@ -58,6 +58,12 @@
     frame = panel.querySelector('.map-panel-frame');
     panel.querySelector('#mapPanelClose').addEventListener('click', closeMapPanel);
     panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); closeMapPanel(); } });
+    // Clicking outside the panel closes it, so the map-open class on body
+    // (which can freeze page scroll) is always cleaned up.
+    document.addEventListener('click', function (e) {
+      if (!panel || panel.hidden) return;
+      if (!panel.contains(e.target)) closeMapPanel();
+    });
   }
 
   function openMapPanel(query, title) {

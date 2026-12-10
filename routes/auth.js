@@ -13,8 +13,9 @@ const supabase = createClient(
 
 const RESET_TTL_MS = 60 * 60 * 1000; // 1 hour
 
-// Rate limit login attempts: 10 tries per 15 minutes per IP (brute-force protection)
-const loginLimiter = H.rateLimit(10, 15 * 60 * 1000);
+// Rate limit login attempts: 10 tries per 15 minutes per account (brute-force protection).
+// Keyed by email so a shared IP (e.g. campus WiFi) doesn't lock every account on it.
+const loginLimiter = H.rateLimit(10, 15 * 60 * 1000, (req) => (req.body && req.body.email) || req.ip || 'unknown');
 
 // --- Login POST ---
 router.post('/login', loginLimiter, async (req, res) => {

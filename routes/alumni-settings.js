@@ -130,8 +130,8 @@ router.get('/export', exportLimiter, async (req, res) => {
     support_tickets: tickets.error ? 'Not available' : (tickets.data || []),
     chat_messages_sent: sent.count || 0
   };
-  res.setHeader('Content-Disposition', 'attachment; filename="techniconnect-my-data.json"');
-  res.json(out);
+  res.attachment('techniconnect-my-data.json');
+  res.send(JSON.stringify(out, null, 2));
 });
 
 module.exports = router;

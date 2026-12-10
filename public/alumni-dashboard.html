@@ -113,6 +113,7 @@
           <input type="search" id="dirSearch" aria-label="Search the directory" placeholder="Search by name, program or college" oninput="searchDirectory()" autocomplete="off">
           <select id="dirCollege" aria-label="Filter by college" onchange="searchDirectory()"></select>
           <input type="number" id="dirBatch" aria-label="Filter by exact batch year" placeholder="Batch year" inputmode="numeric" min="1946" max="2100" oninput="searchDirectory()">
+          <input type="search" id="dirAddress" aria-label="Filter by address" placeholder="Address" oninput="searchDirectory()" autocomplete="off">
         </div>
         <ul class="decade-rail" id="dirDecades" aria-label="Filter by decade"></ul>
         <div class="dir-controls">
@@ -144,6 +145,7 @@
           <label><input type="checkbox" id="priv-program"> Program</label>
           <label><input type="checkbox" id="priv-email"> Email</label>
           <label><input type="checkbox" id="priv-contact_number"> Contact number</label>
+          <label><input type="checkbox" id="priv-address"> Address</label>
         </div>
         <div class="privacy-preview" id="privPreview" aria-live="polite"></div>
         <button class="button secondary btn-small" id="savePrivacyBtn" onclick="savePrivacy()">Save privacy settings</button>
@@ -634,7 +636,7 @@ async function toggleOptIn(checked) {
 }
 
 // --- Privacy settings ---
-const PRIVACY_FIELDS = ['batch_year', 'college', 'program', 'email', 'contact_number'];
+const PRIVACY_FIELDS = ['batch_year', 'college', 'program', 'email', 'contact_number', 'address'];
 let savedPrivacy = null; // the settings last saved on the server, to flag unsaved changes
 
 // "How other alumni see you": your own card, built from your profile and the boxes as they are now
@@ -672,7 +674,7 @@ function renderPrivacyPreview() {
       ${line('Program', p.program, show.program)}
       ${line('Email', p.email, show.email)}
       ${line('Contact number', p.contact_number, show.contact_number)}
-      ${line('Address', p.address, false)}
+      ${line('Address', p.address, show.address)}
     </div>`}`;
 }
 PRIVACY_FIELDS.forEach(f => document.getElementById('priv-' + f).addEventListener('change', renderPrivacyPreview));
@@ -744,10 +746,12 @@ function writeDirState() {
   const q = document.getElementById('dirSearch').value.trim();
   const college = document.getElementById('dirCollege').value;
   const batch = document.getElementById('dirBatch').value.trim();
+  const address = document.getElementById('dirAddress').value.trim();
   const sort = document.getElementById('dirSort').value;
   if (q) p.set('q', q);
   if (college) p.set('college', college);
   if (batch) p.set('batch', batch);
+  if (address) p.set('address', address);
   if (dirDecade) p.set('decade', dirDecade);
   if (sort && sort !== 'name') p.set('sort', sort);
   if (document.getElementById('directoryList').classList.contains('is-list')) p.set('view', 'list');
@@ -758,6 +762,7 @@ function readDirState() {
   const p = new URLSearchParams(location.search);
   if (p.get('q')) document.getElementById('dirSearch').value = p.get('q').slice(0, 100);
   if (p.get('batch') && /^\d{4}$/.test(p.get('batch'))) document.getElementById('dirBatch').value = p.get('batch');
+  if (p.get('address')) document.getElementById('dirAddress').value = p.get('address').slice(0, 200);
   if (p.get('decade') && /^\d{4}$/.test(p.get('decade'))) dirDecade = Number(p.get('decade'));
   if (['batch_desc', 'batch_asc'].includes(p.get('sort'))) document.getElementById('dirSort').value = p.get('sort');
   return p;
@@ -771,13 +776,16 @@ function searchDirectory() {
 function dirFiltersActive() {
   return !!(document.getElementById('dirSearch').value.trim() ||
     document.getElementById('dirBatch').value.trim() ||
-    document.getElementById('dirCollege').value || dirDecade);
+    document.getElementById('dirCollege').value ||
+    document.getElementById('dirAddress').value.trim() ||
+    dirDecade);
 }
 
 function clearDirFilters() {
   document.getElementById('dirSearch').value = '';
   document.getElementById('dirBatch').value = '';
   document.getElementById('dirCollege').value = '';
+  document.getElementById('dirAddress').value = '';
   dirDecade = '';
   loadDirectory();
   document.getElementById('dirSearch').focus();
@@ -791,6 +799,7 @@ async function loadDirectory() {
   const q = document.getElementById('dirSearch').value.trim();
   const batch = document.getElementById('dirBatch').value.trim();
   const college = document.getElementById('dirCollege').value.trim();
+  const address = document.getElementById('dirAddress').value.trim();
   const el = document.getElementById('directoryList');
   const countEl = document.getElementById('dirCount');
   el.setAttribute('aria-busy', 'true');
@@ -800,6 +809,7 @@ async function loadDirectory() {
     if (q) params.set('q', q);
     if (batch) params.set('batch_year', batch);
     if (college) params.set('college', college);
+    if (address) params.set('address', address);
     const qs = params.toString();
     dirRows = await loadJson('/alumni/directory' + (qs ? '?' + qs : ''));
     // The unfiltered list gives the headline count for the band
