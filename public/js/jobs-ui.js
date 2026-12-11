@@ -35,8 +35,8 @@
   // ---- Map side panel ----
   // Built on first use. Google is only contacted when someone opens a map,
   // so just viewing the job list sends nothing to Google.
-  var panel = null, frame = null, returnTo = null;
-  function build() {
+  var panel = null, frame = null, returnTo = null, justOpened = false;
+    function build() {
     panel = document.createElement('aside');
     panel.className = 'map-panel';
     panel.id = 'mapPanel';
@@ -62,6 +62,9 @@
     // (which can freeze page scroll) is always cleaned up.
     document.addEventListener('click', function (e) {
       if (!panel || panel.hidden) return;
+      // The click that opened the map also bubbles up to this listener.
+      // Without this check, the panel would open and close in the same click.
+      if (justOpened) return;
       if (!panel.contains(e.target)) closeMapPanel();
     });
   }
@@ -86,6 +89,9 @@
     f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
     frame.appendChild(f);
     panel.hidden = false;
+    // Ignore the outside-click check for the rest of this click, then turn it back on
+    justOpened = true;
+    setTimeout(function () { justOpened = false; }, 0);
     document.body.classList.add('map-open');
     panel.querySelector('#mapPanelClose').focus();
   }
