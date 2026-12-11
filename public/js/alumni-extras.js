@@ -181,8 +181,6 @@
         '<h2 class="section-title mt-4">Privacy choices</h2>' +
         settingRow('chat', 'Let other alumni chat with me',
           'Verified alumni can find you by name and message you. Turn it off to disappear from chat search and stop receiving messages.', s.allow_chat) +
-        (s.photo_url ? settingRow('photo', 'Show my photo to other alumni',
-          'In the directory and in chat. When off, they see your initials.', s.show_photo) : '') +
 
         '<h2 class="section-title mt-4">Your data</h2>' +
         '<p class="small">Under the Data Privacy Act of 2012 you can get a copy of your data and ask for it to be corrected or deleted.</p>' +
@@ -192,8 +190,6 @@
         '</div>';
 
       el.querySelector('#set-chat').onchange = function () { saveSetting({ allow_chat: this.checked }, this); };
-      var ph = el.querySelector('#set-photo');
-      if (ph) ph.onchange = function () { saveSetting({ show_photo: this.checked }, this); };
       var copy = el.querySelector('#x-copyId');
       if (copy) copy.onclick = function () {
         navigator.clipboard.writeText(s.alumni_number).then(function () { toast('ID number copied.'); }, function () { toast('Could not copy. Select the number instead.', 'error'); });
