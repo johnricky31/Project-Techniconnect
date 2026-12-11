@@ -252,7 +252,9 @@ staff.post('/:id/advance', async (req, res) => {
 
   if (next === 'ready') {
     const prof = r.alumni_profiles || {};
-    sendMail({
+    // Awaited on purpose: on serverless hosts (Vercel) the function can freeze right after the
+    // response, so a mail that is not awaited may never leave. sendMail never throws.
+    await sendMail({
       to: (prof.users && prof.users.email) || prof.email,
       subject: 'TechniConnect: ' + D.refNo(r.id) + ' is ready for pickup',
       text: 'Hi ' + (prof.first_name || 'there') + ',\n\nYour ' + docName(r) + (r.copies > 1 ? ' (' + r.copies + ' copies)' : '') +

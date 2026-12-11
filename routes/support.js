@@ -146,7 +146,8 @@ staff.post('/:id/reply', async (req, res) => {
   // email the alumna (non-fatal)
   const prof = t[0].alumni_profiles || {};
   const to = (prof.users && prof.users.email) || prof.email;
-  sendMail({
+  // Awaited on purpose so the mail is not lost on serverless hosts. sendMail never throws.
+  await sendMail({
     to,
     subject: 'TechniConnect: update on your ticket "' + t[0].subject + '"',
     text: 'Hi ' + (prof.first_name || 'there') + ',\n\nAlumni Affairs replied to your ticket:\n\n' + body +
