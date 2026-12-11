@@ -113,7 +113,6 @@
           <input type="search" id="dirSearch" aria-label="Search the directory" placeholder="Search by name, program or college" oninput="searchDirectory()" autocomplete="off">
           <select id="dirCollege" aria-label="Filter by college" onchange="searchDirectory()"></select>
           <input type="number" id="dirBatch" aria-label="Filter by exact batch year" placeholder="Batch year" inputmode="numeric" min="1946" max="2100" oninput="searchDirectory()">
-          <input type="search" id="dirAddress" aria-label="Filter by address" placeholder="Address" oninput="searchDirectory()" autocomplete="off">
         </div>
         <ul class="decade-rail" id="dirDecades" aria-label="Filter by decade"></ul>
         <div class="dir-controls">
@@ -145,7 +144,6 @@
           <label><input type="checkbox" id="priv-program"> Program</label>
           <label><input type="checkbox" id="priv-email"> Email</label>
           <label><input type="checkbox" id="priv-contact_number"> Contact number</label>
-          <label><input type="checkbox" id="priv-address"> Address</label>
         </div>
         <div class="privacy-preview" id="privPreview" aria-live="polite"></div>
         <button class="button secondary btn-small" id="savePrivacyBtn" onclick="savePrivacy()">Save privacy settings</button>
@@ -469,11 +467,6 @@ function renderProfile(p) {
           </label>
           <button type="button" class="button ghost btn-small" id="pfPhotoRemove" ${profile.photo_url ? '' : 'hidden'}>Remove</button>
         </div>
-        <div class="tc-setting photo-share" ${profile.photo_url ? '' : 'hidden'} id="pfShareRow">
-          <div><div class="tc-setting-title" id="pfShare-t">Show my photo to other alumni</div>
-          <p class="small">In the directory and in chat. When off, they see your initials. Alumni Affairs staff can always see it.</p></div>
-          <label class="toggle-switch"><input type="checkbox" role="switch" id="pfShare" aria-labelledby="pfShare-t" ${profile.show_photo ? 'checked' : ''}><span class="toggle-slider"></span></label>
-        </div>
       </div>
     </section>
     <div class="meter" id="pfMeter">
@@ -546,7 +539,7 @@ function renderProfile(p) {
 function photoNote(p) {
   document.getElementById('pfPhotoNote').textContent = !p.photo_url
     ? 'Optional. Other alumni see your initials until you add one. JPG, PNG or WebP, 5 MB at most.'
-    : p.show_photo ? 'Other verified alumni can see this photo.' : 'Only you and Alumni Affairs can see this photo.';
+    : 'Other verified alumni can see this photo in the directory and chat.';
 }
 function bindPhotoCard(p) {
   photoNote(p);
@@ -555,8 +548,6 @@ function bindPhotoCard(p) {
     document.getElementById('pfAvatar').innerHTML = avatarHtml(p.first_name, p.last_name, p.photo_url, 'avatar--xl');
     document.getElementById('pfPhotoBtn').textContent = p.photo_url ? 'Change photo' : 'Upload photo';
     document.getElementById('pfPhotoRemove').hidden = !p.photo_url;
-    document.getElementById('pfShareRow').hidden = !p.photo_url;
-    document.getElementById('pfShare').checked = !!p.show_photo;
     photoNote(p);
   };
   input.addEventListener('change', async () => {
@@ -565,10 +556,10 @@ function bindPhotoCard(p) {
     if (!f) return;
     if (f.size > 5 * 1024 * 1024 || !/^image\/(jpeg|png|webp)$/.test(f.type)) { notify('Pick a JPG, PNG or WebP of 5 MB or smaller.', 'error'); return; }
     // Say plainly who will see it before it goes up
-    if (!p.photo_url && !confirm('Your photo will be visible to other verified alumni in the directory and chat. You can hide it anytime. Upload it?')) return;
+    if (!p.photo_url && !confirm('Your photo will be visible to other verified alumni in the directory and chat. You can remove it anytime. Upload it?')) return;
     const fd = new FormData();
     fd.append('photo', f);
-    fd.append('show_photo', p.photo_url ? String(!!p.show_photo) : 'true');
+    fd.append('show_photo', 'true');
     document.getElementById('pfPhotoBtn').textContent = 'Uploading…';
     try {
       const res = await fetch('/alumni/settings/photo', { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
@@ -589,16 +580,6 @@ function bindPhotoCard(p) {
       notify('Photo removed.');
     } catch (e) { notify(e.message, 'error'); }
     setAvatar();
-  });
-  document.getElementById('pfShare').addEventListener('change', async (ev) => {
-    const on = ev.target.checked;
-    try {
-      const res = await fetch('/alumni/settings', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ show_photo: on }) });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Could not save.');
-      p.show_photo = on;
-      notify(on ? 'Other alumni can now see your photo.' : 'Your photo is now hidden from other alumni.');
-    } catch (e) { ev.target.checked = !on; notify(e.message, 'error'); }
-    photoNote(p);
   });
 }
 
@@ -636,7 +617,7 @@ async function toggleOptIn(checked) {
 }
 
 // --- Privacy settings ---
-const PRIVACY_FIELDS = ['batch_year', 'college', 'program', 'email', 'contact_number', 'address'];
+const PRIVACY_FIELDS = ['batch_year', 'college', 'program', 'email', 'contact_number'];
 let savedPrivacy = null; // the settings last saved on the server, to flag unsaved changes
 
 // "How other alumni see you": your own card, built from your profile and the boxes as they are now
@@ -658,7 +639,7 @@ function renderPrivacyPreview() {
     </div>
     ${!listed ? '<p class="small">You are hidden. Other alumni cannot find you, not even your name.</p>' : `
     <div class="dir-card is-preview" aria-hidden="true">
-      ${avatarHtml(p.first_name, p.last_name, p.show_photo ? p.photo_url : null)}
+      ${avatarHtml(p.first_name, p.last_name, p.photo_url)}
       <span class="dir-main">
         <span class="dir-name tc-block">${escapeHtml(name)}</span>
         ${show.program && p.program ? `<span class="dir-meta tc-block">${escapeHtml(p.program)}</span>` : ''}
@@ -674,7 +655,7 @@ function renderPrivacyPreview() {
       ${line('Program', p.program, show.program)}
       ${line('Email', p.email, show.email)}
       ${line('Contact number', p.contact_number, show.contact_number)}
-      ${line('Address', p.address, show.address)}
+      ${line('Address', p.address, false)}
     </div>`}`;
 }
 PRIVACY_FIELDS.forEach(f => document.getElementById('priv-' + f).addEventListener('change', renderPrivacyPreview));
@@ -746,12 +727,10 @@ function writeDirState() {
   const q = document.getElementById('dirSearch').value.trim();
   const college = document.getElementById('dirCollege').value;
   const batch = document.getElementById('dirBatch').value.trim();
-  const address = document.getElementById('dirAddress').value.trim();
   const sort = document.getElementById('dirSort').value;
   if (q) p.set('q', q);
   if (college) p.set('college', college);
   if (batch) p.set('batch', batch);
-  if (address) p.set('address', address);
   if (dirDecade) p.set('decade', dirDecade);
   if (sort && sort !== 'name') p.set('sort', sort);
   if (document.getElementById('directoryList').classList.contains('is-list')) p.set('view', 'list');
@@ -762,7 +741,6 @@ function readDirState() {
   const p = new URLSearchParams(location.search);
   if (p.get('q')) document.getElementById('dirSearch').value = p.get('q').slice(0, 100);
   if (p.get('batch') && /^\d{4}$/.test(p.get('batch'))) document.getElementById('dirBatch').value = p.get('batch');
-  if (p.get('address')) document.getElementById('dirAddress').value = p.get('address').slice(0, 200);
   if (p.get('decade') && /^\d{4}$/.test(p.get('decade'))) dirDecade = Number(p.get('decade'));
   if (['batch_desc', 'batch_asc'].includes(p.get('sort'))) document.getElementById('dirSort').value = p.get('sort');
   return p;
@@ -776,16 +754,13 @@ function searchDirectory() {
 function dirFiltersActive() {
   return !!(document.getElementById('dirSearch').value.trim() ||
     document.getElementById('dirBatch').value.trim() ||
-    document.getElementById('dirCollege').value ||
-    document.getElementById('dirAddress').value.trim() ||
-    dirDecade);
+    document.getElementById('dirCollege').value || dirDecade);
 }
 
 function clearDirFilters() {
   document.getElementById('dirSearch').value = '';
   document.getElementById('dirBatch').value = '';
   document.getElementById('dirCollege').value = '';
-  document.getElementById('dirAddress').value = '';
   dirDecade = '';
   loadDirectory();
   document.getElementById('dirSearch').focus();
@@ -799,7 +774,6 @@ async function loadDirectory() {
   const q = document.getElementById('dirSearch').value.trim();
   const batch = document.getElementById('dirBatch').value.trim();
   const college = document.getElementById('dirCollege').value.trim();
-  const address = document.getElementById('dirAddress').value.trim();
   const el = document.getElementById('directoryList');
   const countEl = document.getElementById('dirCount');
   el.setAttribute('aria-busy', 'true');
@@ -809,7 +783,6 @@ async function loadDirectory() {
     if (q) params.set('q', q);
     if (batch) params.set('batch_year', batch);
     if (college) params.set('college', college);
-    if (address) params.set('address', address);
     const qs = params.toString();
     dirRows = await loadJson('/alumni/directory' + (qs ? '?' + qs : ''));
     // The unfiltered list gives the headline count for the band

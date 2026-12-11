@@ -171,7 +171,7 @@
         '<p class="small">Only signed-in, verified alumni can see anything below. The public and search engines never can.</p>' +
         '<ul class="see-list">' +
           seeRow('users', 'Alumni directory', listed ? 'Listed' : 'Hidden', listed, 'directory', 'Change') +
-          seeRow('user', 'Profile photo', !s.photo_url ? 'No photo, initials shown' : s.show_photo ? 'Shown' : 'Hidden, initials shown', !!(s.photo_url && s.show_photo), 'profile', s.photo_url ? 'Change' : 'Add a photo') +
+          seeRow('user', 'Profile photo', !s.photo_url ? 'No photo, initials shown' : 'Shown', !!s.photo_url, 'profile', s.photo_url ? 'Change' : 'Add a photo') +
           seeRow('graduation-cap', 'Batch, college and program', !listed ? 'Hidden (not listed)' : ['batch_year', 'college', 'program'].filter(function (k) { return f[k]; }).map(function (k) { return LABEL[k]; }).join(', ') || 'None shared', listed && (f.batch_year || f.college || f.program), 'directory') +
           seeRow('mail', 'Email and contact number', !listed ? 'Hidden (not listed)' : ['email', 'contact_number'].filter(function (k) { return f[k]; }).map(function (k) { return LABEL[k]; }).join(' and ') || 'None shared', listed && (f.email || f.contact_number), 'directory') +
           seeRow('message', 'Chat', s.allow_chat ? 'Alumni can message you' : 'Off', !!s.allow_chat, null) +
@@ -181,8 +181,6 @@
         '<h2 class="section-title mt-4">Privacy choices</h2>' +
         settingRow('chat', 'Let other alumni chat with me',
           'Verified alumni can find you by name and message you. Turn it off to disappear from chat search and stop receiving messages.', s.allow_chat) +
-        (s.photo_url ? settingRow('photo', 'Show my photo to other alumni',
-          'In the directory and in chat. When off, they see your initials.', s.show_photo) : '') +
 
         '<h2 class="section-title mt-4">Your data</h2>' +
         '<p class="small">Under the Data Privacy Act of 2012 you can get a copy of your data and ask for it to be corrected or deleted.</p>' +
@@ -192,8 +190,6 @@
         '</div>';
 
       el.querySelector('#set-chat').onchange = function () { saveSetting({ allow_chat: this.checked }, this); };
-      var ph = el.querySelector('#set-photo');
-      if (ph) ph.onchange = function () { saveSetting({ show_photo: this.checked }, this); };
       var copy = el.querySelector('#x-copyId');
       if (copy) copy.onclick = function () {
         navigator.clipboard.writeText(s.alumni_number).then(function () { toast('ID number copied.'); }, function () { toast('Could not copy. Select the number instead.', 'error'); });
