@@ -539,7 +539,7 @@ function renderProfile(p) {
 function photoNote(p) {
   document.getElementById('pfPhotoNote').textContent = !p.photo_url
     ? 'Optional. Other alumni see your initials until you add one. JPG, PNG or WebP, 5 MB at most.'
-    : 'Other verified alumni can see this photo in the directory and chat.';
+    : p.show_photo ? 'Other verified alumni can see this photo in the directory and chat. Remove it anytime to go back to initials.' : 'Only you and Alumni Affairs can see this photo. Upload it again to share it with other verified alumni.';
 }
 function bindPhotoCard(p) {
   photoNote(p);
@@ -556,7 +556,7 @@ function bindPhotoCard(p) {
     if (!f) return;
     if (f.size > 5 * 1024 * 1024 || !/^image\/(jpeg|png|webp)$/.test(f.type)) { notify('Pick a JPG, PNG or WebP of 5 MB or smaller.', 'error'); return; }
     // Say plainly who will see it before it goes up
-    if (!p.photo_url && !confirm('Your photo will be visible to other verified alumni in the directory and chat. You can remove it anytime. Upload it?')) return;
+    if (!(p.photo_url && p.show_photo) && !confirm('Your photo will be visible to other verified alumni in the directory and chat. You can remove it anytime. Upload it?')) return;
     const fd = new FormData();
     fd.append('photo', f);
     fd.append('show_photo', 'true');
