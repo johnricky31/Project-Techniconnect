@@ -163,7 +163,23 @@
 <script src="/js/ui.js"></script>
 <script>
 document.getElementById('reg-college').innerHTML = optionsHtml(COLLEGES, '', 'Select college');
-document.getElementById('reg-program').innerHTML = optionsHtml(PROGRAMS, '', 'Select program');
+// Program list depends on the chosen college: locked until a college is picked,
+// then it only shows that college's programs (PROGRAMS_BY_COLLEGE in options.js).
+(function () {
+  var collegeSel = document.getElementById('reg-college');
+  var programSel = document.getElementById('reg-program');
+  function syncPrograms() {
+    if (!collegeSel.value) {
+      programSel.innerHTML = '<option value="">Select a college first</option>';
+      programSel.disabled = true;
+      return;
+    }
+    programSel.innerHTML = optionsHtml(programsFor(collegeSel.value), '', 'Select program');
+    programSel.disabled = false;
+  }
+  collegeSel.addEventListener('change', syncPrograms);
+  syncPrograms();
+})();
   const $ = id => document.getElementById(id);
   const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];

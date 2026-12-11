@@ -35,9 +35,12 @@
     var el = document.createElement('div');
     el.className = 'flash ' + type + ' toast';
     el.setAttribute('role', type === 'error' ? 'alert' : 'status');
-    var icon = type === 'error' ? '&#10007;' : '&#10003;';
+    // Inline SVG icons (the old code escaped the HTML entity, so it showed as text like "&#10003;")
+    var icon = type === 'error'
+      ? '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l10 10M15 5L5 15"/></svg>'
+      : '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>';
     el.innerHTML =
-      '<span class="tc-icon toast-icon" aria-hidden="true">' + escapeHtml(icon) + '</span>' +
+      '<span class="tc-icon toast-icon" aria-hidden="true">' + icon + '</span>' +
       '<span class="toast-msg">' + escapeHtml(message) + '</span>';
     region.appendChild(el);
     // Dismiss with the out animation, then remove from DOM
