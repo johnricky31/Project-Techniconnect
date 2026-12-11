@@ -78,7 +78,8 @@
     '<div class="tc-actions mb-4">' +
     '<button class="button primary btn-small" id="xs-ackAll" type="button">Mark all as seen</button>' +
     '<button class="button ghost btn-small" id="xs-desktop" type="button">Turn on desktop alerts</button>' +
-    '<label class="tc-check small"><input type="checkbox" id="xs-sound" checked> Play a sound</label></div>' +
+    '<label class="tc-check small"><input type="checkbox" id="xs-sound" checked> Play a sound</label>' +
+    '<button class="button ghost btn-small" id="xs-testSound" type="button">Test sound</button></div>' +
     '<details class="tc-disclosure mb-4"><summary class="button ghost btn-small">Gate QR codes</summary><div>' +
     '<p class="hint">Print these and post them at the gates. Alumni scan one with their phone and log in. Each login shows up here.</p>' +
     '<div class="tc-actions" id="xs-qrs"></div>' +
@@ -256,6 +257,7 @@
   // Remember the sound choice on this computer
   try { if (localStorage.getItem('tc-gate-sound') === 'off') $('#xs-sound').checked = false; } catch (e) { /* ignore */ }
   $('#xs-sound').onchange = function () { try { localStorage.setItem('tc-gate-sound', this.checked ? 'on' : 'off'); } catch (e) { /* ignore */ } };
+  $('#xs-testSound').onclick = function () { beep(); toast('Testing gate alert sound.'); };
 
   $('#xs-ackAll').onclick = async function () {
     try { await api('/gate/alerts/ack-all', { method: 'POST' }); pollGate(true); }

@@ -16,7 +16,7 @@ const path = require('path');
 // --- Privacy helpers ---
 // Fields an alumnus can choose to show or hide. The name is always shown when listed;
 // to hide the name too, the alumnus turns off "Appear in directory".
-const DEFAULT_PRIVACY = { batch_year: true, college: true, program: true, email: false, contact_number: false };
+const DEFAULT_PRIVACY = { batch_year: true, college: true, program: true, email: false, contact_number: false, address: false };
 const PRIVACY_FIELDS = Object.keys(DEFAULT_PRIVACY);
 
 function getPrivacy(p) {
@@ -135,7 +135,7 @@ router.get('/directory', async (req, res) => {
 
   const { data, error } = await supabase
     .from('alumni_profiles')
-    .select('id, first_name, last_name, batch_year, college, program, email, contact_number, privacy_settings, photo_path, show_photo')
+    .select('id, first_name, last_name, batch_year, college, program, email, contact_number, address, privacy_settings, photo_path, show_photo')
     .eq('is_verified', true)
     .eq('show_in_directory', true)
     .order('last_name', { ascending: true });
@@ -145,7 +145,7 @@ router.get('/directory', async (req, res) => {
   // Mask first, then filter, so hidden fields can never be matched by a search
   let rows = (data || []).map(maskProfile);
 
-  const { q, college, batch_year } = req.query;
+  const { q, college, batch_year, address } = req.query;
   if (q && q.trim()) {
     const needle = norm(q);
     rows = rows.filter((r) =>
@@ -159,6 +159,9 @@ router.get('/directory', async (req, res) => {
   if (batch_year && !isNaN(parseInt(batch_year))) {
     rows = rows.filter((r) => r.batch_year === parseInt(batch_year));
   }
+  if (address && address.trim()) {
+    rows = rows.filter((r) => norm(r.address || '').includes(norm(address)));
+  }
 
   res.json(await M.signProfilePhotos(supabase, rows));
 });
@@ -171,7 +174,7 @@ router.get('/directory/:id', async (req, res) => {
 
   const { data, error } = await supabase
     .from('alumni_profiles')
-    .select('id, first_name, last_name, batch_year, college, program, email, contact_number, privacy_settings, photo_path, show_photo')
+    .select('id, first_name, last_name, batch_year, college, program, email, contact_number, address, privacy_settings, photo_path, show_photo')
     .eq('id', req.params.id)
     .eq('is_verified', true)
     .eq('show_in_directory', true)
