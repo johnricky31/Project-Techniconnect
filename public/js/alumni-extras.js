@@ -186,7 +186,6 @@
         '<p class="small">Under the Data Privacy Act of 2012 you can get a copy of your data and ask for it to be corrected or deleted.</p>' +
         '<div class="tc-actions">' +
           '<a class="button secondary btn-small" href="/alumni/settings/export" download><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#download"/></svg>Download my data</a>' +
-          '<button type="button" class="button ghost btn-small" id="x-askFix">Ask to correct or delete my data</button>' +
         '</div>';
 
       el.querySelector('#set-chat').onchange = function () { saveSetting({ allow_chat: this.checked }, this); };
@@ -195,10 +194,6 @@
         navigator.clipboard.writeText(s.alumni_number).then(function () { toast('ID number copied.'); }, function () { toast('Could not copy. Select the number instead.', 'error'); });
       };
       el.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { window.switchTab(b.dataset.go); }; });
-      el.querySelector('#x-askFix').onclick = function () {
-        supportPrefill = { category: 'record_correction', subject: 'Request to correct or delete my data' };
-        window.switchTab('support');
-      };
     } catch (e) {
       el.innerHTML = emptyState('Could not load this page', e.message);
     }

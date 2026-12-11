@@ -3,12 +3,13 @@
 //   POST   /alumni/settings          -> { allow_chat?, allow_entry_tracking?, show_photo? }
 //   POST   /alumni/settings/photo    -> multipart "photo" (JPG, PNG or WebP, 5 MB)
 //   DELETE /alumni/settings/photo    -> removes the photo
-//   GET    /alumni/settings/export   -> a copy of my own data (JSON download)
+//   GET    /alumni/settings/export   -> a copy of my own data (PDF download)
 const express = require('express');
 const router = express.Router();
 const { createClient } = require('@supabase/supabase-js');
 const H = require('../lib/helpers');
 const M = require('../lib/media');
+const { buildPdf, showValue, prettyLabel } = require('../lib/pdf');
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 const photoLimiter = H.rateLimit(10, 10 * 60 * 1000);
@@ -120,18 +121,44 @@ router.get('/export', exportLimiter, async (req, res) => {
 
   // Internal keys and storage paths are left out; they mean nothing outside the system
   const { id, user_id, photo_path, student_id_norm, ...profile } = me;
-  const out = {
-    exported_at: new Date().toISOString(),
-    note: 'A copy of the data TechniConnect keeps about you. To correct or delete anything, contact Alumni Affairs through Support.',
-    account: user.data || null,
-    profile: { ...profile, has_photo: !!photo_path },
-    registration_requests: regs.data || [],
-    event_registrations: events.data || [],
-    support_tickets: tickets.error ? 'Not available' : (tickets.data || []),
-    chat_messages_sent: sent.count || 0
+  const rowsOf = (obj) => Object.keys(obj).map((k) => [prettyLabel(k), showValue(obj[k])]);
+  // One sub-heading per item (a registration, an event, a ticket), then its details
+  const itemRows = (list, title, pick) => {
+    if (!list.length) return [['', 'None']];
+    const out = [];
+    list.forEach((item, i) => { out.push(['', title(item, i)]); out.push(...pick(item)); });
+    return out;
   };
-  res.attachment('techniconnect-my-data.json');
-  res.send(JSON.stringify(out, null, 2));
+
+  const sections = [
+    { heading: 'Account', rows: rowsOf(user.data || {}) },
+    { heading: 'Profile', rows: rowsOf({ ...profile, has_photo: !!photo_path }) },
+    { heading: 'Registration requests', rows: itemRows(regs.data || [], (r, i) => 'Request ' + (i + 1), (r) => rowsOf(r)) },
+    {
+      heading: 'Event registrations',
+      rows: itemRows(events.data || [], (r) => (r.events && r.events.title) || 'Event', (r) => rowsOf({
+        event_date: r.events && r.events.event_date, location: r.events && r.events.location, registered_at: r.registered_at
+      }))
+    },
+    {
+      heading: 'Support tickets',
+      rows: tickets.error ? [['', 'Not available']] : itemRows(tickets.data || [], (t) => t.subject || 'Ticket', (t) => rowsOf({
+        category: String(t.category || '').replace(/_/g, ' '), status: t.status, created_at: t.created_at
+      }))
+    },
+    { heading: 'Chat', rows: [['Messages you sent', String(sent.count || 0)], ['Message contents', 'Not included here, because chats also hold other people\'s words.']] }
+  ];
+
+  const pdf = buildPdf({
+    title: 'My TechniConnect data',
+    subtitle: 'A copy of the data TechniConnect keeps about you, prepared on ' + showValue(new Date().toISOString()) +
+      ' (Philippine time). To correct or delete anything, contact Alumni Affairs through Support.',
+    footer: 'TechniConnect: copy of my data. Private, for the account owner only.',
+    sections
+  });
+  res.set('Cache-Control', 'no-store'); // personal data: never kept in a shared or browser cache
+  res.attachment('techniconnect-my-data.pdf'); // also sets the PDF content type
+  res.send(pdf);
 });
 
 module.exports = router;
